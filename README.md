@@ -9,7 +9,7 @@ Le dépôt sépare la spécification de conception, les décisions normatives et
 | Domaine | État |
 |---|---|
 | Spécification fonctionnelle | En cours de consolidation documentaire |
-| Référentiel canonique | [GDD SYS-002 v1.2.0](docs/GDD/SYS-002_REFERENTIEL_V1.2.0/README.md) |
+| Référentiel canonique | [GDD SYS-002 v1.3.0](docs/GDD/SYS-002_REFERENTIEL_V1.3.0/README.md) |
 | Implémentation Unity | `not_started` |
 | Tests d'exécution | `not_executed` |
 | Branche principale | `main` |
@@ -18,22 +18,23 @@ Aucune validation documentaire ne constitue une preuve d'implémentation ou d'ex
 
 ## Documentation
 
-- [Référentiel GDD SYS-002 v1.2.0](docs/GDD/SYS-002_REFERENTIEL_V1.2.0/README.md)
-- [GDD canonique intégral](docs/GDD/SYS-002_REFERENTIEL_V1.2.0/GDD_CANONIQUE_INTEGRAL.md)
-- [Contrôle qualité et couverture](docs/GDD/SYS-002_REFERENTIEL_V1.2.0/CONTROLE_QUALITE_ET_COUVERTURE.md)
-- [Statuts, restrictions et éléments en attente](docs/GDD/SYS-002_REFERENTIEL_V1.2.0/STATUTS_ET_RESTRICTIONS.md)
-- [Méthode de maintenance documentaire](docs/GDD/SYS-002_REFERENTIEL_V1.2.0/CONTRIBUTION_ET_MAINTENANCE.md)
+- [Référentiel GDD SYS-002 v1.3.0](docs/GDD/SYS-002_REFERENTIEL_V1.3.0/README.md)
+- [GDD canonique intégral](docs/GDD/SYS-002_REFERENTIEL_V1.3.0/GDD_CANONIQUE_INTEGRAL.md)
+- [Contrôle qualité et couverture](docs/GDD/SYS-002_REFERENTIEL_V1.3.0/CONTROLE_QUALITE_ET_COUVERTURE.md)
+- [Statuts, restrictions et éléments en attente](docs/GDD/SYS-002_REFERENTIEL_V1.3.0/STATUTS_ET_RESTRICTIONS.md)
+- [Méthode de maintenance documentaire](docs/GDD/SYS-002_REFERENTIEL_V1.3.0/CONTRIBUTION_ET_MAINTENANCE.md)
 
-## Périmètre documentaire v1.2.0
+## Périmètre documentaire v1.3.0
 
 - 14 chapitres structurés et reliés à l'historique source.
 - 102 contrats explicitement ratifiés du Shared Combat Engine : `CORE`, `LIFE`, `SCHED`, `DMG`, `MOD` et `PAL`.
 - 136 interventions décisionnelles suivies : 112 validations explicites, 20 prescriptions/corrections et 4 confirmations contextuelles, ces dernières conservant un niveau de preuve distinct.
-- 1 décision complémentaire postérieure à l’export historique : confirmation contextuelle T151 (`SYS-002.D.12.3.25.1`), conservée séparément dans `decisions/`.
-- 20 contrats `CLF-001` à `CLF-020` encore `pending_validation`.
+- 2 dossiers de décisions complémentaires postérieurs à l’export historique : T151 (`SYS-002.D.12.3.25.1`) et le dossier de décisions de conception D.13.7, conservés séparément dans `decisions/`.
+- 20 contrats `CLF-001` à `CLF-020` encore `pending_validation` ; les décisions de conception D.13.7 ne valent pas ratification globale.
+- Le dossier D.13.7 porte le nom `CLF-001-015`, mais son champ « Portée » décrit explicitement `CLF-006` à `CLF-015` ; cette divergence est signalée sans inférence. Prochain point d’audit : `CLF-016`.
 - `SYS-002.D.13.8` encore `not_started`.
 
-La v1.2.0 intègre la rectification propriétaire T151 du profil Warbringer. La v1.1.1 demeure l'instantané historique précédent. Le rapport de contrôle décrit les limites de la reconstruction : il vérifie la traçabilité et l'intégrité structurelle, pas la validité mathématique indépendante de chaque formule.
+La v1.3.0 conserve la rectification propriétaire T151 du profil Warbringer et ajoute le dossier de décisions de conception D.13.7. Les 20 contrats CLF restent non ratifiés. La v1.2.0 demeure l’instantané documentaire précédent ; la v1.1.1 est l’instantané historique antérieur. Le rapport de contrôle décrit les limites de la reconstruction : il vérifie la traçabilité et l'intégrité structurelle, pas la validité mathématique indépendante de chaque formule.
 
 ## Structure prévue
 
@@ -41,7 +42,7 @@ La v1.2.0 intègre la rectification propriétaire T151 du profil Warbringer. La 
 .
 ├── docs/
 │   └── GDD/
-│       └── SYS-002_REFERENTIEL_V1.2.0/
+│       └── SYS-002_REFERENTIEL_V1.3.0/
 ├── unity/                 # Projet Unity à ajouter lors de l'implémentation
 ├── README.md
 └── .gitignore
@@ -56,4 +57,4 @@ La v1.2.0 intègre la rectification propriétaire T151 du profil Warbringer. La 
 - Chaque publication doit passer le contrôle `python outils/gdd.py verify` dans le dossier du référentiel.
 
 
-La décision complémentaire T151 est conservée dans le dossier `decisions/` du référentiel ; l'historique source original demeure gelé.
+Les décisions complémentaires T151 et D.13.7 sont conservées dans le dossier `decisions/` du référentiel ; l’historique source original demeure gelé.
