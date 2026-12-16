@@ -1,0 +1,534 @@
+# SYS-002.D.13.7 — CLF-016
+## Spécification des schémas de données — Recoverable Execution
+
+**Version du document :** draft 0.2  
+**Date :** 16 décembre 2026  
+**Statut :** `draft_under_review`  
+**Structure contractuelle R01–R07 :** `approved`  
+**Schéma `CombatCheckpoint` :** `pending_coherence_review`  
+**Quatre autres schémas :** `pending_audit`  
+**Contrat global CLF-016 :** `pending_validation`  
+**Implémentation :** `not_started`  
+**Tests :** `not_executed`
+
+> Ce document propose les contrats de données logiques des cinq structures identifiées dans l'audit CLF-016. Il ne choisit aucune technologie de stockage, aucun format binaire, aucune bibliothèque cryptographique ni aucun type propre à un langage. La révision 0.2 intègre exclusivement les huit décisions propriétaire `CP-DEC-01` à `CP-DEC-08`, toutes approuvées le 16 décembre 2026. Le schéma `CombatCheckpoint` reste soumis à une revue de cohérence après intégration ; les quatre autres schémas restent à auditer.
+
+## 1. Objet et périmètre
+
+Le présent document approfondit les structures suivantes :
+
+1. `CombatCheckpoint` ;
+2. `CombatAbortRecord` ;
+3. `TerminalStateSnapshot` ;
+4. `FinalizationCandidate` ;
+5. `CombatResult`.
+
+Il précise leur rôle, leurs champs, leurs types logiques, leur cardinalité, leurs contraintes d'intégrité et leurs relations. Il ne ratifie pas les règles métier des modes, la taxonomie définitive des résultats, ni les politiques économiques ou de progression.
+
+## 2. Conventions de types communes
+
+Les types sont logiques et indépendants de C#, Unity, d'une base de données ou d'un format de sérialisation.
+
+| Type logique | Définition | Contraintes |
+|---|---|---|
+| `OpaqueId` | Identifiant stable opaque | Non vide, immuable, unique dans son espace de nommage ; format physique à choisir |
+| `CombatId` | Identifiant unique de l'instance runtime de combat | Stable pendant toute la durée de vie de l'instance ; aucun alias `CombatInstanceId` ne désigne la même instance |
+| `CheckpointSequence` | Entier positif | Strictement croissant pour un `CombatId` |
+| `CommitSequence` | Entier positif | Strictement croissant pour un `CombatId`, distinct de tout ordinal d'événement |
+| `ExecutionOrdinal` | Entier non négatif | Espace d'ordre de `CombatEvent.ExecutionOrdinal` ; strictement croissant pour les événements publiés d'un combat, sans réutilisation |
+| `DecisionLedgerOrdinal` | Entier non négatif | Ordre strict des décisions committées dans un `DecisionLedgerId` |
+| `CommandOrdinal` | Entier non négatif | Ordre strict des commandes dans un `CommandStreamId`, distinct de l'ordre des événements de domaine |
+| `LogicalTimeUs` | Entier non négatif en microsecondes | Conforme à `SCHED-001` ; seule référence temporelle du gameplay |
+| `UtcTimestamp` | Horodatage UTC technique | Audit/diagnostic uniquement ; ne détermine jamais l'ordre du gameplay ou des commits |
+| `VersionId` | Identifiant immuable de version | Ne peut pas être remplacé silencieusement pendant une reprise |
+| `HashDigest` | Couple `(AlgorithmId, DigestBytes)` | Algorithme et canonicalisation identifiés ; ne présume aucun algorithme particulier |
+| `PayloadReference` | Référence stable vers un contenu sérialisé | Le contenu référencé doit être durable, immuable et vérifiable avant publication du record |
+| `Optional<T>` | Valeur présente ou absence explicite | L'absence ne doit jamais être interprétée comme une valeur par défaut implicite |
+| `OutcomeKind` | Résultat de gameplay défini par les contrats de mode | Exclut obligatoirement `ABORTED` |
+| `VersionEnvelope` | Versions nécessaires à l'interprétation et au rejeu | Inclut la politique d'ordre des événements et l'algorithme RNG ; `SchemaVersion` désigne le schéma du record qui porte l'enveloppe, pas le ruleset |
+
+### 2.1 `VersionEnvelope`
+
+```text
+VersionEnvelope
+├── EngineVersion: VersionId
+├── SchemaVersion: VersionId
+├── ModePolicyId: OpaqueId
+├── ModePolicyVersion: VersionId
+├── RulesetVersion: VersionId
+├── ConfigurationVersion: VersionId
+├── ConfigurationHash: HashDigest
+├── EventOrderingPolicyVersion: VersionId
+└── RngAlgorithmVersion: VersionId
+```
+
+**Invariant :** un checkpoint ou une donnée de finalisation n'est réutilisable que si toutes les versions requises sont présentes et compatibles selon une politique explicitement versionnée. `SchemaVersion` identifie le schéma du record concerné (par exemple `CombatCheckpoint` ou `CombatAbortRecord`) ; il ne se substitue ni à `RulesetVersion`, ni à `ConfigurationVersion`. La matrice de compatibilité et les migrations restent à spécifier.
+
+### 2.2 Règles de nullabilité
+
+- Un champ obligatoire ne peut être absent ni remplacé par une valeur sentinelle.
+- Un champ optionnel n'est nul que lorsque la situation métier correspondante n'existe réellement pas.
+- Toute absence d'une preuve nécessaire à la restauration doit être traitée comme une absence de preuve, jamais comme une validation implicite.
+- Les timestamps techniques ne remplacent ni les ordinals du journal, ni les séquences de commit, ni l'horloge logique du combat.
+
+## 3. `CombatCheckpoint`
+
+### 3.1 Rôle
+
+`CombatCheckpoint` est un snapshot de restauration complet et vérifiable, capturé à une frontière transactionnelle durable. Le journal de domaine et les enregistrements transactionnels restent les autorités des faits et commits durables ; le checkpoint est une projection destinée à accélérer la restauration.
+
+Le checkpoint n'est déclaré utilisable qu'après persistance durable et vérification de son manifeste, de son contenu logique, de sa frontière de commit et de ses références externes. Un objet partiellement écrit n'est pas un `CombatCheckpoint` publiable.
+
+### 3.2 Schéma logique révisé
+
+```text
+CombatCheckpoint
+├── CheckpointId: OpaqueId
+├── CombatId: CombatId
+├── CheckpointSequence: CheckpointSequence
+├── CreatedAtUtc: UtcTimestamp
+├── CombatLifecycleStatus: CombatLifecycleStatus
+├── CaptureBoundary: CaptureBoundary
+│   ├── BoundaryKind: GENESIS | POST_COMMIT
+│   ├── LastDurableTransactionId: Optional<OpaqueId>
+│   ├── LastDurableCommitSequence: Optional<CommitSequence>
+│   └── JournalPosition: JournalPosition
+│       ├── PositionKind: EMPTY | EVENT_PREFIX
+│       ├── LastEventExecutionOrdinal: Optional<ExecutionOrdinal>
+│       └── LastEventHash: Optional<HashDigest>
+├── DeterministicInputReference: ImmutableInputReference
+│   ├── InputSetId: OpaqueId
+│   ├── InputSetHash: HashDigest
+│   ├── InputSetSchemaVersion: VersionId
+│   └── CommandStreamId: OpaqueId
+├── StateSnapshot: CombatStateSnapshot
+│   ├── ActorStates: Collection<ActorStateSnapshot>
+│   ├── ActionStates: Collection<ActionStateSnapshot>
+│   ├── OperationStates: Collection<OperationStateSnapshot>
+│   ├── ResourceStates: Collection<ResourceStateSnapshot>
+│   ├── CooldownStates: Collection<CooldownStateSnapshot>
+│   ├── EffectInstances: Collection<EffectInstanceSnapshot>
+│   ├── EffectTickSchedules: Collection<EffectTickScheduleSnapshot>
+│   ├── ShieldInstances: Collection<ShieldInstanceSnapshot>
+│   ├── ModifierContributions: Collection<ModifierContributionSnapshot>
+│   ├── OffensiveSnapshots: Collection<ImmutableSnapshotReference>
+│   ├── PalAttackScheduleStates: Collection<PalAttackScheduleSnapshot>
+│   └── DomainExtensionStates: Collection<VersionedTypedPayload>
+├── SchedulerSnapshot: SchedulerSnapshot
+│   ├── LogicalTimeUs: LogicalTimeUs
+│   ├── CurrentPhase: SchedulerPhase
+│   ├── PhaseResumeCursor: PhaseResumeCursor
+│   │   ├── PhaseStepOrdinal: NonNegativeInteger
+│   │   ├── NextOperationId: Optional<OpaqueId>
+│   │   └── PhaseState: OPEN | CLOSED
+│   ├── CurrentReactionChainId: Optional<OpaqueId>
+│   ├── PendingOperations: OrderedCollection<PendingOperationRef>
+│   ├── OperationGenerations: Collection<OperationGeneration>
+│   └── DeterministicSequenceCounters: Collection<SequenceCounter>
+├── CausalQueueSnapshot: CausalQueueSnapshot
+│   └── PendingImmediateReactions: OrderedCollection<PendingCausalOperationRef>
+├── RandomDecisionLedgerCursor: RandomDecisionLedgerCursor
+│   ├── DecisionLedgerId: OpaqueId
+│   ├── LastCommittedDecisionOrdinal: Optional<DecisionLedgerOrdinal>
+│   └── LedgerIntegrityHash: HashDigest
+├── InputCommandCursor: InputCommandCursor
+│   ├── LastAcceptedCommandOrdinal: Optional<CommandOrdinal>
+│   ├── LastAcceptedCommandId: Optional<OpaqueId>
+│   ├── LastAcceptedCommandHash: Optional<HashDigest>
+│   ├── LastAppliedCommandOrdinal: Optional<CommandOrdinal>
+│   ├── LastAppliedCommandId: Optional<OpaqueId>
+│   └── LastAppliedCommandHash: Optional<HashDigest>
+├── VersionEnvelope: VersionEnvelope
+├── WriterEpochAtCapture: Optional<NonNegativeInteger>
+└── Integrity: CheckpointIntegrity
+    ├── CanonicalizationVersion: VersionId
+    ├── ContentHash: HashDigest
+    └── PayloadReference: Optional<PayloadReference>
+```
+
+Le `CommandStreamId` désigne un flux durable et append-only, qui peut recevoir des commandes pendant le combat. `InputSetHash` engage l'identité et le contenu des entrées initiales immuables (graine, état initial, configuration, opérations initiales et identité du flux) ; chaque commande ajoutée au flux possède son propre ordinal et sa propre empreinte. Un flux sans commande externe reste représenté par un flux identifié mais vide.
+Les combinaisons de `CaptureBoundary` sont contraintes : `GENESIS` exige l'absence de `LastDurableTransactionId` et de `LastDurableCommitSequence`, ainsi qu'une `JournalPosition` `EMPTY`. `POST_COMMIT` exige les deux identifiants de commit ; sa position de journal peut être `EMPTY` uniquement si aucun événement de domaine n'a encore été committé, sinon elle est `EVENT_PREFIX`. `EMPTY` interdit `LastEventExecutionOrdinal` et `LastEventHash` ; `EVENT_PREFIX` les exige tous les deux. Ces deux axes restent indépendants et ne doivent pas être réduits à un unique ordinal.
+
+Le curseur des commandes respecte `LastAppliedCommandOrdinal <= LastAcceptedCommandOrdinal`. Si aucun ordinal accepté n'existe, aucun ordinal appliqué ne peut exister. Pour chaque ordinal présent, l'identifiant et le hash associés doivent correspondre à l'enregistrement immuable du `CommandStreamId`. Une commande durablement acceptée mais non appliquée reste dans le flux et doit être disponible à la reprise.
+
+`CommittedRandomDecisionRecord` est conservé dans le registre durable des décisions RNG, hors du checkpoint :
+
+```text
+CommittedRandomDecisionRecord
+├── DecisionId: OpaqueId
+├── DecisionLedgerOrdinal: DecisionLedgerOrdinal
+├── DecisionKey: StableDecisionKey
+├── ResultReference: OpaqueId
+├── CommittingTransactionId: OpaqueId
+└── CommittingCommitSequence: CommitSequence
+```
+
+Chaque décision est persistée atomiquement avec la transaction qui la consomme. Le checkpoint ne duplique pas l'historique complet et potentiellement non borné du registre ; il conserve un curseur et une preuve d'intégrité permettant de retrouver le préfixe committé.
+
+`EffectTickScheduleSnapshot` préserve, pour chaque effet périodique actif, la version de sa politique de tick, sa génération, le dernier ordinal de tick committé et sa prochaine échéance logique. Il ne remplace pas les `ScheduledOperation` correspondantes : le snapshot de l'effet et la file Scheduler doivent référencer la même échéance sans duplication d'exécution.
+
+`PalAttackScheduleSnapshot` reprend le contrat `PalAttackScheduleState` de `SYS-002.D.13.6.3` : `PalActorId`, `AttackCycleId`, `LastProgressUpdateUs`, `AccumulatedAttackProgress`, `EffectiveAttackRate`, `NextReadyAtUs`, `ScheduledOperationId`, `ScheduleGeneration`, `ActionLockUntilUs`, `ControlPauseState`, `SchedulingState` et `ConfigurationVersion`.
+
+Les statistiques effectives dérivées ne sont pas une source de vérité indépendante : elles sont reconstruites à partir des états de base et des contributions versionnées. Les `OffensiveSnapshots` déjà capturés restent au contraire immuables et doivent être disponibles tant qu'une action peut encore les consommer.
+
+`PhaseResumeCursor` identifie la position exacte à reprendre dans la phase courante. `PhaseStepOrdinal` est monotone dans la phase ; `NextOperationId` désigne l'opération indépendante suivante lorsqu'elle existe ; `PhaseState` distingue une phase encore ouverte d'une phase déjà clôturée. La reprise n'effectue aucun retour vers une phase clôturée.
+
+`VersionedTypedPayload` ne permet pas un bloc arbitraire non typé : il doit identifier un type de domaine, une version de schéma et un contenu validable. Une extension inconnue ou incompatible ne peut pas être ignorée silencieusement.
+
+Pour `Integrity.PayloadReference`, l'absence de référence signifie que le payload logique est embarqué (représentation `INLINE`) ; la présence d'une référence signifie que le payload est externe (représentation `EXTERNAL`) et qu'aucune copie inline concurrente ne fait autorité. Le contenu externe doit être immuable, durable et vérifiable avant publication. `ContentHash` couvre la représentation canonique versionnée de l'identité, de la frontière, des entrées, de l'état logique, des files, des curseurs, des versions et du mode de représentation ; il exclut son propre champ. Une localisation physique n'est pas une preuve d'intégrité du contenu.
+
+### 3.3 Contraintes et invariants
+
+| ID | Contrainte |
+|---|---|
+| `CP-INV-001` | `CheckpointId` est unique globalement. |
+| `CP-INV-002` | `(CombatId, CheckpointSequence)` est unique. |
+| `CP-INV-003` | `CheckpointSequence` augmente strictement pour un même `CombatId`. |
+| `CP-INV-004` | Le checkpoint représente exactement l'état logique atteint à sa frontière durable et le préfixe du `DomainEventLog` déclaré par `JournalPosition`. |
+| `CP-INV-005` | Lorsque `JournalPosition.PositionKind = EVENT_PREFIX`, `LastEventExecutionOrdinal` et `LastEventHash` sont présents et correspondent au préfixe vérifié du journal. |
+| `CP-INV-006` | L'état métier, les files, les compteurs, le registre RNG, le curseur des commandes et les versions décrivent un seul et même état logique. |
+| `CP-INV-007` | Le checkpoint est capturé après commit complet d'une transaction ; aucune mutation partielle n'est représentée. |
+| `CP-INV-008` | Le contenu et le manifeste sont entièrement durables avant que le checkpoint soit marqué utilisable. |
+| `CP-INV-009` | Un checkpoint publié est immuable ; une correction produit un nouvel identifiant/séquence. |
+| `CP-INV-010` | `WriterEpochAtCapture` est une donnée de provenance et ne rétablit jamais l'autorité d'écriture après récupération. |
+| `CP-INV-011` | Le curseur RNG ne référence que des décisions committées ; aucune décision non validée n'est restaurée comme un fait. |
+| `CP-INV-012` | `CreatedAtUtc` n'est jamais utilisé pour ordonner les opérations ou départager deux checkpoints ; `CheckpointSequence`, `CommitSequence` et les ordinals font autorité dans leurs espaces respectifs. |
+| `CP-INV-013` | Un `CombatId` identifie une seule instance runtime ; aucun alias `CombatInstanceId` concurrent n'est utilisé pour cette même instance. |
+| `CP-INV-014` | Toute restauration référence un ensemble d'entrées initiales immuable, identifié et vérifiable. |
+| `CP-INV-015` | La frontière de capture identifie sans ambiguïté le dernier commit durable et le préfixe de journal correspondant ; `CommitSequence` est distinct de `ExecutionOrdinal`. |
+| `CP-INV-016` | `LastEventExecutionOrdinal` utilise exactement le même espace d'ordonnancement que `CombatEvent.ExecutionOrdinal`. |
+| `CP-INV-017` | Tout `OffensiveSnapshotId` encore requis par une action résoluble référence un snapshot immuable disponible et vérifiable. |
+| `CP-INV-018` | L'état des effets périodiques préserve exactement leur phase de ticks, leur génération et leur prochaine échéance logique. |
+| `CP-INV-019` | La reprise conserve le curseur Scheduler et la chaîne de réactions immédiates courante sans réexécuter une opération déjà committée. |
+| `CP-INV-020` | Une opération en attente appartient à une seule file exécutable ; aucune opération ne figure simultanément dans la file ordinaire et la file causale immédiate. |
+| `CP-INV-021` | Toute décision RNG committée nécessaire à la reprise possède un enregistrement durable rattaché à sa transaction consommatrice et au commit correspondant. |
+| `CP-INV-022` | Le curseur des commandes distingue les commandes durablement acceptées des commandes effectivement appliquées ; une commande acceptée non appliquée reste récupérable. |
+| `CP-INV-023` | Le versionnement inclut `EventOrderingPolicyVersion` et toutes les versions requises pour restaurer/rejouer. |
+| `CP-INV-024` | Le hash couvre une représentation canonique versionnée de l'identité, de la frontière, des entrées, des versions, des curseurs et du contenu logique ; `ContentHash` est exclu de son propre calcul et le mode `INLINE` / `EXTERNAL` est inclus dans la représentation canonique. |
+| `CP-INV-025` | Aucune extension de domaine inconnue ou non compatible ne peut être ignorée silencieusement lors de la restauration. |
+
+**Politique proposée pour la première version :** chaque checkpoint est un snapshot logique complet (`FULL`). Les checkpoints différentiels (`DELTA`) ne sont pas inclus tant qu'une chaîne de dépendances, de compaction et de validation spécifique n'a pas été auditée.
+
+### 3.4 Restauration
+
+Les checkpoints sont examinés par `CheckpointSequence` décroissante. Pour chaque candidat, le moteur vérifie l'identité `CombatId`, l'intégrité du payload et du manifeste, la frontière de commit, le préfixe du journal, les entrées initiales, les versions, les snapshots, les files Scheduler/causales, le registre RNG et les curseurs de commandes. Un candidat est rejeté dès qu'un contrôle obligatoire échoue. Le moteur essaie ensuite le checkpoint antérieur suivant, puis le rejeu complet si toutes les entrées et tous les faits nécessaires sont disponibles et vérifiables. L'échec d'un checkpoint isolé ne suffit jamais à produire `ABORTED`.
+
+### 3.5 Points restant ouverts pour `CombatCheckpoint`
+
+Les huit décisions `CP-DEC-01` à `CP-DEC-08` sont approuvées et intégrées. Les choix suivants restent volontairement hors de leur portée et ne sont pas décidés par cette révision :
+
+- algorithme cryptographique concret et format de canonicalisation ;
+- matrice de compatibilité des versions et migrations autorisées ;
+- politique physique de stockage, compression et rétention ;
+- cadence de checkpoint et critères de compaction ;
+- liste exhaustive des états de cycle de vie autorisés à constituer un point de capture.
+
+## 4. `CombatAbortRecord`
+
+### 4.1 Rôle
+
+`CombatAbortRecord` est un dossier technique d'abandon définitif d'une `CombatInstance`. Il est distinct du `DomainEventLog`, n'est pas un événement de domaine, ne contient aucun `CombatOutcome` et ne constitue pas un `CombatResult`.
+
+Il conserve la preuve de l'incident, les voies de récupération tentées et le dernier point durable qui a pu être vérifié.
+
+### 4.2 Schéma logique proposé
+
+```text
+CombatAbortRecord
+├── AbortRecordId: OpaqueId
+├── CombatId: CombatId
+├── AbortReasonCode: AbortReasonCode
+├── FailurePhase: RecoveryFailurePhase
+├── ExecutionAvailabilityAtFailure: ExecutionAvailability
+├── LastVerifiedDurablePoint: LastVerifiedDurablePoint
+│   ├── VerificationStatus: VERIFIED_PREFIX | NO_VERIFIED_PREFIX
+│   ├── EventExecutionOrdinal: Optional<ExecutionOrdinal>
+│   ├── EventHash: Optional<HashDigest>
+│   └── TransactionId: Optional<OpaqueId>
+├── EvaluatedCheckpoints: Collection<EvaluatedCheckpoint>
+│   ├── CheckpointId: OpaqueId
+│   ├── CheckpointSequence: CheckpointSequence
+│   ├── ValidationStatus: ACCEPTED | REJECTED
+│   └── RejectionCode: Optional<CheckpointRejectionCode>
+├── RecoveryAttempts: Collection<RecoveryAttemptSummary>
+│   ├── AttemptId: OpaqueId
+│   ├── RecoveryPath: LATEST_CHECKPOINT | PREVIOUS_CHECKPOINT | FULL_REPLAY
+│   ├── SourceCheckpointId: Optional<OpaqueId>
+│   ├── AttemptStatus: SUCCEEDED | FAILED | ABANDONED
+│   ├── FailureCode: Optional<RecoveryFailureCode>
+│   ├── StartedAtUtc: UtcTimestamp
+│   └── FinishedAtUtc: Optional<UtcTimestamp>
+├── VersionEnvelope: VersionEnvelope
+├── WriterEpochAtFailure: Optional<NonNegativeInteger>
+├── DiagnosticReference: Optional<OpaqueId>
+├── OccurredAtUtc: UtcTimestamp
+└── RecordedAtUtc: UtcTimestamp
+```
+
+### 4.3 Contraintes et invariants
+
+| ID | Contrainte |
+|---|---|
+| `ABR-INV-001` | `AbortRecordId` est unique globalement. |
+| `ABR-INV-002` | Au plus un `CombatAbortRecord` terminal existe par `CombatId`. |
+| `ABR-INV-003` | Le record est conservé hors du `DomainEventLog`. |
+| `ABR-INV-004` | `LastVerifiedDurablePoint` distingue explicitement un préfixe vérifié de l'absence de préfixe vérifiable. |
+| `ABR-INV-005` | Si `VerificationStatus = VERIFIED_PREFIX`, ordinal et empreinte sont obligatoires et doivent correspondre. |
+| `ABR-INV-006` | Si `VerificationStatus = NO_VERIFIED_PREFIX`, ordinal et empreinte sont absents ; aucune valeur fictive n'est inscrite. |
+| `ABR-INV-007` | Chaque checkpoint examiné et chaque tentative de récupération pertinente est traçable, y compris les échecs. |
+| `ABR-INV-008` | Le record ne contient ni `OutcomeKind`, ni `CombatResult`, ni récompense. |
+| `ABR-INV-009` | Un `CombatAbortRecord` terminal est corrélé à une instance dont le statut est `ABORTED`. |
+| `ABR-INV-010` | Un `CombatId` possédant un `CombatAbortRecord` ne peut posséder un `CombatResult` normal. |
+
+### 4.4 Atomicité de l'abandon
+
+**Exigence logique proposée :** le statut terminal `ABORTED` ne doit pas être exposé comme durable tant que le `CombatAbortRecord` correspondant n'est pas lui-même durable. La mise à jour du statut et l'enregistrement du dossier doivent former une seule opération logique atomique.
+
+Si le stockage du dossier et celui de l'instance ne partagent pas une transaction physique, un mécanisme fiable de coordination doit garantir qu'aucune instance ne soit visible comme `ABORTED` sans dossier durable correspondant. Le choix technique reste ouvert.
+
+### 4.5 Taxonomie candidate
+
+Les codes suivants restent des candidats à arbitrer, pas une énumération ratifiée :
+
+- `NO_VALID_CHECKPOINT_OR_REPLAY_BASE` ;
+- `DOMAIN_JOURNAL_INTEGRITY_FAILURE` ;
+- `UNSUPPORTED_EXECUTION_VERSION` ;
+- `STATE_INVARIANT_VIOLATION` ;
+- `TRANSACTION_IDENTITY_CONFLICT` ;
+- `WRITER_FENCING_VIOLATION` ;
+- `RECOVERY_POLICY_EXHAUSTED` ;
+- `FINALIZATION_INTEGRITY_FAILURE`.
+
+La taxonomie définitive, la distinction entre cause racine et code de clôture, ainsi que les règles de rétention sont à arbitrer.
+
+## 5. `TerminalStateSnapshot`
+
+### 5.1 Rôle
+
+`TerminalStateSnapshot` est la photographie immuable de l'état logique utilisée par `CLF-006` pour déterminer le résultat du combat. Elle est capturée après clôture des réactions causales admises et finalisation des morts en attente, mais avant l'annulation des opérations indépendantes restantes et le nettoyage logique.
+
+Elle ne peut pas être recalculée à partir d'un état postérieur au nettoyage.
+
+### 5.2 Schéma logique proposé
+
+```text
+TerminalStateSnapshot
+├── TerminalStateSnapshotId: OpaqueId
+├── CombatId: CombatId
+├── FinalizationId: OpaqueId
+├── CapturedAtLogicalTimeUs: LogicalTimeUs
+├── SourceEventExecutionOrdinal: ExecutionOrdinal
+├── SourceJournalHash: HashDigest
+├── ModePolicyId: OpaqueId
+├── ModePolicyVersion: VersionId
+├── RulesetVersion: VersionId
+├── ConfigurationVersion: VersionId
+├── ConfigurationHash: HashDigest
+├── ActorTerminalStates: Collection<ActorTerminalState>
+│   ├── ActorId: OpaqueId
+│   ├── OwnerId: Optional<OpaqueId>
+│   ├── TeamId: Optional<OpaqueId>
+│   ├── LifeState: ActorLifeState
+│   └── ModeRelevantTerminalFlags: VersionedTypedPayload
+├── ModeOutcomeInputs: VersionedTypedPayload
+├── SnapshotSchemaVersion: VersionId
+├── PayloadHash: HashDigest
+└── CapturedAtUtc: UtcTimestamp
+```
+
+### 5.3 Contenu et contraintes
+
+`ModeOutcomeInputs` est un payload discriminé par `ModePolicyId` et sa version de schéma. Il contient exactement les entrées nécessaires à la politique du mode pour déterminer l'issue : objectifs, progression d'objectif, état d'équipe, compteurs de score ou autres données explicitement requises par le mode. Il ne peut pas être un objet libre dont le consommateur interprète implicitement les champs.
+
+| ID | Contrainte |
+|---|---|
+| `TSS-INV-001` | Un snapshot appartient à un seul `CombatId` et à un seul `FinalizationId`. |
+| `TSS-INV-002` | Un snapshot terminal est capturé au plus une fois par `FinalizationId`. |
+| `TSS-INV-003` | Le snapshot est capturé après les étapes causales et les morts requises par `CLF-006`. |
+| `TSS-INV-004` | `SourceEventExecutionOrdinal` et `SourceJournalHash` identifient le préfixe durable exact dont le snapshot est dérivé. |
+| `TSS-INV-005` | Le snapshot est immuable après son commit de capture. |
+| `TSS-INV-006` | Toutes les entrées utilisées pour calculer le résultat sont présentes et versionnées dans le snapshot. |
+| `TSS-INV-007` | Les champs techniques d'audit ne sont pas utilisés pour déterminer l'issue du combat. |
+| `TSS-INV-008` | Le snapshot n'est ni un résultat de gameplay ni une autorisation de règlement. |
+
+Les champs exacts de `ActorTerminalState` et de chaque `ModeOutcomeInputs` doivent être alignés sur les contrats de mode. Ils ne sont pas inventés au niveau du moteur partagé.
+
+## 6. `FinalizationCandidate`
+
+### 6.1 Rôle
+
+`FinalizationCandidate` est le résultat provisoire calculé exclusivement depuis un `TerminalStateSnapshot` immuable. Il permet de reprendre la finalisation sans recalculer l'instantané ni exposer un résultat non committé.
+
+Il reste un artefact interne. Il n'est pas un `CombatResult`, ne déclenche aucun règlement et ne modifie pas la progression.
+
+### 6.2 Schéma logique proposé
+
+```text
+FinalizationCandidate
+├── CandidateId: OpaqueId
+├── CombatId: CombatId
+├── FinalizationId: OpaqueId
+├── TerminalStateSnapshotId: OpaqueId
+├── OutcomeKind: OutcomeKind
+├── ModePolicyId: OpaqueId
+├── ModePolicyVersion: VersionId
+├── RulesetVersion: VersionId
+├── ResultVersionCandidate: PositiveInteger
+├── OutcomePayload: VersionedTypedPayload
+├── CalculationProfileVersion: VersionId
+├── CandidateHash: HashDigest
+└── CreatedAtUtc: UtcTimestamp
+```
+
+### 6.3 Contraintes et invariants
+
+| ID | Contrainte |
+|---|---|
+| `FC-INV-001` | Le candidat référence un snapshot appartenant au même `CombatId` et au même `FinalizationId`. |
+| `FC-INV-002` | `OutcomeKind` est une issue de gameplay définie par le mode ; `ABORTED` est interdit. |
+| `FC-INV-003` | Le candidat est calculé uniquement depuis le snapshot référencé et les versions explicitement listées. |
+| `FC-INV-004` | Un candidat durable est immuable ; une répétition de calcul avec les mêmes identités et versions restitue le même candidat. |
+| `FC-INV-005` | Une même identité de candidat avec un contenu ou hash différent constitue un conflit d'intégrité. |
+| `FC-INV-006` | Le candidat n'est pas exposé aux consommateurs publics, au service de récompenses ou à la progression. |
+| `FC-INV-007` | La présence du candidat ne prouve pas que `FinalCommit` a été effectué. |
+| `FC-INV-008` | `ResultVersionCandidate` est conservé sans modification lors de la conversion atomique en `CombatResult`. |
+
+La règle proposée est un seul candidat canonique par `FinalizationId`. Le profil de calcul fait partie de l'identité sémantique du candidat : une tentative de recalcul avec un autre profil sous la même finalisation constitue un conflit, sauf procédure de migration explicitement approuvée. La définition exacte de `ResultVersionCandidate` reste à valider.
+
+## 7. `CombatResult`
+
+### 7.1 Rôle
+
+`CombatResult` est l'unique résultat de gameplay immuable d'une `CombatInstance`. Il n'existe comme résultat durable publiable qu'après le commit atomique `FinalCommit` qui associe le résultat, `COMBAT_FINALIZED`, le statut `FINALIZED` et les métadonnées terminales du journal.
+
+### 7.2 Schéma logique proposé
+
+```text
+CombatResult
+├── CombatResultId: OpaqueId
+├── CombatId: CombatId
+├── FinalizationId: OpaqueId
+├── CandidateId: OpaqueId
+├── TerminalStateSnapshotId: OpaqueId
+├── ResultVersion: PositiveInteger
+├── OutcomeKind: OutcomeKind
+├── ModePolicyId: OpaqueId
+├── ModePolicyVersion: VersionId
+├── RulesetVersion: VersionId
+├── ResultPayload: VersionedTypedPayload
+├── ResultSchemaVersion: VersionId
+├── FinalizedAtLogicalTimeUs: LogicalTimeUs
+├── FinalizedAtUtc: UtcTimestamp
+├── FinalizedEventId: OpaqueId
+├── FinalEventExecutionOrdinal: ExecutionOrdinal
+├── FinalJournalHash: HashDigest
+└── ResultHash: HashDigest
+```
+
+### 7.3 Contraintes et invariants
+
+| ID | Contrainte |
+|---|---|
+| `CR-INV-001` | Au plus un `CombatResult` existe par `CombatId`. |
+| `CR-INV-002` | `CombatResult` n'est créé/rendu visible qu'au commit atomique `FinalCommit`. |
+| `CR-INV-003` | Le résultat référence le candidat et le snapshot de la même instance et finalisation. |
+| `CR-INV-004` | `OutcomeKind` exclut `ABORTED`. |
+| `CR-INV-005` | Le résultat est immuable après `FinalCommit`. |
+| `CR-INV-006` | `FinalEventExecutionOrdinal` désigne l'événement `COMBAT_FINALIZED`, dernier événement du journal. |
+| `CR-INV-007` | `FinalJournalHash` correspond à l'empreinte du journal final incluant `COMBAT_FINALIZED`. |
+| `CR-INV-008` | `ResultHash` est calculé sur une représentation canonique versionnée du résultat, sans inclure le champ `ResultHash` lui-même. |
+| `CR-INV-009` | `ResultVersion` est stable et réutilisé dans la clé d'idempotence de `CLF-008`. |
+| `CR-INV-010` | Un `CombatResult` implique `CombatLifecycleStatus = FINALIZED` et l'existence de l'unique `COMBAT_FINALIZED`. |
+| `CR-INV-011` | Un `CombatResult` ne contient pas de code d'abandon technique ni de décision de remboursement implicite. |
+
+Le résultat ne porte pas directement les effets de récompense ou de progression. Ces systèmes consomment le `CombatResult` final selon leurs contrats propres, notamment `CLF-008`.
+
+## 8. Relations et cardinalités inter-structures
+
+| Source | Cible | Cardinalité proposée | Règle |
+|---|---|---:|---|
+| `CombatId` | `CombatCheckpoint` | `1 : 0..N` | Plusieurs checkpoints successifs peuvent être conservés pour une instance. |
+| `CombatId` | `CombatAbortRecord` | `1 : 0..1` | Un seul dossier d'abandon terminal au maximum. |
+| `CombatId` | `TerminalStateSnapshot` | `1 : 0..1` | Un snapshot terminal par finalisation de l'instance. |
+| `TerminalStateSnapshot` | `FinalizationCandidate` | `1 : 0..1` candidat canonique | Le candidat est calculé depuis le snapshot. |
+| `CombatId` | `CombatResult` | `1 : 0..1` | Un seul résultat final par instance. |
+| `FinalizationCandidate` | `CombatResult` | `1 : 0..1` | Le résultat final est issu du candidat committé. |
+
+### 8.1 États cohérents autorisés
+
+| `CombatLifecycleStatus` | `CombatAbortRecord` | `TerminalStateSnapshot` | `FinalizationCandidate` | `CombatResult` |
+|---|---:|---:|---:|---:|
+| `PREPARING` / `RUNNING` / `END_PENDING` | absent | absent | absent | absent |
+| `FINALIZING` avant snapshot | absent | absent | absent | absent |
+| `FINALIZING` après snapshot | absent | présent | absent ou présent | absent |
+| `FINALIZED` | absent | présent | présent | présent |
+| `ABORTED` avant finalisation | présent | absent | absent | absent |
+| `ABORTED` pendant finalisation | présent | éventuellement présent | éventuellement présent | absent |
+
+Un checkpoint peut exister dans chacun de ces états s'il a été créé avant le point terminal et respecte les règles de cohérence. Un checkpoint ne remplace jamais les records de finalisation ou d'abandon.
+
+### 8.2 Exclusivité terminale
+
+Pour un même `CombatId` :
+
+- `FINALIZED` implique un `CombatResult` et un `COMBAT_FINALIZED` durables, et l'absence de `CombatAbortRecord` terminal ;
+- `ABORTED` implique un `CombatAbortRecord` durable et l'absence de `CombatResult` et de `COMBAT_FINALIZED` ;
+- `FINALIZED` et `ABORTED` ne peuvent jamais coexister ;
+- un `FinalizationCandidate` peut exister avant un abandon pendant `FINALIZING`, mais ne devient jamais un résultat final par inférence.
+
+## 9. Frontières transactionnelles des structures
+
+| Transaction | Écritures logiques atomiques |
+|---|---|
+| `CheckpointPublish` | manifeste, payload complet, intégrité, point du journal et publication de l'état utilisable du checkpoint |
+| `AbortCommit` | statut terminal `ABORTED` et `CombatAbortRecord` durable, sans événement de domaine |
+| `TerminalSnapshotCommit` | `TerminalStateSnapshot` immuable et marqueur durable de l'étape de capture |
+| `CandidateCommit` | `FinalizationCandidate` interne et marqueur durable de l'étape de calcul |
+| `FinalCommit` | `CombatResult`, `COMBAT_FINALIZED`, statut `FINALIZED`, ordinal et empreinte finaux |
+
+Ces noms désignent des unités logiques. La présente spécification n'impose pas qu'elles soient des transactions SQL ou utilisent une technologie particulière. La persistance doit néanmoins démontrer les atomicités fonctionnelles ci-dessus.
+
+## 10. Questions restant ouvertes avant ratification des schémas
+
+1. **Checkpoint — cohérence du cycle de vie :** liste exacte des valeurs `CombatLifecycleStatus` admissibles pour la capture et interdiction/traitement des états terminaux.
+2. **Identifiants physiques :** UUID, ULID ou autre format opaque ; aucune option n'est imposée ici.
+3. **Empreintes :** algorithme, encodage, canonicalisation, version et chaîne d'empreintes du journal ; le périmètre logique du hash de checkpoint est défini, mais son implémentation cryptographique ne l'est pas.
+4. **Payloads :** représentation embarquée ou externe désormais non ambiguë ; compression, chiffrement, taille maximale et rétention restent ouverts.
+5. **Versions :** matrice de compatibilité et migrations autorisées pour chaque version de `VersionEnvelope`, y compris `EventOrderingPolicyVersion` et `RngAlgorithmVersion`.
+6. **Résultats de mode :** schéma exact de `OutcomeKind` et de `ModeOutcomeInputs` / `OutcomePayload` par mode.
+7. **Finalisation :** sémantique de `FinalizationId` et nombre de candidats autorisés.
+8. **Version de résultat :** définition de `ResultVersion` et relation exacte avec `ResultVersionCandidate`.
+9. **Abandon :** audit en cours de la taxonomie de `AbortReasonCode`, de la provenance du dernier point vérifié, des évaluations de checkpoints et des tentatives de récupération.
+10. **Entrées déterministes :** format et règles de rétention des enregistrements append-only du `CommandStreamId`, au-delà des curseurs acceptés/appliqués désormais définis.
+11. **Rétention et confidentialité :** durée de conservation des checkpoints, records d'abandon, diagnostics et données terminales.
+12. **Cadence et compaction :** politique de fréquence, de conservation et de compaction des checkpoints ; aucun seuil numérique n'est fixé.
+
+## 11. Décisions non prises par ce document
+
+Ce brouillon ne décide pas :
+
+- de la technologie de base de données ou de stockage ;
+- du choix entre mono-écrivain et fencing ;
+- de la valeur des leases, timeouts, cadences de checkpoint ou nombres de tentatives ;
+- de l'algorithme cryptographique ;
+- des migrations automatiques de schéma ;
+- des règles de récompense, de progression, de remboursement, de consommables ou de tentatives ;
+- des résultats et champs propres aux modes non spécifiés ;
+- de l'implémentation Unity/C# ni de l'exécution des tests.
+
+## 12. Statut
+
+| Élément | Statut |
+|---|---|
+| Structure contractuelle `CLF-016-R01` à `R07` | `approved` |
+| Contenu détaillé des clauses R01 à R07 | `pending_detailed_validation` |
+| `CombatCheckpoint` draft 0.2 | `pending_coherence_review` |
+| `CombatAbortRecord` draft 0.1 | `draft_under_review` |
+| `TerminalStateSnapshot`, `FinalizationCandidate`, `CombatResult` | `pending_audit` |
+| CP-INV-013 à CP-INV-025 | `approved` |
+| Invariants inter-structures hors checkpoint | `proposed_not_ratified` |
+| Compatibilité des versions et sérialisation | `pending_specification` |
+| Contrat global CLF-016 | `pending_validation` |
+| Implémentation | `not_started` |
+| Tests | `not_executed` |
+| Publication GitHub | Non effectuée |
