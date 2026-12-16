@@ -64,7 +64,7 @@ Les évaluations sont ordonnées par ordinal strictement croissant et respectent
 
 - Les chemins sont stables : `CHECKPOINT_RESTORE` et `FULL_REPLAY`.
 - Chaque tentative possède un `RecoveryAttemptId` et un `AttemptOrdinal` strictement croissant.
-- `CHECKPOINT_RESTORE` référence le checkpoint exact, sa séquence et la frontière cible.
+- `CHECKPOINT_RESTORE` référence le checkpoint exact, sa séquence et la frontière cible dès qu'elle peut être déterminée ; si une tentative échoue avant de pouvoir établir cette frontière, elle peut rester absente à condition que l'échec soit explicitement codé.
 - `FULL_REPLAY` part de `GENESIS`, référence l'ensemble d'entrées initiales immuable et fige le préfixe exact du `CommandStreamId` rejoué.
 - `TerminalFailureAttemptId` désigne la dernière tentative `FAILED` qui établit l'absence de voie restante.
 - Si aucune tentative ne peut être démarrée, aucune tentative fictive n'est créée ; `FailurePhase` et `AbortReasonCode` expliquent l'impossibilité préliminaire.
