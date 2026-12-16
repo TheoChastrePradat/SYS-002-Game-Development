@@ -1,8 +1,8 @@
 # SYS-002.D.13.7 — CLF-016
 ## Audit 04 — FinalizationCandidate
-**Audit version:** 0.1  
-**Status:** draft_under_review  
-**Owner arbitration:** pending  
+**Audit version:** 0.2  
+**Status:** owner_arbitration_in_progress  
+**Owner arbitration:** FC-DEC-01 approved; FC-DEC-02 to FC-DEC-07 pending  
 **Implementation:** not_started  
 **Tests:** not_executed
 
@@ -41,7 +41,9 @@ Under approved CLF-006, the outcome is determined at step 4 exclusively from the
 
 ### FC-DEC-01 — Identity and idempotence
 
-Proposed:
+**Decision: APPROVED without reservation.** Owner confirmation received. The five requirements below are accepted as normative within this audit scope.
+
+Approved:
 - At most one canonical durable candidate per `FinalizationId`.
 - `CandidateId` is stable for the logical candidate.
 - A retry with the same finalization, snapshot and semantic/calculation versions returns the existing candidate.
@@ -90,11 +92,11 @@ Recommendation: accept.
 
 ## 5. Proposed invariants
 
-The following invariants are proposed only; they are not ratified until owner arbitration.
+FC-INV-009 to FC-INV-011 are approved as the direct invariants of FC-DEC-01. FC-INV-012 to FC-INV-023 remain proposed and are not ratified until their respective owner decisions are accepted.
 
-- **FC-INV-009:** At most one canonical durable candidate exists per `FinalizationId`.
-- **FC-INV-010:** A retry with the same finalization, snapshot and version envelope returns the same candidate identity and hash.
-- **FC-INV-011:** Reuse of a candidate identity with different canonical content is an integrity conflict and cannot overwrite the candidate.
+- **FC-INV-009 (APPROVED):** At most one canonical durable candidate exists per `FinalizationId`.
+- **FC-INV-010 (APPROVED):** A retry with the same finalization, snapshot and version envelope returns the same candidate identity and hash.
+- **FC-INV-011 (APPROVED):** Reuse of a candidate identity with different canonical content is an integrity conflict and cannot overwrite the candidate.
 - **FC-INV-012:** Candidate creation references the exact committed `TerminalStateSnapshotId` and matching `TerminalStateSnapshotHash`.
 - **FC-INV-013:** Candidate calculation reads only the committed snapshot and the exact immutable semantic/calculation versions it references.
 - **FC-INV-014:** Unknown or incompatible semantic/calculation versions block candidate calculation.
@@ -120,8 +122,10 @@ Before schema integration:
 ## 7. Status
 
 - Audit findings: documented.
-- FC-DEC-01 to FC-DEC-07: proposed; owner arbitration pending.
-- FC-INV-009 to FC-INV-023: proposed; not ratified.
+- FC-DEC-01: approved without reservation.
+- FC-DEC-02 to FC-DEC-07: proposed; owner arbitration pending.
+- FC-INV-009 to FC-INV-011: approved.
+- FC-INV-012 to FC-INV-023: proposed; not ratified.
 - Schema integration: not performed.
 - Coherence review: pending.
 - Implementation: not_started.
