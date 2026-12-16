@@ -1,20 +1,20 @@
 # SYS-002.D.13.7 — CLF-016
 ## Spécification des schémas de données — Recoverable Execution
 
-**Version du document :** draft 1.1  
+**Version du document :** draft 1.2  
 **Date :** 16 décembre 2026  
 **Statut :** `draft_under_review`  
 **Structure contractuelle R01–R07 :** `approved`  
 **Schéma `CombatCheckpoint` :** `pending_coherence_review`  
 **Schéma `CombatAbortRecord` :** `coherence_review_passed`  
 **Schéma `TerminalStateSnapshot` :** `coherence_review_passed`  
-**Schéma `FinalizationCandidate` :** `owner_decisions_approved; strict_payload_integrated; result_version_semantics_integrated; canonical_integrity_integrated; atomic_candidate_commit_integrated; coherence_review_pending`  
+**Schéma `FinalizationCandidate` :** `owner_decisions_approved; strict_payload_integrated; result_version_semantics_integrated; canonical_integrity_integrated; atomic_candidate_commit_integrated; snapshot_hash_mapping_integrated; candidate_commit_identity_integrated; mode_payload_traceability_pending; coherence_review_pending`  
 **Schéma `CombatResult` :** `pending_audit`  
 **Contrat global CLF-016 :** `pending_validation`  
 **Implémentation :** `not_started`  
 **Tests :** `not_executed`
 
-> Ce document propose les contrats de données logiques des cinq structures identifiées dans l'audit CLF-016. Il ne choisit aucune technologie de stockage, aucun format binaire, aucune bibliothèque cryptographique ni aucun type propre à un langage. La révision 1.1 intègre FC-DEC-07 et les invariants FC-INV-021 à FC-INV-023, approuvés sans réserve le 16 décembre 2026. `FinalizationCandidateCommit` persiste atomiquement le candidat complet et immuable, son identité durable de commit et le curseur/statut durable de l'étape 4 de CLF-006 ; l'opération est idempotente et protégée par le fencing de l'epoch du writer actif. Le candidat ne déclenche aucune publication ni aucun effet externe avant `FinalCommit`. La révision conserve FC-DEC-01 à FC-DEC-06 et leurs invariants approuvés, dont le payload strictement typé, `ResultVersionCandidate` immuable et l'intégrité canonique versionnée. La revue de cohérence post-intégration de `FinalizationCandidate` reste à effectuer. Les révisions antérieures intègrent les décisions `TSS-DEC-01` à `TSS-DEC-07`, `CP-DEC-01` à `CP-DEC-08` et `ABR-DEC-01` à `ABR-DEC-08` ; `TerminalStateSnapshot` et `CombatAbortRecord` ont passé leur revue de cohérence, tandis que `CombatCheckpoint` reste soumis à sa propre revue. `CombatResult` reste à auditer.
+> Ce document propose les contrats de données logiques des cinq structures identifiées dans l'audit CLF-016. Il ne choisit aucune technologie de stockage, aucun format binaire, aucune bibliothèque cryptographique ni aucun type propre à un langage. La révision 1.2 intègre FC-DEC-08 et FC-DEC-09 ainsi que FC-INV-029 et FC-INV-030, approuvés sans réserve le 16 décembre 2026. `FinalizationCandidate.TerminalStateSnapshotHash` est la copie exacte de `TerminalStateSnapshot.PayloadHash` du snapshot committé référencé ; `CandidateId` est l'identité durable et la clé d'idempotence de `FinalizationCandidateCommit`, sans champ `CandidateCommitId` distinct. La transaction conserve l'atomicité, l'idempotence et le fencing de l'epoch du writer actif définis par FC-DEC-07. Le candidat ne déclenche aucune publication ni aucun effet externe avant `FinalCommit`. La révision conserve FC-DEC-01 à FC-DEC-07 et leurs invariants approuvés, dont le payload strictement typé, `ResultVersionCandidate` immuable et l'intégrité canonique versionnée. La traçabilité des schémas de payload de sortie propres aux modes reste à finaliser avant la clôture complète de la revue de cohérence de `FinalizationCandidate`. Les révisions antérieures intègrent les décisions `TSS-DEC-01` à `TSS-DEC-07`, `CP-DEC-01` à `CP-DEC-08` et `ABR-DEC-01` à `ABR-DEC-08` ; `TerminalStateSnapshot` et `CombatAbortRecord` ont passé leur revue de cohérence, tandis que `CombatCheckpoint` reste soumis à sa propre revue. `CombatResult` reste à auditer.
 
 ## 1. Objet et périmètre
 
@@ -581,6 +581,8 @@ FinalizationCandidate
 | `FC-INV-026` | Chaque payload déclare explicitement un `PayloadType` et un `PayloadSchemaVersion` immuable. |
 | `FC-INV-027` | Toute incompatibilité entre type/schéma/corps du payload, issue, politique de mode ou versions de politique applicables bloque la validation du candidat. |
 | `FC-INV-028` | La canonicalisation du payload est déterministe et conforme à la version de schéma déclarée et au contrat du mode correspondant. |
+| `FC-INV-029` | `TerminalStateSnapshotHash` est strictement égal au `PayloadHash` du snapshot committé identifié par `TerminalStateSnapshotId` ; toute divergence bloque la création ou la validation du candidat. |
+| `FC-INV-030` | `CandidateId` est l'identité durable et la clé d'idempotence de `FinalizationCandidateCommit`, qui l'associe atomiquement au candidat complet et au curseur/statut de l'étape 4 ; aucun `CandidateCommitId` distinct n'est défini. |
 
 Le candidat conserve `TerminalStateSnapshotId` et `TerminalStateSnapshotHash` issus du snapshot committé. Avant calcul, le moteur vérifie l'empreinte du snapshot et la correspondance avec le couple ID/hash enregistré ; toute divergence bloque le calcul. Le candidat ne peut être réassocié à un autre snapshot ni à un état runtime postérieur.
 
@@ -595,6 +597,10 @@ Le candidat porte une `CanonicalizationVersion` immuable et résoluble. La repr�
 La règle est un seul candidat canonique par `FinalizationId`. Une tentative de recalcul avec un autre profil sous la même finalisation constitue un conflit, sauf procédure de migration explicitement approuvée.
 
 `FinalizationCandidateCommit` est une transaction logique atomique couvrant le candidat complet et immuable, son identité durable de commit et le curseur/statut de finalisation marquant l'étape 4 de CLF-006 comme committée. Avant le commit, aucun candidat partiel n'est autoritaire et le curseur/statut ne peut pas annoncer l'étape comme terminée. Après le commit, le candidat, son identité de commit et le curseur/statut sont tous durables ; une reprise retourne le même candidat sans redéterminer l'issue. La transaction est idempotente et n'est acceptée que sous l'epoch du writer actif ; un writer dont l'autorité a expiré ou a été remplacée ne peut pas committer. Cette transaction ne crée ni ne publie `CombatResult`, `COMBAT_FINALIZED` ou `FINALIZED`, et n'autorise aucun effet externe ; ces actions restent exclusivement dans `FinalCommit`.
+
+Conformément à FC-DEC-08 / FC-INV-029, `TerminalStateSnapshotHash` est strictement égal au `PayloadHash` du snapshot committé désigné par `TerminalStateSnapshotId`. Le moteur vérifie l'égalité sur le snapshot immuable ; toute divergence bloque le candidat. Cette valeur est copiée telle quelle : elle n'est pas recalculée avec la `CanonicalizationVersion` du candidat et aucun champ d'empreinte supplémentaire n'est ajouté au snapshot.
+
+Conformément à FC-DEC-09 / FC-INV-030, `CandidateId` est à la fois l'identité stable du candidat et l'identité durable / clé d'idempotence de `FinalizationCandidateCommit`. La transaction atomique lie ce `CandidateId` au candidat complet et au curseur/statut de l'étape 4. Une répétition avec la même identité et le même contenu retourne le commit existant ; une réutilisation avec un contenu différent est un conflit d'intégrité. Aucun `CandidateCommitId` distinct n'est défini.
 
 ## 7. `CombatResult`
 
