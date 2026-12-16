@@ -3,7 +3,7 @@
 
 **Reference date:** 16 December 2026  
 **Product scope:** V1 — included  
-**Approved decisions:** FB-DEC-01, FB-DEC-02  
+**Approved decisions:** FB-DEC-01, FB-DEC-02, FB-DEC-03  
 **Audit status:** under_audit  
 **Implementation:** not_started  
 **Tests:** not_executed
@@ -121,9 +121,11 @@ Two independent Japanese community guides explicitly report that a surviving win
 - OroOro Blog (27 March 2024) states that a winning player "maintains current HP" and enters the next battle.
 - Kinoko Tei Taka's guide states that the HP gauge carries over and recommends including recovery effects in the build.
 
-This supports a functional HP carry-over rule for the winner between successive lane duels. Both sources are community guides from 2024; no official rule text or independent current Global/European-client verification was found in this research pass.
+The owner approved this functional HP carry-over rule in FB-DEC-03, with an explicit version-verification caveat. The approved rule is that the winner's remaining HP at the end of a duel is carried forward as the HP state for that participant's next duel in the same lane sequence; re-enqueueing does not itself trigger full HP restoration.
 
-Current audit confidence: **moderate** for the historical mechanic; **current-version applicability pending confirmation**. The rule is a candidate for owner validation, not yet normative.
+Both sources are community guides from 2024. No official rule text or independent current Global/European-client verification was found in this research pass.
+
+Current audit confidence: **moderate** for the historical mechanic; **current-version applicability pending confirmation**. The functional rule is owner-approved for V1, while verification against the current Global/European client remains an outstanding evidence task.
 
 The evidence does not establish:
 - whether HP is copied as an absolute value or represented by a normalized ratio when combatants have different maximum HP between rounds;
@@ -158,7 +160,7 @@ Evidence:
 | ID | Topic | Current finding | Status |
 |---|---|---|---|
 | FB-AUD-001 | Lane scheduling / survivor re-entry | Owner approved two ordered family queues: next eligible participants are paired; loser is removed; winner returns to the tail of their own queue. Exact scheduler cadence, queue-head selection semantics, temporarily unavailable participants and cross-lane interleaving remain open | conceptual_model_approved; scheduler_details_open |
-| FB-AUD-002 | HP persistence | Two independent Japanese guides report that the winner carries current remaining HP into the next duel; historical evidence converges, but current Global/European-client applicability and exact between-duel healing semantics remain unverified | candidate_rule_supported; owner_validation_pending |
+| FB-AUD-002 | HP persistence | FB-DEC-03 approves carry-over of the winner's remaining HP into their next duel in the same lane; two 2024 Japanese guides corroborate the historical rule; current Global/European-client applicability remains to be verified | approved_with_version_verification_caveat |
 | FB-AUD-003 | Win-streak debuff | ATK/DEF reduction confirmed in principle; thresholds and magnitudes conflict across sources | unresolved_conflict |
 | FB-AUD-004 | Other combat resources | Shield, energy, cooldown, summon, temporary-effect and modifier persistence/reset are undocumented | open |
 | FB-AUD-005 | Tie / timeout | No reliable Family Brawl-specific rule found for a duel timeout or tie | open |
@@ -175,8 +177,8 @@ Evidence:
 - A lane is an orchestration unit containing multiple individual CombatInstances; it is not itself a single 1v1 CombatInstance.
 - A participant who wins may participate in further CombatInstances within the same lane sequence.
 - FB-DEC-02 establishes two ordered per-family queues: pair the next eligible participant from each queue, remove the loser, and append the winner to the tail of their own queue. This is a functional rule, not a prescribed data structure or execution cadence.
-- If HP carry-over is confirmed, the lane orchestrator must carry forward at least the surviving participant's post-combat HP state, while creating a new CombatInstance for the next duel.
-- Two independent 2024 community guides support winner HP carry-over. If the owner accepts the candidate rule, the lane orchestrator must pass the survivor's remaining HP into the next CombatInstance; this does not imply persistence of any other combat resource.
+- FB-DEC-03 approves carrying the winner's remaining HP into their next CombatInstance in the same lane sequence; the lane orchestrator must preserve this HP state across that transition.
+- This decision concerns HP only and does not imply persistence or reset behavior for any other combat resource.
 - The streak debuff is a mode-specific modifier/state applied across successive duels; its exact counter scope and modifier semantics must be specified before integration with the Modifier & Snapshot Engine.
 - Personal points, family battle points, daily match victory and weekly ranking are separate result/settlement layers. They must not be collapsed into the individual CombatResult payload.
 - FB-DEC-01's conceptual levels remain: CombatResult → lane-level result → MatchResult → weekly event result. Concrete identifiers and schemas remain unapproved.
@@ -198,19 +200,19 @@ The decision establishes queue semantics only. The following FB-AUD-001 details 
 
 No combat-state persistence rule is inferred from winner re-enqueueing.
 
-## 6. Next owner arbitration — FB-DEC-03 candidate (HP carry-over)
+## 6. FB-DEC-03 approved decision — winner HP carry-over
 
-Two independent 2024 Japanese community guides state that a winning Family Brawl participant retains their current remaining HP when entering the next duel. Proposed functional rule for owner review:
+The owner approved FB-DEC-03 with a version-verification caveat. The approved functional rule is:
 
-- after a CombatInstance produces a winner, that winner's remaining HP at combat termination becomes their starting HP value for their next CombatInstance in the same lane sequence;
-- no automatic full HP restoration is performed merely because the winner is re-enqueued;
-- no persistence rule is implied for shields, energy, cooldowns, temporary effects, summons, or other resources;
-- the exact timing and scope of any between-duel recovery effects remain to be established.
+- after a CombatInstance produces a winner, that participant's remaining HP at combat termination is carried forward as the HP state for their next CombatInstance in the same lane sequence;
+- re-enqueueing the winner does not itself trigger a full HP restoration;
+- the rule applies only to HP and does not establish persistence/reset behavior for shields, energy, cooldowns, temporary effects, summons, or other resources;
+- any separate between-duel healing or automatic recovery, if present in the target version, must be researched explicitly and must not be conflated with a full HP reset.
 
 Evidence:
-- https://www.orooroktgameblog.net/entry/2024/03/27/164817
-- https://ameblo.jp/1421taka/
+- OroOro Blog, 27 March 2024: https://www.orooroktgameblog.net/entry/2024/03/27/164817
+- Kinoko Tei Taka: https://ameblo.jp/1421taka/
 
-**Evidence limitation:** both sources date from 2024 and are community-authored. Current Global/European-client applicability has not been independently verified. The owner should therefore either approve this as the best-supported V1 rule with a version-verification caveat, or request further evidence before acceptance.
+**Evidence limitation:** both sources are community-authored and date from 2024. Current Global/European-client applicability has not been independently verified. FB-AUD-002 is therefore functionally approved, with current-version verification still pending.
 
-No new normative rule is created by this research draft.
+No persistence rule for other combat resources is created by FB-DEC-03.
