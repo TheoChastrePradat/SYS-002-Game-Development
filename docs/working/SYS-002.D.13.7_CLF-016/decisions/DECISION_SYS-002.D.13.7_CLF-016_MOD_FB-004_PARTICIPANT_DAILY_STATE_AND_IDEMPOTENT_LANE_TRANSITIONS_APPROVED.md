@@ -37,7 +37,7 @@ Normative constraints:
 1. `DailyConfrontationId` identifies exactly one daily confrontation scope.
 2. `ModePolicyId` and `ModePolicyVersion` are pinned for that scope.
 3. `ParticipantRosterSnapshotRef` identifies the immutable participant roster and lane assignment snapshot used to initialize the daily scope.
-4. The lifecycle progresses through `INITIALIZING`, `READY`, `IN_PROGRESS` and `COMPLETED`; no duel may be created while the daily scope is `INITIALIZING`.
+4. The approved lifecycle status vocabulary is `INITIALIZING`, `READY`, `IN_PROGRESS` and `COMPLETED`. This decision explicitly requires the `INITIALIZING` to `READY` gate before duel creation; transition semantics for `IN_PROGRESS` and `COMPLETED` are not further specified here.
 5. The scope may transition to `READY` only after all required participant state records have been durably initialized and verified.
 
 ### 2.2 `FamilyBrawlParticipantDailyState`
@@ -58,7 +58,7 @@ Normative constraints:
 3. `ConsecutiveWins` is the single source of truth for the participant's streak.
 4. The active debuff tier and its ATK/DEF magnitudes are derived from `ConsecutiveWins` under the pinned `ModePolicyVersion`; they are not separately persisted as a second mutable source of truth.
 5. The initial state is `ConsecutiveWins = 0` and `StateRevision = 1`.
-6. A successful state mutation increments `StateRevision`.
+6. The winner's `ConsecutiveWins` increment and its corresponding participant-state transition increment `StateRevision`.
 7. Queue membership and elimination state remain owned by the lane-sequence queue contract; they are not duplicated in this streak record.
 8. A defeated participant is removed from the sequence under FB-DEC-02. This decision does not add a separate loss-triggered counter reset. The record remains historical for that daily scope and cannot affect a later duel unless an explicitly approved lane policy permits re-entry.
 
@@ -135,7 +135,7 @@ When a new duel is created:
 
 The compiled modifier contributions are combat-local and are captured by the existing per-combat checkpoint state. The daily counter remains outside the checkpoint.
 
-For deterministic recovery and recreation, the immutable initial combat input reference MUST pin the `DailyConfrontationId`, each participant's `StateRevision`, the `ConsecutiveWins` value and the derived tier used to compile the contributions. The exact placement and schema of this read-only reference remain subject to a separate contract-level audit against the existing `DeterministicInputReference` and mode-input contracts. This decision does not add a field to a CLF-016 record.
+For deterministic recovery and recreation, the immutable initial combat input reference SHOULD pin the `DailyConfrontationId`, each participant's `StateRevision`, the `ConsecutiveWins` value and the derived tier used to compile the contributions. The exact placement and schema of this read-only reference remain subject to a separate contract-level audit against the existing `DeterministicInputReference` and mode-input contracts. This decision does not add a field to a CLF-016 record.
 
 ## 6. Approved invariants
 
