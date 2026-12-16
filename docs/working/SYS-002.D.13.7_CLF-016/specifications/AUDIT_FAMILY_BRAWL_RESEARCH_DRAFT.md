@@ -345,7 +345,7 @@ These are approved SYS-002 V1 design rules. They are intentionally distinct from
 
 The following are no longer owner-decision blockers for the V1 calibration or daily reset; they are retained only as source-game research questions where explicitly stated:
 - Current Legend of Mushroom Global/European numeric thresholds and reset behavior remain unverified and must not be used to override FB-DEC-05.
-- MOD-FB-001/002/003 resolve the functional calculation order, independent group semantics, actor/target eligibility, contextual stat-resolution purposes and snapshot/cache invariants.
+- MOD-FB-001/002/003 resolve the functional calculation order, independent group semantics, actor/target eligibility, contextual stat-resolution purposes and snapshot/cache invariants; MOD-FB-004 separately approves the daily-state lifecycle and idempotent lane-result application.
 - MOD-FB-003 approves the `StatResolutionContext` contract and the `PAL_OWNER_ATTACK_REFERENCE` projection. Its integration with the existing D.7 owner-`final_attack` dependency, and the concrete cache-key/isolation implementation, still require contract-level verification before implementation.
 - MOD-FB-004 approves the participant-scoped daily-state logical contracts and an initialization gate that prevents the first daily `CombatInstance` from being created until every eligible participant state is durable and verified. The exact immutable per-combat input-reference placement for the pinned daily state revision/counter/tier remains subject to contract-level audit against `DeterministicInputReference`.
 - Edge-case source attribution for reflected damage and detached/triggered components remains to be audited.
@@ -440,12 +440,12 @@ The original source proposal is retained at:
 
 Its central recommendation is to keep the participant's daily streak state in a Family Brawl event/lane orchestrator aggregate, outside the lifecycle of any individual `CombatInstance`.
 
-The proposed logical records are:
+The approved logical records are:
 
 - `FamilyBrawlDailyConfrontation`: pins the daily confrontation ID, event ID, mode-policy version and immutable roster reference; initialization progresses from `INITIALIZING` to `READY` before the lane scheduler may create a duel.
 - `FamilyBrawlParticipantDailyState`: keyed by daily confrontation, lane sequence and stable participant identity; stores `ConsecutiveWins` and a state revision. The active tier is derived from the counter and pinned policy version rather than stored as a second mutable value.
 - `FamilyBrawlLaneResultApplication`: an immutable idempotency marker keyed by the committed `CombatResultId`, with a lane transition ordinal.
 
-The proposal requires the lane orchestrator to apply a committed duel result exactly once, atomically updating the approved survivor queues, incrementing the winner's counter and appending the idempotency marker. A new `DailyConfrontationId` creates a fresh zeroed state scope; prior daily records are retained unchanged. A threshold reached by a winner affects only the next duel.
+The approved contract requires the lane orchestrator to apply a committed duel result exactly once, atomically updating the approved survivor queues, incrementing the winner's counter and appending the idempotency marker. A new `DailyConfrontationId` creates a fresh zeroed state scope; prior daily records are retained unchanged. A threshold reached by a winner affects only the next duel.
 
 The approval establishes the participant daily-state logical records, atomic initialization/reset gate and exactly-once result-application transition as normative. It does not approve the exact immutable input-reference location for the participant state revision/tier used to create a duel, lane reassignment after daily initialization, stable `ParticipantId` to runtime `ActorId` mapping, no-winner outcomes, physical database schema, changes to CLF-016 records, implementation or executed tests. Those remain explicit follow-up audit items.
