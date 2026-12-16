@@ -1,7 +1,7 @@
 # SYS-002.D.13.7 — CLF-016
 ## Spécification des schémas de données — Recoverable Execution
 
-**Version du document :** draft 0.3  
+**Version du document :** draft 0.4  
 **Date :** 16 décembre 2026  
 **Statut :** `draft_under_review`  
 **Structure contractuelle R01–R07 :** `approved`  
@@ -249,6 +249,7 @@ CombatAbortRecord
 │   ├── RecoveryBaseKind: CHECKPOINT | FULL_REPLAY | NONE
 │   ├── SourceCheckpointId: Optional<OpaqueId>
 │   ├── SourceCheckpointSequence: Optional<CheckpointSequence>
+│   ├── SourceRecoveryAttemptId: Optional<OpaqueId>
 │   ├── BoundaryKind: Optional<GENESIS | POST_COMMIT>
 │   ├── LastDurableTransactionId: Optional<OpaqueId>
 │   ├── LastDurableCommitSequence: Optional<CommitSequence>
@@ -272,7 +273,7 @@ CombatAbortRecord
 │   ├── RecoveryPath: CHECKPOINT_RESTORE | FULL_REPLAY
 │   ├── SourceCheckpointId: Optional<OpaqueId>
 │   ├── SourceCheckpointSequence: Optional<CheckpointSequence>
-│   ├── TargetBoundary: CaptureBoundary
+│   ├── TargetBoundary: Optional<CaptureBoundary>
 │   ├── DeterministicInputReference: Optional<ImmutableInputReference>
 │   ├── CommandStreamBoundary: Optional<CommandStreamBoundary>
 │   │   ├── LastAcceptedCommandOrdinal: Optional<CommandOrdinal>
@@ -309,11 +310,11 @@ CombatAbortRecord
 
 - `VerificationStatus = VERIFIED` exige `RecoveryBaseKind = CHECKPOINT` ou `FULL_REPLAY`, une `BoundaryKind` et une `JournalPosition` vérifiées.
 - `RecoveryBaseKind = CHECKPOINT` exige `SourceCheckpointId` et `SourceCheckpointSequence`, qui identifient le checkpoint exact.
-- `RecoveryBaseKind = FULL_REPLAY` interdit toute référence de checkpoint ; la tentative correspondante part de `GENESIS` et référence l'ensemble d'entrées immuable ainsi que la borne exacte du flux de commandes.
+- `RecoveryBaseKind = FULL_REPLAY` interdit toute référence de checkpoint et exige `SourceRecoveryAttemptId`, qui désigne l'unique tentative `FULL_REPLAY` ayant établi le préfixe vérifié. Cette tentative part de `GENESIS` et référence l'ensemble d'entrées immuable ainsi que la borne exacte du flux de commandes.
 - `GENESIS` exige l'absence de `LastDurableTransactionId` et de `LastDurableCommitSequence`, avec `JournalPosition.PositionKind = EMPTY`.
 - `POST_COMMIT` exige `LastDurableTransactionId` et `LastDurableCommitSequence`. Une position `EMPTY` n'est permise que si aucun événement de domaine n'a encore été committé ; sinon la position est `EVENT_PREFIX`.
 - `EMPTY` interdit `LastEventExecutionOrdinal` et `LastEventHash` ; `EVENT_PREFIX` les exige tous les deux.
-- `VerificationStatus = NO_VERIFIED_POINT` exige `RecoveryBaseKind = NONE` et l'absence de toutes les références de checkpoint, frontières, identités transactionnelles/de commit et positions de journal.
+- `VerificationStatus = NO_VERIFIED_POINT` exige `RecoveryBaseKind = NONE` et l'absence de toutes les références de checkpoint, de tentative, de frontières, d'identités transactionnelles/de commit et de positions de journal.
 
 **Évaluations des checkpoints**
 
@@ -325,8 +326,8 @@ CombatAbortRecord
 **Tentatives de récupération**
 
 - `AttemptOrdinal` est strictement croissant et fait autorité sur les timestamps.
-- `CHECKPOINT_RESTORE` exige le checkpoint source exact, sa séquence et une `TargetBoundary` explicite.
-- `FULL_REPLAY` exige `DeterministicInputReference`, `CommandStreamId` et `CommandStreamBoundary`, et part obligatoirement de `GENESIS`.
+- `CHECKPOINT_RESTORE` exige le checkpoint source exact et sa séquence. `TargetBoundary` est obligatoire dès que le checkpoint a été accepté et que la restauration ou le rejeu de suffixe commence ; elle peut être absente uniquement si l'échec survient avant qu'une frontière cible puisse être déterminée, auquel cas `RecoveryFailureCode` l'explique.
+- `FULL_REPLAY` exige `DeterministicInputReference`, `CommandStreamId` et `CommandStreamBoundary`, et part obligatoirement de `GENESIS`. `TargetBoundary` est renseignée dès qu'une frontière cible est déterminée ; son absence n'est permise que si l'échec intervient avant ce point et est expliqué par `RecoveryFailureCode`.
 - Dans `CommandStreamBoundary`, si aucune commande n'a été acceptée, ordinal, identifiant et hash sont tous absents ; sinon les trois sont présents et désignent le même enregistrement immuable du flux.
 - `RecoveryFailureCode` est obligatoire pour `AttemptStatus = FAILED` et absent pour `SUCCEEDED`. Il peut être présent pour `ABANDONED` s'il explique l'interruption.
 - Si des tentatives existent, `TerminalFailureAttemptId` désigne la dernière tentative `FAILED` qui établit l'absence de voie restante ; aucune tentative d'ordinal supérieur ne peut la suivre. Si aucune tentative ne peut être démarrée, cet identifiant est absent et `FailurePhase` / `AbortReasonCode` expliquent l'impossibilité préliminaire.
@@ -355,17 +356,17 @@ CombatAbortRecord
 | `ABR-INV-010` | Un `CombatId` possédant un `CombatAbortRecord` ne peut posséder un `CombatResult` normal. |
 | `ABR-INV-011` | Même `AbortCommitId` et même contenu canonique : record existant restitué ; contenu différent sous la même identité : conflit d'intégrité. |
 | `ABR-INV-012` | `AbortCommit` publie logiquement et atomiquement `CombatLifecycleStatus = ABORTED` et le `CombatAbortRecord` durable correspondant ; aucun état intermédiaire contradictoire n'est observable. |
-| `ABR-INV-013` | Un seul record terminal d'abandon existe au maximum par `CombatId`. |
-| `ABR-INV-014` | Le dernier point vérifié distingue `GENESIS`, `POST_COMMIT` et l'absence de point ; les combinaisons de frontières et positions sont cohérentes. |
+| `ABR-INV-013` | Un seul `AbortCommit` terminal réussi existe par `CombatId` ; `AbortCommitId` et `AbortRecordId` restent stables et univoques dans leurs espaces d'identité. |
+| `ABR-INV-014` | Le dernier point vérifié distingue `GENESIS`, `POST_COMMIT` et l'absence de point ; les combinaisons de frontières et positions sont cohérentes, et un point issu de `FULL_REPLAY` référence la tentative qui l'a établi. |
 | `ABR-INV-015` | `CommitSequence` et `ExecutionOrdinal` restent deux espaces distincts. |
 | `ABR-INV-016` | Toute évaluation identifie le checkpoint exact, la politique, la tentative et son ordre. |
 | `ABR-INV-017` | Les tentatives sont ordonnées exclusivement par `AttemptOrdinal`, jamais par timestamp UTC. |
-| `ABR-INV-018` | `CHECKPOINT_RESTORE` référence un checkpoint exact et sa frontière cible ; `FULL_REPLAY` référence les entrées immuables et commence à `GENESIS`. |
+| `ABR-INV-018` | `CHECKPOINT_RESTORE` référence un checkpoint exact et sa frontière cible dès qu'elle peut être établie ; `FULL_REPLAY` référence les entrées immuables et commence à `GENESIS`. |
 | `ABR-INV-019` | Cause racine, motif terminal, phase d'établissement et échec d'une tentative sont des dimensions distinctes. |
 | `ABR-INV-020` | Hérite de `CP-INV-023` approuvé : `VersionEnvelope.EventOrderingPolicyVersion` est obligatoire ; aucun champ concurrent n'est ajouté. |
 | `ABR-INV-021` | Le dossier durable possède une preuve d'intégrité propre ; les diagnostics ne sont jamais une autorité de domaine. |
 | `ABR-INV-022` | Les timestamps UTC et `WriterEpochAtFailure` sont des métadonnées d'audit, jamais des clés d'ordre ou des autorisations de reprise. |
-| `ABR-INV-023` | Toute tentative `FULL_REPLAY` référence un ensemble d'entrées immuable et une borne exacte du préfixe `CommandStreamId` rejoué. |
+| `ABR-INV-023` | Toute tentative `FULL_REPLAY` référence un ensemble d'entrées immuable et une borne exacte du préfixe `CommandStreamId` rejoué ; le dernier point vérifié issu du rejeu référence cette tentative par `SourceRecoveryAttemptId`. |
 | `ABR-INV-024` | Toute évaluation conserve politique, ordre, tentative et empreintes disponibles ; un rejet possède un code explicite et explique toute preuve absente. |
 | `ABR-INV-025` | Si des tentatives existent, `TerminalFailureAttemptId` désigne la dernière tentative `FAILED` établissant l'absence de voie restante. |
 
