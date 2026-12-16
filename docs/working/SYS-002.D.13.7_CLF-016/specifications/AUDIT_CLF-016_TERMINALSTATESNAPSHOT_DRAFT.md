@@ -1,8 +1,8 @@
 # SYS-002.D.13.7 — CLF-016
 ## Audit 03 — TerminalStateSnapshot
-**Audit version:** 0.1  
-**Status:** draft_under_review  
-**Owner arbitration:** pending  
+**Audit version:** 0.2  
+**Status:** owner_decisions_approved; coherence_review_passed  
+**Owner arbitration:** TSS-DEC-01 to TSS-DEC-07 approved without reservation  
 **Implementation:** not_started  
 **Tests:** not_executed
 
@@ -49,7 +49,11 @@ from this snapshot and the versioned outcome policy.
 | TSS-AUD-006 | Hash canonicalization and coverage are underspecified | Integrity checks may disagree across implementations |
 | TSS-AUD-007 | Snapshot persistence and finalization cursor need one atomic boundary | Crash can expose partial capture or repeat capture |
 
-## 4. Owner decisions proposed
+## 4. Owner decisions — approved
+
+The owner explicitly confirmed all seven decisions TSS-DEC-01 through TSS-DEC-07 without reservation on 16 December 2026. They are integrated into data schema draft 0.5. The recommendations below are therefore accepted within their stated scope.
+
+## 4A. Decision details
 
 ### TSS-DEC-01 — Identity and idempotence
 
@@ -60,7 +64,7 @@ Proposed:
 - Reuse of the same identity with different canonical content is an integrity conflict.
 - A different `FinalizationId` for the same `CombatId` is rejected unless a separately approved lifecycle contract explicitly permits a new finalization generation.
 
-Recommendation: accept.
+Decision: approved.
 
 ### TSS-DEC-02 — Durable source boundary
 
@@ -78,7 +82,7 @@ Constraints:
 - The journal hash and event ordinal must identify the exact durable prefix from which the snapshot was derived.
 - The terminal snapshot commit is distinct from the source commit boundary.
 
-Recommendation: accept.
+Decision: approved.
 
 ### TSS-DEC-03 — Semantic version envelope
 
@@ -99,7 +103,7 @@ logical schema version. Unknown or incompatible versions block outcome
 determination unless an explicitly approved compatibility/migration contract
 exists.
 
-Recommendation: accept.
+Decision: approved.
 
 ### TSS-DEC-04 — Actor-state completeness
 
@@ -115,7 +119,7 @@ Constraints:
 - No mutable post-snapshot runtime state may be consulted for outcome calculation.
 - Mode-specific actor fields remain owned by the relevant mode contract, not invented by the shared engine.
 
-Recommendation: accept.
+Decision: approved.
 
 ### TSS-DEC-05 — Strictly discriminated mode inputs
 
@@ -131,7 +135,7 @@ unknown-field handling, and missing-field behavior. No implicit default may
 change the result. Unknown or incompatible payload types/versions block
 outcome determination.
 
-Recommendation: accept.
+Decision: approved.
 
 ### TSS-DEC-06 — Canonical integrity
 
@@ -147,7 +151,7 @@ Audit-only timestamps and diagnostic metadata must not affect gameplay outcome.
 The algorithm identifier/format must be explicit or inherited from a single
 approved global integrity contract; do not create a conflicting duplicate.
 
-Recommendation: accept.
+Decision: approved.
 
 ### TSS-DEC-07 — Atomic snapshot commit
 
@@ -161,11 +165,11 @@ Before commit, no partial snapshot is authoritative. After commit, a retry
 returns the existing snapshot and does not capture a second one. The commit
 must be idempotent and fenced by the active writer epoch.
 
-Recommendation: accept.
+Decision: approved.
 
 ## 5. Proposed invariants
 
-The following are proposed only; they are not approved until owner arbitration.
+The following invariants were approved together with TSS-DEC-01 through TSS-DEC-07 and are integrated in schema draft 0.5.
 
 - **TSS-INV-009:** A committed snapshot is unique per `FinalizationId`.
 - **TSS-INV-010:** Repeated capture requests for a committed `FinalizationId` return the same snapshot identity and content hash.
@@ -183,24 +187,46 @@ The following are proposed only; they are not approved until owner arbitration.
 - **TSS-INV-022:** The snapshot alone cannot publish a result, finalized event, settlement, reward, or progression update.
 - **TSS-INV-023:** Outcome determination reads only the committed snapshot and the exact versioned policy it references.
 
-## 6. Open coherence checks
+## 6. Coherence review
 
-Before ratification of the schema:
-1. Verify the exact lifecycle finalization-step names and ordering against the
-   canonical `CLF-006` contract.
-2. Confirm whether the global integrity contract already defines the hash
-   algorithm and canonicalization envelope.
-3. Confirm whether mode policy references are immutable/content-addressed.
-4. Verify the actor roster source and all mode-specific outcome fields.
-5. Ensure the finalization cursor update is compatible with the approved
-   transaction and recovery model.
+The schema-level review was performed against the approved CLF-006 decision in
+`DECISION_SYS-002.D.13.7_CLF-001-015_APPROVED.md`, section 5, and the approved
+cross-engine contracts. Results:
+
+1. **CLF-006 ordering — passed.** The exact seven-step sequence is explicitly
+   approved: causal reactions; pending deaths; terminal snapshot; outcome
+   determination; cancellation of unstarted independent operations; logical
+   cleanup; `COMBAT_FINALIZED` followed by journal freeze and final hash.
+2. **Hash policy — schema coherence passed; algorithm remains open.** The
+   schema pins canonicalization version and hash coverage without selecting an
+   algorithm or duplicating a global integrity contract.
+3. **Mode policy references — passed at schema level.** Semantic versions must
+   resolve to immutable artifacts. Mode-specific payload contracts remain
+   external to the shared schema.
+4. **Actor roster — passed at schema level.** The roster is sourced from the
+   authoritative combat participant set and filtered by the outcome-relevant
+   actor policy of the selected mode. No mode-specific fields are invented.
+5. **Finalization cursor — passed at contract level.** Snapshot payload,
+   commit identity, source boundary and durable finalization cursor share one
+   logical atomic commit; no storage technology is prescribed.
+
+The snapshot schema is coherent with the existing `FinalizationCandidate`
+shape: the candidate references the same `CombatId`, `FinalizationId` and
+immutable `TerminalStateSnapshotId`; the mode policy and ruleset versions are
+carried into the candidate. `CalculationProfileVersion` remains distinct
+from the semantic mode policy version. No change to the candidate schema is
+made during this audit.
+
+The global hash algorithm, mode-specific payload definitions, and physical
+storage/fencing strategy remain explicit downstream specifications, not
+blockers to logical schema coherence.
 
 ## 7. Status
 
 - Audit findings: documented.
-- TSS-DEC-01 to TSS-DEC-07: proposed; owner arbitration pending.
-- TSS-INV-009 to TSS-INV-023: proposed; not ratified.
-- Schema integration: not yet performed.
-- Coherence review: pending.
+- TSS-DEC-01 to TSS-DEC-07: approved without reservation and integrated.
+- TSS-INV-009 to TSS-INV-023: approved and integrated.
+- Schema integration: complete in data schema draft 0.5.
+- Coherence review: passed at logical schema level; implementation-level choices remain open.
 - Implementation: not_started.
 - Tests: not_executed.
