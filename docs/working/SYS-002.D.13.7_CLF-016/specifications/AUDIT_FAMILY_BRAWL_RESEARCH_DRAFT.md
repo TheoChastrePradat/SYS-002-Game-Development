@@ -350,4 +350,16 @@ This scope is compatible with FB-DEC-02's lane-sequence model and AppMedia's "du
 - Verify that Companion/PAL damage is no longer reduced by this debuff in the target client.
 - Verify the exact stat-calculation stage and whether the reduction is applied to base ATK/DEF or to effective post-aggregation values.
 
+### 8.6 Source register
+
+- Original Family Brawl in-game hint screenshot (9 March 2024): https://assets.st-note.com/img/1709921448136-0fIaWI1Tzd.png?width=1200
+- Ichiro Kanamori, Family Brawl guide (9 March 2024): https://note.com/ichiro2077/n/n8f3583268378
+- AppMedia, Family Brawl guide (5 July 2024): https://appmedia.jp/kinokodensetsu/77638336
+- Kinoko Wiki, Family Brawl page: https://kinoko-wiki.com/?菌族乱闘=
+- Reddit community recollection (2–5 July 2025): https://www.reddit.com/r/LegendsofMushrooms/comments/1lpq0xi
+- Japanese App Store version history (versions 2.0.34 and 2.0.42): https://apps.apple.com/jp/app/キノコ伝説-勇者と魔法のランプ/id6473767344?platform=tv
+- Altema, Family Brawl guide (updated 1 September 2026): https://altema.jp/kinokodensetsu/kinzokurantou
+- Global/US App Store listing (version history): https://apps.apple.com/us/app/legend-of-mushroom/id6475333787
+- Guides by Grace, Family Brawl schedule: https://guidesbygrace.uk/family-brawl
+
 No additional owner decision is created by this research update. FB-DEC-04 remains the only approved functional mechanism decision; numeric calibration and daily reset remain open.
