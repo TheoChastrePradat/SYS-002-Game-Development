@@ -1,5 +1,5 @@
 # SYS-002 — Family Brawl
-## Functional research audit — draft 0.1
+## Functional research audit — draft 0.2
 
 **Reference date:** 16 December 2026  
 **Product scope:** V1 — included  
@@ -97,23 +97,60 @@ Evidence:
 - Theria Games update compilation: https://theriagames.com/legend-of-mushroom/guides/leaks
 - AppMedia: https://appmedia.jp/kinokodensetsu/77638336
 
-### 2.6 Consecutive-win combat-state effects
+### 2.6 Consecutive-win combat-state debuff
 
-Multiple sources confirm that successive victories cause an ATK/DEF reduction intended to prevent one powerful participant from clearing an entire lane without counterplay.
+The existence of a Family Brawl debuff tied to a participant's consecutive wins is supported by several sources. The current Altema guide, updated 1 July 2026, still describes a stat debuff based on consecutive-win count, but does not publish numeric thresholds. The Japanese in-game hint screenshot reproduced in the 9 March 2024 Ichiro Kanamori guide is the strongest available evidence for the historical numerical table.
 
-The numeric thresholds and magnitudes conflict:
-- A 2024 in-game hint screenshot reproduced by a Japanese guide reports 3 wins: −30%, 5 wins: −50%, 7 wins: −80%, 10+ wins: −99%.
-- AppMedia's guide reports 3: −30%, 5: −50%, 7: −80%, 10: −90%.
-- A Japanese community wiki search result reports 3: −30%, 4: −50%, 5: −80%.
-- A July 2025 Reddit discussion contains unverified player recollection of different values.
+#### 2.6.1 Conflicting numerical evidence
 
-No numeric debuff value is accepted as normative. It is also unresolved whether the count resets on defeat, lane completion, daily round completion, or another boundary.
+| Source | Reported consecutive-win thresholds | Reported ATK / DEF reduction | Evidence assessment |
+|---|---|---|---|
+| In-game hint screenshot reproduced by Ichiro Kanamori, 9 March 2024 | 3 / 5 / 7 / 10+ | 30% / 50% / 80% / 99% | Strongest historical evidence: direct capture of the game's hint UI |
+| AppMedia, 5 July 2024 | 3 / 5 / 7 / 10 | 30% / 50% / 80% / 90% | Detailed guide, but conflicts with the game-hint screenshot at the final tier |
+| Kinoko Wiki community page | 3 / 4 / 5 | 30% / 50% / 80% | Community-maintained reference; conflicts on thresholds and has no cited in-game capture |
+| Reddit discussion, 2–5 July 2025 | A commenter recalls 3 wins = 15%, 4 wins = 25%; another suggests 10/15/20/25 increasing by 5 | 15% / 25% (anecdotal) | Low confidence: isolated player recollection, no screenshot or controlled test |
+| Altema, updated 1 July 2026 | Consecutive-win count, no numerical tiers | ATK/DEF stat reduction, values omitted | Useful current evidence that the mechanic still exists in the Japanese client; does not validate the barème |
+
+The Japanese in-game hint image states:
+- 3 consecutive wins: ATK and DEF reduced by 30%;
+- 5 consecutive wins: ATK and DEF reduced by 50%;
+- 7 consecutive wins: ATK and DEF reduced by 80%;
+- 10 or more consecutive wins: ATK and DEF reduced by 99%.
+
+The 99% figure is legible in the original game-hint capture. AppMedia reports 90% at 10 wins, so the discrepancy cannot be silently normalized. The Reddit 15% / 25% recollection is not corroborated by another Family Brawl source. Those figures resemble the separate Age of Discovery kill-streak debuff table (3–4 kills: 15%; 5–6 kills: 25%), but this resemblance does not prove that the Reddit commenter confused the two modes.
+
+**Do not conflate Family Brawl with Age of Discovery or other PvP activities.** The Age of Discovery guide describes a different kill-streak mechanic with time-based decay; it is not evidence for Family Brawl.
+
+#### 2.6.2 What is established versus unresolved
+
+Established with reasonable confidence:
+- Family Brawl has a consecutive-win-related debuff.
+- ATK and DEF are the attributes explicitly named by the historical in-game hint.
+- The mechanism is intended to prevent a single powerful participant from clearing a lane without meaningful resistance, according to AppMedia's explanation.
+- A current Japanese guide (July 2026) still refers to a debuff based on consecutive-win count.
+
+Not established for the current Global/European client:
+- exact current thresholds and percentages;
+- whether the historical 3/5/7/10+ and 30/50/80/99 table remains current;
+- whether the debuff value at each threshold replaces the previous tier or stacks additively;
+- whether it applies to the next duel after the threshold win or at another calculation boundary;
+- whether ATK and DEF reductions are applied to base attributes, effective attributes, or a later calculation stage;
+- whether other attributes (HP, companion damage, damage multipliers, resistances) are affected;
+- whether the streak counter is scoped to one lane, one daily confrontation, or a larger event period;
+- what resets the counter/debuff between Wednesday/Thursday/Friday rounds or after a lane reassignment.
+
+Under FB-DEC-02, a participant who loses is removed from that lane's sequence. Therefore, a defeated participant cannot continue building a win streak in that same lane sequence. This does not establish whether the counter resets or persists when a new daily confrontation begins.
+
+**Audit conclusion:** the existence and purpose of the debuff are supported. The 2024 in-game hint is the strongest historical numeric evidence, but no numerical barème is accepted as normative for V1 until verified against the current Global/European client.
 
 Evidence:
-- Ichiro Kanamori guide and embedded game hint screenshot: https://note.com/ichiro2077/n/n8f3583268378
-- AppMedia: https://appmedia.jp/kinokodensetsu/77638336
-- Kinoko Wiki search reference: https://kinoko-wiki.com/?菌族乱闘=
-- Reddit discussion: https://www.reddit.com/r/LegendsofMushrooms/comments/1lpq0xi
+- Ichiro Kanamori, 9 March 2024, including original in-game hint screenshot: https://note.com/ichiro2077/n/n8f3583268378
+- Original in-game hint screenshot: https://assets.st-note.com/img/1709921448136-0fIaWI1Tzd.png?width=1200
+- AppMedia, 5 July 2024: https://appmedia.jp/kinokodensetsu/77638336
+- Kinoko Wiki community reference: https://kinoko-wiki.com/?菌族乱闘=
+- Reddit discussion, 2–5 July 2025: https://www.reddit.com/r/LegendsofMushrooms/comments/1lpq0xi
+- Altema, updated 1 July 2026: https://altema.jp/kinokodensetsu/kinzokurantou
+- Separate Age of Discovery debuff table (not Family Brawl): https://theriagames.com/legend-of-mushroom/guides/age-of-discovery
 
 ### 2.7 HP carry-over
 
@@ -161,7 +198,7 @@ Evidence:
 |---|---|---|---|
 | FB-AUD-001 | Lane scheduling / survivor re-entry | Owner approved two ordered family queues: next eligible participants are paired; loser is removed; winner returns to the tail of their own queue. Exact scheduler cadence, queue-head selection semantics, temporarily unavailable participants and cross-lane interleaving remain open | conceptual_model_approved; scheduler_details_open |
 | FB-AUD-002 | HP persistence | FB-DEC-03 approves carry-over of the winner's remaining HP into their next duel in the same lane; two 2024 Japanese guides corroborate the historical rule; current Global/European-client applicability remains to be verified | approved_with_version_verification_caveat |
-| FB-AUD-003 | Win-streak debuff | ATK/DEF reduction confirmed in principle; thresholds and magnitudes conflict across sources | unresolved_conflict |
+| FB-AUD-003 | Win-streak debuff | Existence and ATK/DEF effect confirmed; strongest historical in-game hint says 3/5/7/10+ wins = 30/50/80/99%, but AppMedia says 90% at 10, Kinoko Wiki uses 3/4/5 thresholds, and a 2025 Global player recollection says 15%/25%; current Global/European barème, tier semantics, application boundary and reset scope unverified | mechanic_confirmed; numeric_conflict; current_version_verification_pending |
 | FB-AUD-004 | Other combat resources | Shield, energy, cooldown, summon, temporary-effect and modifier persistence/reset are undocumented | open |
 | FB-AUD-005 | Tie / timeout | No reliable Family Brawl-specific rule found for a duel timeout or tie | open |
 | FB-AUD-006 | Empty lane / empty roster | Default lane loss is implied by strategy advice but not established as a formal rule; both-empty behavior unknown | open |
@@ -179,7 +216,8 @@ Evidence:
 - FB-DEC-02 establishes two ordered per-family queues: pair the next eligible participant from each queue, remove the loser, and append the winner to the tail of their own queue. This is a functional rule, not a prescribed data structure or execution cadence.
 - FB-DEC-03 approves carrying the winner's remaining HP into their next CombatInstance in the same lane sequence; the lane orchestrator must preserve this HP state across that transition.
 - This decision concerns HP only and does not imply persistence or reset behavior for any other combat resource.
-- The streak debuff is a mode-specific modifier/state applied across successive duels; its exact counter scope and modifier semantics must be specified before integration with the Modifier & Snapshot Engine.
+- The Family Brawl win-streak debuff is a mode-specific ATK/DEF modifier associated with successive lane victories. Its counter scope, tier replacement/stacking semantics, application boundary, reset scope and calculation stage must be specified before integration with the Modifier & Snapshot Engine.
+- Under FB-DEC-02, a defeated participant leaves the lane sequence and cannot continue a streak in that same lane run; daily-round reset behavior remains unverified.
 - Personal points, family battle points, daily match victory and weekly ranking are separate result/settlement layers. They must not be collapsed into the individual CombatResult payload.
 - FB-DEC-01's conceptual levels remain: CombatResult → lane-level result → MatchResult → weekly event result. Concrete identifiers and schemas remain unapproved.
 
@@ -216,3 +254,31 @@ Evidence:
 **Evidence limitation:** both sources are community-authored and date from 2024. Current Global/European-client applicability has not been independently verified. FB-AUD-002 is therefore functionally approved, with current-version verification still pending.
 
 No persistence rule for other combat resources is created by FB-DEC-03.
+
+## 7. FB-DEC-04 candidate — consecutive-win debuff mechanism (not approved)
+
+The research supports the existence of a Family Brawl-specific ATK/DEF debuff tied to consecutive lane victories. The following is a proposed functional decomposition for owner review, not a normative rule:
+
+1. Maintain a consecutive-win counter per participant while that participant remains in a Family Brawl lane sequence.
+2. Increment the counter when that participant wins a 1v1 CombatInstance and is re-enqueued under FB-DEC-02.
+3. When a threshold is reached, apply the corresponding Family Brawl ATK/DEF debuff to subsequent combat participation; do not retroactively alter the CombatInstance that produced the threshold victory.
+4. The historical in-game hint provides a candidate threshold table of 3 wins = 30%, 5 = 50%, 7 = 80%, and 10+ = 99%, affecting both ATK and DEF.
+5. The candidate table is tier-based: the highest reached tier would define the active reduction, rather than adding all prior tier percentages together. This interpretation is plausible from the wording of the hint but is not yet verified.
+6. Under FB-DEC-02, losing removes the participant from the lane sequence; no later duel in that lane can continue their streak.
+7. The counter/debuff scope across separate daily Family Brawl confrontations remains unspecified.
+
+### 7.1 Questions requiring owner arbitration or further evidence
+
+- Should FB-DEC-04 approve only the functional mechanism while leaving numeric calibration pending?
+- Should the 2024 in-game hint table be retained as a historical candidate only, pending a current Global/European screenshot or controlled replay?
+- Is the counter reset at the start of each daily confrontation (Wednesday, Thursday, Friday)?
+- Does the active tier replace the previous tier, or are reductions cumulative?
+- At what exact boundary is the new tier applied to the next CombatInstance?
+- Does the reduction affect only effective ATK and DEF, or are other derived attributes involved?
+- Does the modifier operate on base stats, post-aggregation stats, or another stage in the calculation pipeline?
+
+### 7.2 Recommended audit position
+
+Approve the mechanism concept separately from numerical calibration. Keep the 3/5/7/10+ and 30/50/80/99 values as the best-supported historical in-game table, but do not hard-code them for V1 until current Global/European behavior is verified. Do not import the 15%/25% values from Age of Discovery or other PvP modes.
+
+No new normative rule is created by this research draft.
