@@ -1,7 +1,7 @@
 # SYS-002.D.13.7 — CLF-016
 ## Recoverable Execution, cohérence transactionnelle et abandon technique
 
-**Version du document :** draft 0.3  
+**Version du document :** draft 0.4  
 **Date :** 16 décembre 2026  
 **Référentiel de travail :** SYS-002 GDD v1.3.0 + décisions complémentaires de staging  
 **Statut :** `draft_under_review` · structure R01–R07 approuvée  
@@ -56,7 +56,7 @@ Les décisions suivantes sont acquises et ne sont pas rouvertes par le présent 
 | `CLF-016-DEC-TX-04` | Admission causale atomique avec l'opération déclenchante | `approved` |
 | `CLF-016-DEC-TX-05` | `FinalizationCandidate` non publiable avant le commit final | `approved` |
 
-Les huit décisions `CP-DEC-01` à `CP-DEC-08` relatives au schéma `CombatCheckpoint` ont été explicitement approuvées le 16 décembre 2026 et sont intégrées dans la révision 0.3 du schéma fonctionnel et dans `SPECIFICATION_SYS-002.D.13.7_CLF-016_DATA_SCHEMAS_DRAFT.md` (draft 0.2).
+Les huit décisions `CP-DEC-01` à `CP-DEC-08` relatives au schéma `CombatCheckpoint` sont approuvées et intégrées. Les huit décisions `ABR-DEC-01` à `ABR-DEC-08` relatives à `CombatAbortRecord` ont été explicitement approuvées sans réserve le 16 décembre 2026 ; elles sont intégrées dans `SPECIFICATION_SYS-002.D.13.7_CLF-016_DATA_SCHEMAS_DRAFT.md` (draft 0.3). Les deux schémas restent soumis à leur revue de cohérence post-intégration.
 
 ## 3. Modèle de statut
 
@@ -569,36 +569,21 @@ Si le commit est durable mais que l'accusé de réception est perdu, la reprise 
 
 `CombatAbortRecord` est un enregistrement technique d'audit. Il n'appartient pas au `DomainEventLog`, n'est pas un `CombatOutcome` et n'est pas un `CombatResult`.
 
-### 11.2 Schéma fonctionnel minimal proposé
+### 11.2 Contrat de données de `CombatAbortRecord`
 
-```text
-CombatAbortRecord
-├── AbortRecordId
-├── CombatId
-├── AbortReasonCode
-├── FailurePhase
-├── ExecutionAvailabilityAtFailure
-├── LastDurableTransactionId?
-├── LastDurableEventOrdinal
-├── LastDurableEventHash
-├── CheckpointCandidatesEvaluated[]
-│   ├── CheckpointId
-│   ├── ValidationStatus
-│   └── RejectionReason?
-├── RecoveryPathAttempted
-├── EngineVersion
-├── SchemaVersion
-├── RulesetVersion
-├── ConfigurationVersion
-├── ConfigurationHash
-├── RngAlgorithmVersion
-├── WriterEpoch?
-├── DiagnosticReference?
-├── RecoveryAttemptReferences[]
-└── OccurredAtTechnical
-```
+Le schéma de données détaillé et ses contraintes normatives sont définis dans `SPECIFICATION_SYS-002.D.13.7_CLF-016_DATA_SCHEMAS_DRAFT.md`, section 4, révision 0.3. Cette section fonctionnelle ne définit pas un second schéma concurrent.
 
-Les types, cardinalités, contraintes de confidentialité, stockage et rétention restent ouverts. Le record doit être corrélé sans ambiguïté au `CombatId`. Une contrainte d'unicité sur l'abandon terminal de l'instance est recommandée pour éviter plusieurs dossiers contradictoires.
+Le contrat comprend notamment :
+
+- les identités distinctes `AbortCommitId`, `AbortRecordId` et `CombatId` ;
+- la preuve `LastVerifiedDurablePoint`, alignée sur les frontières `CaptureBoundary` ;
+- les évaluations ordonnées des checkpoints et les tentatives `CHECKPOINT_RESTORE` / `FULL_REPLAY` ;
+- le `VersionEnvelope` commun et le manifeste d'intégrité propre au record ;
+- les métadonnées de diagnostic et timestamps non autoritaires.
+
+**Publication terminale — `AbortCommit` :** l'opération logique `AbortCommit` rend durablement cohérents `CombatLifecycleStatus = ABORTED` et le `CombatAbortRecord` correspondant. `AbortCommitId` est la clé idempotente de cette opération ; `AbortRecordId` identifie le dossier produit. Une répétition avec le même identifiant et le même contenu canonique restitue le record existant ; un contenu différent sous la même identité est un conflit d'intégrité. Aucun état intermédiaire ne peut être observé. Cette atomicité logique ne prescrit aucun protocole physique de stockage ou de coordination.
+
+L'approbation des décisions ABR ne vaut pas validation globale des clauses R01 à R07 ni du contrat CLF-016.
 
 ### 11.3 Taxonomie de motifs proposée
 
@@ -766,12 +751,13 @@ CLF-016 ne pourra être proposé à ratification complète que lorsque :
 | Structure des clauses `CLF-016-R01` à `CLF-016-R07` | `approved` |
 | Contenu normatif détaillé des clauses R01 à R07 | `pending_detailed_validation` |
 | `CombatCheckpoint` — CP-DEC-01 à CP-DEC-08 | `approved_and_integrated_pending_coherence_review` |
-| `CombatAbortRecord` et trois autres schémas | `pending_audit` |
+| `CombatAbortRecord` — ABR-DEC-01 à ABR-DEC-08 | `approved_and_integrated_pending_coherence_review` |
+| `TerminalStateSnapshot`, `FinalizationCandidate`, `CombatResult` | `pending_audit` |
 | Compatibilité des versions et sérialisation | `pending_specification` |
 | Tests T001–T046 | `proposed_not_ratified_not_executed` |
 | Contrat global CLF-016 | `pending_validation` |
 | Implémentation | `not_started` |
 | Tests exécutés | `not_executed` |
-| Publication GitHub | À réaliser sur branche de travail après mise à jour des artefacts |
+| Publication GitHub | Documents de travail commit/push sur branche dédiée ; `main` inchangée |
 
 Aucune ratification globale de `CLF-001` à `CLF-020` n'est effectuée par ce brouillon.
