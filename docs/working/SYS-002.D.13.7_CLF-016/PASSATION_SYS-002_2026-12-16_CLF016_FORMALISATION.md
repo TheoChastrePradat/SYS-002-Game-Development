@@ -16,7 +16,7 @@
 5. La structure contractuelle de CLF-016 en sept clauses `CLF-016-R01` à `CLF-016-R07` est approuvée. Cette approbation ne ratifie pas leur corps normatif détaillé.
 6. Les huit décisions `CP-DEC-01` à `CP-DEC-08` de l'audit `CombatCheckpoint` sont explicitement approuvées sans réserve ; les invariants `CP-INV-013` à `CP-INV-025` le sont également.
 7. Les sept décisions `TSS-DEC-01` à `TSS-DEC-07` de l'audit `TerminalStateSnapshot` sont explicitement approuvées sans réserve ; les invariants `TSS-INV-009` à `TSS-INV-023` le sont également.
-8. Les décisions `FC-DEC-01` à `FC-DEC-05` de l'audit `FinalizationCandidate` sont approuvées sans réserve ; les invariants `FC-INV-009` à `FC-INV-018` et `FC-INV-024` à `FC-INV-028` le sont également.
+8. Les décisions `FC-DEC-01` à `FC-DEC-06` de l'audit `FinalizationCandidate` sont approuvées sans réserve ; les invariants `FC-INV-009` à `FC-INV-020` et `FC-INV-024` à `FC-INV-028` le sont également.
 
 ## 2. Documents de travail dans le staging
 
@@ -24,12 +24,13 @@
 - `decisions/DECISION_SYS-002.D.13.7_CLF-016_ABORTED_SEPARATION_ACCEPTED.md`
 - `decisions/DECISION_SYS-002.D.13.7_CLF-016_FRONTIERES_TRANSACTIONNELLES_APPROUVEES.md`
 - `decisions/DECISION_SYS-002.D.13.7_CLF-016_STRUCTURE_7_CLAUSES_APPROVED.md`
-- `specifications/SPECIFICATION_SYS-002.D.13.7_CLF-016_DATA_SCHEMAS_DRAFT.md` — draft 0.9 ; FC-DEC-01 à FC-DEC-05 intégrées, enveloppe de versions, payload strictement discriminé et sémantique de ResultVersionCandidate ; CP-DEC-01 à CP-DEC-08, ABR-DEC-01 à ABR-DEC-08 et TSS-DEC-01 à TSS-DEC-07 intégrées ; CombatAbortRecord et TerminalStateSnapshot ont passé leur revue de cohérence ; CombatCheckpoint reste à revoir.
+- `specifications/SPECIFICATION_SYS-002.D.13.7_CLF-016_DATA_SCHEMAS_DRAFT.md` — draft 1.0 ; FC-DEC-01 à FC-DEC-06 intégrées, enveloppe de versions, payload strictement discriminé, ResultVersionCandidate immuable et intégrité canonique versionnée ; CP-DEC-01 à CP-DEC-08, ABR-DEC-01 à ABR-DEC-08 et TSS-DEC-01 à TSS-DEC-07 intégrées ; CombatAbortRecord et TerminalStateSnapshot ont passé leur revue de cohérence ; CombatCheckpoint reste à revoir.
 - `specifications/SPECIFICATION_SYS-002.D.13.7_CLF-016_RECOVERABLE_EXECUTION_DRAFT.md` — draft 0.4 ; schéma fonctionnel checkpoint aligné.
 - `specifications/AUDIT_CLF-016_COMBATCHECKPOINT_DRAFT.md` — audit 0.2 ; CP-AUD-001 à CP-AUD-009 acceptés et intégrés ; CP-INV-013 à CP-INV-025 approuvés.
 - `decisions/DECISION_SYS-002.D.13.7_CLF-016_COMBATCHECKPOINT_CP-DEC_APPROVED.md` — décision propriétaire formalisée.
 - `specifications/AUDIT_CLF-016_TERMINALSTATESNAPSHOT_DRAFT.md` — audit 0.2 ; TSS-DEC-01 à TSS-DEC-07 approuvées sans réserve ; TSS-INV-009 à TSS-INV-023 approuvés et intégrés ; revue de cohérence logique passée.
-- `specifications/AUDIT_CLF-016_FINALIZATIONCANDIDATE_DRAFT.md` — audit 0.6 ; FC-DEC-01 à FC-DEC-05 approuvées sans réserve ; FC-INV-009 à FC-INV-018 et FC-INV-024 à FC-INV-028 approuvés ; FC-DEC-06 à FC-DEC-07 en arbitrage.
+- `specifications/AUDIT_CLF-016_FINALIZATIONCANDIDATE_DRAFT.md` — audit 0.7 ; FC-DEC-01 à FC-DEC-06 approuvées sans réserve ; FC-INV-009 à FC-INV-020 et FC-INV-024 à FC-INV-028 approuvés ; FC-DEC-07 en arbitrage.
+- `decisions/DECISION_SYS-002.D.13.7_CLF-016_FINALIZATIONCANDIDATE_FC-DEC-06_APPROVED.md` — décision propriétaire formalisée.
 - `decisions/DECISION_SYS-002.D.13.7_CLF-016_FINALIZATIONCANDIDATE_FC-DEC-05_APPROVED.md` — décision propriétaire formalisée.
 - `decisions/DECISION_SYS-002.D.13.7_CLF-016_FINALIZATIONCANDIDATE_FC-DEC-04_APPROVED.md` — décision propriétaire formalisée.
 - `decisions/DECISION_SYS-002.D.13.7_CLF-016_FINALIZATIONCANDIDATE_FC-DEC-03_APPROVED.md` — décision propriétaire formalisée.
@@ -59,14 +60,14 @@
 | Décisions TSS-DEC-01 à TSS-DEC-07 | `approved` |
 | Invariants TSS-INV-009 à TSS-INV-023 | `approved` |
 | Schéma `TerminalStateSnapshot` dans les données draft 0.5 | `coherence_review_passed` |
-| Audit `FinalizationCandidate` 0.5 | `owner_arbitration_in_progress` |
-| FC-DEC-01 à FC-DEC-05 | `approved` |
-| FC-INV-009 à FC-INV-018 et FC-INV-024 à FC-INV-028 | `approved` |
-| FC-DEC-06 à FC-DEC-07 | `pending_owner_arbitration` |
-| FC-INV-019 à FC-INV-023 | `proposed_not_ratified` |
+| Audit `FinalizationCandidate` 0.7 | `owner_arbitration_in_progress` |
+| FC-DEC-01 à FC-DEC-06 | `approved` |
+| FC-INV-009 à FC-INV-020 et FC-INV-024 à FC-INV-028 | `approved` |
+| FC-DEC-07 | `pending_owner_arbitration` |
+| FC-INV-021 à FC-INV-023 | `proposed_not_ratified` |
 
 
-| `FinalizationCandidate` draft 0.9 | `owner_decisions_partially_approved; coherence_review_pending` |
+| `FinalizationCandidate` draft 1.0 | `owner_decisions_partially_approved; canonical_integrity_integrated; coherence_review_pending` |
 | `CombatResult` | `pending_audit` |
 | Tests T001–T046 | `proposed_not_ratified_not_executed` |
 | Contrat global CLF-016 | `pending_validation` |
@@ -77,7 +78,7 @@
 
 ## 4. Prochaine action exacte
 
-Arbitrage `CombatCheckpoint` terminé : les huit décisions sont approuvées ; le schéma draft 0.2 reste en revue de cohérence. Arbitrage `CombatAbortRecord` terminé : ABR-DEC-01 à ABR-DEC-08 sont approuvées sans réserve, l'audit 0.5 et le schéma de données draft 0.5 intègrent les décisions et invariants approuvés ; la revue de cohérence post-intégration est passée. Audit `TerminalStateSnapshot` clôturé au niveau du schéma logique : TSS-DEC-01 à TSS-DEC-07 approuvées sans réserve, TSS-INV-009 à TSS-INV-023 intégrés, revue de cohérence passée contre la séquence CLF-006 approuvée. Audit `FinalizationCandidate` en cours : FC-DEC-01 à FC-DEC-05 approuvées sans réserve ; FC-INV-009 à FC-INV-018 et FC-INV-024 à FC-INV-028 approuvés et intégrés dans le schéma draft 0.9. Le candidat contient les références de versions sémantiques, un payload strictement discriminé et versionné, ainsi que la sémantique immuable de `ResultVersionCandidate`. FC-DEC-06 et FC-DEC-07 restent à arbitrer. Prochaine décision à soumettre : FC-DEC-06. Prochaine action : arbitrage propriétaire, intégration des décisions acceptées, puis revue de cohérence. La revue de cohérence de `CombatCheckpoint` reste un point distinct à fermer avant validation globale.
+Arbitrage `CombatCheckpoint` terminé : les huit décisions sont approuvées ; le schéma draft 0.2 reste en revue de cohérence. Arbitrage `CombatAbortRecord` terminé : ABR-DEC-01 à ABR-DEC-08 sont approuvées sans réserve, l'audit 0.5 et le schéma de données draft 0.5 intègrent les décisions et invariants approuvés ; la revue de cohérence post-intégration est passée. Audit `TerminalStateSnapshot` clôturé au niveau du schéma logique : TSS-DEC-01 à TSS-DEC-07 approuvées sans réserve, TSS-INV-009 à TSS-INV-023 intégrés, revue de cohérence passée contre la séquence CLF-006 approuvée. Audit `FinalizationCandidate` en cours : FC-DEC-01 à FC-DEC-06 approuvées sans réserve ; FC-INV-009 à FC-INV-020 et FC-INV-024 à FC-INV-028 approuvés et intégrés dans le schéma draft 1.0. Le candidat porte `CanonicalizationVersion` et son hash couvre les champs normatifs approuvés ; sa vérification est obligatoire avant `FinalCommit`. L'algorithme cryptographique reste régi par le contrat global d'intégrité. Seule FC-DEC-07 reste à arbitrer. Prochaine décision à soumettre : FC-DEC-07. Prochaine action : arbitrage propriétaire, intégration des décisions acceptées, puis revue de cohérence. La revue de cohérence de `CombatCheckpoint` reste un point distinct à fermer avant validation globale.
 
 ## 5. Continuité et publication
 
