@@ -1,19 +1,20 @@
 # SYS-002.D.13.7 — CLF-016
 ## Spécification des schémas de données — Recoverable Execution
 
-**Version du document :** draft 0.5  
+**Version du document :** draft 0.6  
 **Date :** 16 décembre 2026  
 **Statut :** `draft_under_review`  
 **Structure contractuelle R01–R07 :** `approved`  
 **Schéma `CombatCheckpoint` :** `pending_coherence_review`  
 **Schéma `CombatAbortRecord` :** `coherence_review_passed`  
 **Schéma `TerminalStateSnapshot` :** `coherence_review_passed`  
-**Deux autres schémas (`FinalizationCandidate`, `CombatResult`) :** `pending_audit`  
+**Schéma `FinalizationCandidate` :** `owner_decisions_partially_approved; coherence_review_pending`  
+**Schéma `CombatResult` :** `pending_audit`  
 **Contrat global CLF-016 :** `pending_validation`  
 **Implémentation :** `not_started`  
 **Tests :** `not_executed`
 
-> Ce document propose les contrats de données logiques des cinq structures identifiées dans l'audit CLF-016. Il ne choisit aucune technologie de stockage, aucun format binaire, aucune bibliothèque cryptographique ni aucun type propre à un langage. La révision 0.5 intègre les sept décisions `TSS-DEC-01` à `TSS-DEC-07` et les invariants `TSS-INV-009` à `TSS-INV-023`, approuvés sans réserve le 16 décembre 2026 ; la revue de cohérence du schéma terminal est passée contre la séquence CLF-006 approuvée. La révision 0.5 conserve l'intégration des huit décisions propriétaire `CP-DEC-01` à `CP-DEC-08` et intègre les huit décisions `ABR-DEC-01` à `ABR-DEC-08`, approuvées sans réserve le 16 décembre 2026. `CombatAbortRecord` a passé sa revue de cohérence post-intégration ; `CombatCheckpoint` reste soumis à sa propre revue de cohérence ; `FinalizationCandidate` et `CombatResult` restent à auditer.
+> Ce document propose les contrats de données logiques des cinq structures identifiées dans l'audit CLF-016. Il ne choisit aucune technologie de stockage, aucun format binaire, aucune bibliothèque cryptographique ni aucun type propre à un langage. La révision 0.6 intègre FC-DEC-01 et FC-DEC-02, ainsi que FC-INV-009 à FC-INV-012, approuvés sans réserve le 16 décembre 2026 ; `FinalizationCandidate` porte désormais l'empreinte du snapshot source. Sa revue de cohérence reste à effectuer après arbitrage des autres décisions. La révision 0.5 intègre les sept décisions `TSS-DEC-01` à `TSS-DEC-07` et les invariants `TSS-INV-009` à `TSS-INV-023`, approuvés sans réserve le 16 décembre 2026 ; la revue de cohérence du schéma terminal est passée contre la séquence CLF-006 approuvée. La révision 0.5 conserve l'intégration des huit décisions propriétaire `CP-DEC-01` à `CP-DEC-08` et intègre les huit décisions `ABR-DEC-01` à `ABR-DEC-08`, approuvées sans réserve le 16 décembre 2026. `CombatAbortRecord` a passé sa revue de cohérence post-intégration ; `CombatCheckpoint` reste soumis à sa propre revue de cohérence ; `FinalizationCandidate` et `CombatResult` restent à auditer.
 
 ## 1. Objet et périmètre
 
@@ -530,6 +531,7 @@ FinalizationCandidate
 ├── CombatId: CombatId
 ├── FinalizationId: OpaqueId
 ├── TerminalStateSnapshotId: OpaqueId
+├── TerminalStateSnapshotHash: HashDigest
 ├── OutcomeKind: OutcomeKind
 ├── ModePolicyId: OpaqueId
 ├── ModePolicyVersion: VersionId
@@ -553,6 +555,12 @@ FinalizationCandidate
 | `FC-INV-006` | Le candidat n'est pas exposé aux consommateurs publics, au service de récompenses ou à la progression. |
 | `FC-INV-007` | La présence du candidat ne prouve pas que `FinalCommit` a été effectué. |
 | `FC-INV-008` | `ResultVersionCandidate` est conservé sans modification lors de la conversion atomique en `CombatResult`. |
+| `FC-INV-009` | Au plus un candidat canonique durable existe par `FinalizationId`. |
+| `FC-INV-010` | Une reprise avec la même finalisation, le même snapshot et le même envelope de versions restitue le même candidat, la même identité et le même hash. |
+| `FC-INV-011` | La réutilisation d'une identité de candidat avec un contenu canonique différent constitue un conflit d'intégrité et ne peut pas écraser le candidat. |
+| `FC-INV-012` | Le candidat référence le snapshot committé exact par `TerminalStateSnapshotId` et `TerminalStateSnapshotHash` correspondants ; toute divergence bloque le calcul. |
+
+Le candidat conserve `TerminalStateSnapshotId` et `TerminalStateSnapshotHash` issus du snapshot committé. Avant calcul, le moteur vérifie l'empreinte du snapshot et la correspondance avec le couple ID/hash enregistré ; toute divergence bloque le calcul. Le candidat ne peut être réassocié à un autre snapshot ni à un état runtime postérieur.
 
 La règle proposée est un seul candidat canonique par `FinalizationId`. Le profil de calcul fait partie de l'identité sémantique du candidat : une tentative de recalcul avec un autre profil sous la même finalisation constitue un conflit, sauf procédure de migration explicitement approuvée. La définition exacte de `ResultVersionCandidate` reste à valider.
 
@@ -692,7 +700,10 @@ Ce brouillon ne décide pas :
 | `TerminalStateSnapshot` draft 0.5 | `coherence_review_passed` |
 | Décisions TSS-DEC-01 à TSS-DEC-07 | `approved` |
 | Invariants TSS-INV-009 à TSS-INV-023 | `approved` |
-| `FinalizationCandidate`, `CombatResult` | `pending_audit` |
+| `FinalizationCandidate` draft 0.6 | `owner_decisions_partially_approved; coherence_review_pending` |
+| FC-DEC-01 et FC-DEC-02 | `approved` |
+| FC-INV-009 à FC-INV-012 | `approved` |
+| `CombatResult` | `pending_audit` |
 | CP-INV-013 à CP-INV-025 | `approved` |
 | Invariants inter-structures hors checkpoint | `proposed_not_ratified` |
 | Compatibilité des versions et sérialisation | `pending_specification` |
