@@ -60,7 +60,7 @@ The three approved `ResolutionPurpose` values are:
 - The action owner is the Pal's owner, consistent with the existing `SourceActorId` / `OwnerActorId` distinction in D.13.6.
 - The owner's ordinary effective ATK contributions remain eligible.
 - The `FAMILY_BRAWL_ATTACK_DEBUFF` group is explicitly ineligible for this reference.
-- This is the owner-ATK dependency consumed by Pal damage calculations. It does not replace the Pal's own offensive statistics or its own `OffensiveSnapshot`; Pal-specific offensive modifiers remain governed by D.13.6.
+- This is the owner-ATK dependency consumed by Pal damage calculations. It does not replace the Pal's own offensive statistics or its own `OffensiveSnapshot`; Pal-specific offensive modifiers remain governed by D.13.6. D.7 specifies that the Pal damage calculator consumes character snapshots, so the exact representation of this context-specific owner-ATK reference in the immutable snapshot/reference consumed by the calculator remains an integration item, not a field approved by this decision.
 
 ### 3.3 `TARGET_DEFENSE_AT_IMPACT`
 
@@ -85,7 +85,7 @@ The three approved `ResolutionPurpose` values are:
 - A value resolved for `PLAYER_OFFENSE` must not be reused as the `PAL_OWNER_ATTACK_REFERENCE` value, or vice versa, when their eligible modifier sets differ.
 - Cache invalidation/recomputation for future resolutions must not mutate an already-created `OffensiveSnapshot`.
 - Player offensive snapshots continue to capture the context-resolved, Family-Brawl-adjusted ATK at the existing engagement boundary.
-- Pal actions continue to capture their own Pal offensive statistics and eligible Pal modifiers under D.13.6; any owner-ATK dependency used by Pal damage calculation is resolved through `PAL_OWNER_ATTACK_REFERENCE`, without the Family Brawl ATK group.
+- Pal actions continue to capture their own Pal offensive statistics and eligible Pal modifiers under D.13.6; any owner-ATK dependency used by Pal damage calculation is resolved through `PAL_OWNER_ATTACK_REFERENCE`, without the Family Brawl ATK group. D.7 currently specifies that the Pal damage calculator consumes character snapshots; the exact representation of the context-specific owner-ATK reference in the immutable snapshot/reference consumed by that calculator remains to be audited and is not approved as a new snapshot field here.
 - Target DEF remains dynamic at impact through `TARGET_DEFENSE_AT_IMPACT`.
 
 ## 6. Compatibility and boundaries
