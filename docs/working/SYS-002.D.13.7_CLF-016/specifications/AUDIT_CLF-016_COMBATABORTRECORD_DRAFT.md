@@ -1,7 +1,7 @@
 # SYS-002.D.13.7 — CLF-016
 ## Audit technique 02 — `CombatAbortRecord`
 
-**Version :** audit draft 0.1  
+**Version :** audit draft 0.2  
 **Date :** 16 décembre 2026  
 **Statut :** `draft_under_review`  
 **Schéma audité :** `CombatAbortRecord` dans `SPECIFICATION_SYS-002.D.13.7_CLF-016_DATA_SCHEMAS_DRAFT.md`  
@@ -9,6 +9,8 @@
 **Tests :** `not_executed`
 
 > Cet audit formule des constats et recommandations. Aucun des arbitrages ABR-DEC ci-dessous n'est ratifié. Il préserve les décisions déjà approuvées sur le modèle B, la séparation `ABORTED` / `CombatOutcome`, les transactions TX-01 à TX-05 et les décisions CP-DEC-01 à CP-DEC-08.
+>
+> **Révision 0.2 :** correction de cohérence après intégration de CP-DEC-08. Le `VersionEnvelope` commun du schéma de données draft 0.2 contient déjà `EventOrderingPolicyVersion`, et le schéma `CombatAbortRecord` draft 0.2 ne contient pas de champ distinct `RecordSchemaVersion`. ABR-AUD-007 est corrigé en conséquence ; les arbitrages restent tous en attente. La révision précise également les identités d'idempotence, la provenance des frontières vérifiées, la borne du flux de commandes rejoué et la preuve des évaluations.
 
 ---
 
@@ -48,7 +50,7 @@ Les risques principaux sont :
 3. évaluations de checkpoints trop peu détaillées pour justifier l'exhaustion des voies de restauration ;
 4. sémantique relative et non stable de `LATEST_CHECKPOINT` / `PREVIOUS_CHECKPOINT` ;
 5. confusion possible entre cause racine, phase de détection et échec d'une tentative de récupération ;
-6. versionnement et intégrité du dossier technique insuffisamment spécifiés ;
+6. manifeste d’intégrité propre au dossier insuffisamment spécifié ; la version de politique d’ordre est déjà présente dans le `VersionEnvelope` commun ;
 7. champs techniques susceptibles d'être interprétés à tort comme une preuve de gameplay ou une source d'ordre.
 
 Aucune technologie de persistance, base de données, transaction distribuée, cryptographie ou rétention n'est choisie par cet audit.
@@ -63,7 +65,7 @@ Aucune technologie de persistance, base de données, transaction distribuée, cr
 
 **Risque :** une répétition de la demande d'abandon, notamment après perte d'accusé de réception, pourrait créer plusieurs dossiers concurrents ou produire un contenu différent sous une même identité.
 
-**Recommandation :** conserver `CombatId` comme clé de corrélation unique de l'instance et imposer au plus un `CombatAbortRecord` terminal par `CombatId`. La répétition du même commit d'abandon doit restituer le record existant ; une même identité de commit avec un contenu canonique différent doit être un conflit d'intégrité. Ne pas introduire un `CombatInstanceId` alias.
+**Recommandation :** conserver `CombatId` comme clé de corrélation unique de l'instance et imposer au plus un `CombatAbortRecord` terminal par `CombatId`. La répétition d'un même `AbortCommitId` avec le même contenu canonique doit restituer le record existant ; le même `AbortCommitId` associé à un contenu canonique différent doit produire un conflit d'intégrité. `AbortCommitId` identifie l'opération idempotente ; `AbortRecordId` identifie le dossier durable. Ne pas introduire un `CombatInstanceId` alias. Cette séparation d'identités est détaillée dans ABR-AUD-002.
 
 **Statut :** `proposed_not_ratified`.
 
@@ -73,7 +75,7 @@ Aucune technologie de persistance, base de données, transaction distribuée, cr
 
 **Risque :** l'instance pourrait être visible comme `ABORTED` sans record durable, ou un record pourrait exister alors que l'instance n'a pas atteint son état terminal. Une reprise après perte d'accusé pourrait aussi dupliquer le dossier.
 
-**Recommandation :** représenter un `AbortCommitId` stable, distinct de `AbortRecordId`, ou démontrer que l'identité du record joue explicitement ce rôle. Définir la frontière logique de commit et les garanties de lecture : aucun état `ABORTED` durable sans record durable correspondant, et aucun record terminal contradictoire avec le statut de l'instance. Le choix du protocole physique de coordination reste hors périmètre.
+**Recommandation :** retenir par défaut un `AbortCommitId` stable, distinct de `AbortRecordId`. Le premier est la clé idempotente de l'opération terminale et reste identique lors des retries ; le second identifie le record immuable produit. Une identité unique peut jouer les deux rôles uniquement si le schéma et le protocole démontrent explicitement cette équivalence sans ambiguïté. Définir la frontière logique de commit et les garanties de lecture : aucun état `ABORTED` durable sans record durable correspondant, et aucun record terminal publié sans statut `ABORTED` correspondant. Les lecteurs ne doivent observer que l'état terminal cohérent publié par `AbortCommit`, jamais un état intermédiaire. Le choix du protocole physique de coordination reste hors périmètre.
 
 **Statut :** `proposed_not_ratified`.
 
@@ -89,18 +91,28 @@ Aucune technologie de persistance, base de données, transaction distribuée, cr
 LastVerifiedDurablePoint
 ├── VerificationStatus: VERIFIED | NO_VERIFIED_POINT
 ├── RecoveryBaseKind: CHECKPOINT | FULL_REPLAY | NONE
-├── CheckpointId: Optional<OpaqueId>
-├── CheckpointSequence: Optional<CheckpointSequence>
+├── SourceCheckpointId: Optional<OpaqueId>
+├── SourceCheckpointSequence: Optional<CheckpointSequence>
 ├── BoundaryKind: Optional<GENESIS | POST_COMMIT>
-├── TransactionId: Optional<OpaqueId>
-├── CommitSequence: Optional<CommitSequence>
+├── LastDurableTransactionId: Optional<OpaqueId>
+├── LastDurableCommitSequence: Optional<CommitSequence>
 └── JournalPosition
     ├── PositionKind: EMPTY | EVENT_PREFIX
     ├── LastEventExecutionOrdinal: Optional<ExecutionOrdinal>
     └── LastEventHash: Optional<HashDigest>
 ```
 
-Les combinaisons autorisées doivent être contraintes : un point `VERIFIED` peut être un `GENESIS` avec journal `EMPTY`; `NO_VERIFIED_POINT` ne porte aucune position ou identité de base prétendument vérifiée. `RecoveryBaseKind` doit identifier la provenance, sans faire de la provenance une autorité supérieure au journal.
+Les noms reprennent ceux de `CombatCheckpoint.CaptureBoundary` afin de conserver une seule sémantique pour les frontières. Les combinaisons sont contraintes :
+
+- `VERIFIED` exige `RecoveryBaseKind = CHECKPOINT` ou `FULL_REPLAY`, ainsi qu'une frontière vérifiée ; `NONE` est interdit.
+- `CHECKPOINT` exige `SourceCheckpointId` et `SourceCheckpointSequence`, qui identifient le checkpoint exact dont la frontière de capture a été vérifiée.
+- `FULL_REPLAY` part de `GENESIS` et ne porte aucune référence de checkpoint ; il doit être corrélé à l'ensemble d'entrées déterministes et au préfixe exact du flux de commandes utilisés par la tentative.
+- `GENESIS` exige l'absence de `LastDurableTransactionId` et de `LastDurableCommitSequence`, avec `JournalPosition.PositionKind = EMPTY`.
+- `POST_COMMIT` exige `LastDurableTransactionId` et `LastDurableCommitSequence`. La position de journal peut être `EMPTY` uniquement si aucun événement de domaine n'a encore été committé ; sinon elle est `EVENT_PREFIX`.
+- `EMPTY` interdit `LastEventExecutionOrdinal` et `LastEventHash` ; `EVENT_PREFIX` les exige tous les deux.
+- `NO_VERIFIED_POINT` exige `RecoveryBaseKind = NONE` et l'absence de toutes les références de checkpoint, frontières, identités de transaction/commit et positions de journal.
+
+`RecoveryBaseKind` décrit la provenance de la restauration ; il ne donne jamais à un checkpoint une autorité supérieure au journal de domaine. Le point vérifié décrit une frontière durable du journal, pas simplement la dernière opération que le worker a réussi à exécuter.
 
 **Statut :** `proposed_not_ratified`.
 
@@ -110,7 +122,7 @@ Les combinaisons autorisées doivent être contraintes : un point `VERIFIED` peu
 
 **Risque :** le dossier ne peut pas démontrer quel contenu exact a été évalué, selon quelle politique, ni à quelle tentative de récupération l'évaluation appartient. Une simple liste ne suffit pas non plus à prouver l'ordre d'examen décroissant exigé par la stratégie de fallback.
 
-**Recommandation :** enrichir chaque évaluation avec un `EvaluationOrdinal`, le `RecoveryAttemptId` associé, le `CheckpointContentHash` observé et la `ValidationPolicyVersion`. Conserver `ValidationStatus = ACCEPTED | REJECTED` et un `RejectionCode` obligatoire pour tout rejet. La liste est ordonnée par `EvaluationOrdinal`, pas par horodatage technique. Les preuves détaillées peuvent être référencées séparément, sans être requises pour reconstruire le combat.
+**Recommandation :** enrichir chaque évaluation avec un `EvaluationOrdinal`, le `RecoveryAttemptId` associé, la `ValidationPolicyVersion` et la preuve d'empreinte du contenu examiné. Pour distinguer un hash déclaré d'un hash recalculé, conserver `DeclaredContentHash` (optionnel si le manifeste est illisible) et `ComputedContentHash` (optionnel si le payload ne peut pas être lu ou haché). Une absence doit être expliquée par le `RejectionCode`, jamais interprétée comme une validation. Conserver `ValidationStatus = ACCEPTED | REJECTED` et rendre `RejectionCode` obligatoire pour tout rejet, absent pour une acceptation. La liste est ordonnée par `EvaluationOrdinal`, strictement croissant dans le dossier ; l'ordre constaté doit respecter la politique de fallback (séquence de checkpoint décroissante). Chaque évaluation appartient à une tentative `CHECKPOINT_RESTORE`, y compris si cette tentative échoue pendant la validation avant restauration. Les preuves détaillées peuvent être référencées séparément, sans être requises pour reconstruire le combat.
 
 **Statut :** `proposed_not_ratified`.
 
@@ -120,7 +132,9 @@ Les combinaisons autorisées doivent être contraintes : un point `VERIFIED` peu
 
 **Risque :** une tentative historique pourrait être interprétée différemment après coup. L'ordre des tentatives pourrait aussi être inféré depuis `StartedAtUtc`, alors que l'heure système ne garantit pas l'ordre logique.
 
-**Recommandation :** utiliser des chemins stables `CHECKPOINT_RESTORE` et `FULL_REPLAY`. Pour `CHECKPOINT_RESTORE`, `SourceCheckpointId` et `CheckpointSequence` sont obligatoires. Pour `FULL_REPLAY`, une référence d'entrées initiales immuable et le point de départ `GENESIS` sont obligatoires. Ajouter un `AttemptOrdinal` strictement croissant dans le dossier. Les statuts `SUCCEEDED`, `FAILED` et `ABANDONED` restent possibles pour conserver les tentatives antérieures réussies avant un abandon ultérieur ; le dernier essai ayant établi l'irrécupérabilité doit être identifiable.
+**Recommandation :** utiliser des chemins stables `CHECKPOINT_RESTORE` et `FULL_REPLAY`, avec `AttemptOrdinal` strictement croissant et `AttemptId` stable. Pour `CHECKPOINT_RESTORE`, `SourceCheckpointId` et `CheckpointSequence` sont obligatoires ; la tentative couvre la restauration de ce checkpoint puis, si nécessaire, le rejeu du suffixe durable jusqu'à une `TargetBoundary` explicitement identifiée. Pour `FULL_REPLAY`, la tentative référence l'`ImmutableInputReference` du checkpoint (ou son équivalent canonique), part de `GENESIS` et fige la borne du `CommandStreamId` rejoué : `LastAcceptedCommandOrdinal` et les identifiants/hash correspondants. Cela empêche qu'un flux append-only soit interprété différemment après coup.
+
+Les statuts `SUCCEEDED`, `FAILED` et `ABANDONED` restent possibles : `SUCCEEDED` signifie que cette voie a restauré un état cohérent ; `FAILED` qu'elle a échoué ; `ABANDONED` qu'elle a été interrompue avant conclusion au profit d'une autre voie ou par une décision terminale explicite. Si des tentatives existent, un `TerminalFailureAttemptId` doit désigner la dernière tentative `FAILED` qui établit l'absence de voie restante. Si aucune tentative ne peut être démarrée, l'impossibilité préliminaire doit être expliquée par `FailurePhase` et `AbortReasonCode`, sans fabriquer une tentative fictive.
 
 **Statut :** `proposed_not_ratified`.
 
@@ -143,11 +157,11 @@ Ne pas inférer un forfait, une déconnexion, un timeout ou un abandon volontair
 
 ### ABR-AUD-007 — Versionnement déterministe et intégrité du dossier
 
-**Constat :** le `VersionEnvelope` existant ne comporte pas `EventOrderingPolicyVersion` ; le dossier n'a pas de manifeste d'intégrité propre alors qu'il constitue la preuve technique de l'abandon.
+**Constat :** le schéma de données draft 0.2 contient déjà `EventOrderingPolicyVersion` dans le `VersionEnvelope` commun, conformément à CP-DEC-08. Le `CombatAbortRecord` draft 0.2 ne porte pas de champ séparé `RecordSchemaVersion` : `VersionEnvelope.SchemaVersion` est déjà la source de vérité pour le schéma du record. Ces deux éléments du constat initial de l'audit 0.1 étaient donc obsolètes et sont retirés dans cette révision. Le dossier ne possède toutefois pas encore de manifeste d'intégrité propre.
 
-**Risque :** l'analyse ultérieure ne pourrait pas établir quelles règles d'ordre et de RNG s'appliquaient, ni démontrer que le record n'a pas été modifié après son commit. Le schéma porte en outre `VersionEnvelope.SchemaVersion` et `RecordSchemaVersion`, qui semblent désigner la même version et risquent de diverger.
+**Risque :** sans empreinte propre, une modification postérieure du dossier technique ne pourrait pas être détectée de manière autonome. Une seconde version de schéma ajoutée ultérieurement en parallèle de `VersionEnvelope.SchemaVersion` créerait une source de vérité concurrente.
 
-**Recommandation :** inclure `EventOrderingPolicyVersion` dans le `VersionEnvelope`, conformément à `CP-DEC-08`. Ajouter un manifeste `Integrity` avec `CanonicalizationVersion`, `ContentHash` et éventuellement `PayloadReference`. Conserver une seule source de vérité pour la version du schéma : `VersionEnvelope.SchemaVersion` peut jouer ce rôle ; le champ redondant `RecordSchemaVersion` doit alors être supprimé ou explicitement réinterprété. Le hash couvre l'identité du record, le `CombatId`, les décisions de récupération, le dernier point vérifié et les versions ; il exclut son propre champ de hash. Le contenu externe, s'il existe, doit être immuable et vérifié avant que le record soit considéré durable. Le choix de l'algorithme cryptographique reste ouvert.
+**Recommandation :** réutiliser sans duplication `VersionEnvelope.EventOrderingPolicyVersion` et `VersionEnvelope.SchemaVersion`. Ajouter un manifeste `Integrity` avec `CanonicalizationVersion`, `ContentHash` et `PayloadReference` optionnel. Le hash couvre une représentation canonique versionnée de l'identité du record, du `CombatId`, des classifications d'abandon, du dernier point vérifié, des évaluations, des tentatives, du `VersionEnvelope` et des références ; il exclut son propre champ `ContentHash`. Si un payload externe est utilisé, sa référence et son contenu doivent être immuables et vérifiés avant que le record soit considéré durable. Le choix de l'algorithme cryptographique reste ouvert. Aucun champ `RecordSchemaVersion` supplémentaire ne doit être ajouté tant que `VersionEnvelope.SchemaVersion` remplit ce rôle.
 
 **Statut :** `proposed_not_ratified`.
 
@@ -160,9 +174,9 @@ Ne pas inférer un forfait, une déconnexion, un timeout ou un abandon volontair
 **Recommandation :** conserver ces champs comme métadonnées d'audit uniquement :
 
 - `WriterEpochAtFailure` rapporte l'époque observée ; il ne restaure aucune autorité d'écriture ;
-- `DiagnosticReference` est facultatif, soumis à une politique de confidentialité/rétention, et ne constitue jamais une source de vérité du domaine ;
-- `OccurredAtUtc` et `RecordedAtUtc` décrivent respectivement le constat d'irrécupérabilité et la durabilité du dossier, sans déterminer l'ordre logique ;
-- l'ordre des évaluations et tentatives repose sur des ordinals stables.
+- `DiagnosticReference` est facultatif, soumis à une politique de confidentialité/rétention, n'est pas requis pour restaurer/rejouer et ne constitue jamais une source de vérité du domaine ;
+- remplacer le nom ambigu `OccurredAtUtc` par `IrrecoverabilityEstablishedAtUtc`, qui désigne l'instant technique où la procédure conclut qu'aucune voie de récupération ne subsiste ; `RecordedAtUtc` désigne l'instant où `AbortCommit` devient durable et publiable ;
+- les timestamps de tentative (`StartedAtUtc`, `FinishedAtUtc`) restent informatifs ; l'ordre des évaluations et tentatives repose exclusivement sur `EvaluationOrdinal` et `AttemptOrdinal`.
 
 **Statut :** `proposed_not_ratified`.
 
@@ -181,9 +195,12 @@ Ne pas inférer un forfait, une déconnexion, un timeout ou un abandon volontair
 | `ABR-INV-017` | Les tentatives de récupération sont ordonnées par `AttemptOrdinal`, pas par timestamp UTC. |
 | `ABR-INV-018` | `CHECKPOINT_RESTORE` référence un checkpoint exact ; `FULL_REPLAY` référence les entrées initiales et part de `GENESIS`. |
 | `ABR-INV-019` | Cause racine, motif terminal, phase de détection et échec d'une tentative sont des dimensions distinctes. |
-| `ABR-INV-020` | Le `VersionEnvelope` inclut la version de politique d'ordre des événements. |
+| `ABR-INV-020` | Hérite de `CP-INV-023` approuvé : `VersionEnvelope.EventOrderingPolicyVersion` est obligatoire ; aucun champ concurrent n'est ajouté au record. |
 | `ABR-INV-021` | Le dossier durable possède une preuve d'intégrité propre ; les diagnostics ne sont jamais une autorité de domaine. |
 | `ABR-INV-022` | Les champs UTC et `WriterEpochAtFailure` sont des métadonnées d'audit, jamais des clés d'ordre ou des autorisations de reprise. |
+| `ABR-INV-023` | Toute tentative `FULL_REPLAY` référence l'ensemble d'entrées immuable et une borne exacte du préfixe `CommandStreamId` rejoué. |
+| `ABR-INV-024` | Toute évaluation de checkpoint identifie sa politique, son ordre, sa tentative et les empreintes déclarée/calculée disponibles ; un rejet possède un code explicite. |
+| `ABR-INV-025` | Si des tentatives de récupération existent, `TerminalFailureAttemptId` désigne la dernière tentative `FAILED` établissant l'absence de voie restante. |
 
 ---
 
@@ -191,14 +208,14 @@ Ne pas inférer un forfait, une déconnexion, un timeout ou un abandon volontair
 
 Les huit recommandations ci-dessous sont proposées pour arbitrage. Elles ne sont pas ratifiées par la seule présence de ce document.
 
-1. **ABR-DEC-01 — Identité et idempotence :** au plus un record terminal par `CombatId`, commit d'abandon idempotent et conflit si même identité avec contenu différent.
-2. **ABR-DEC-02 — Commit terminal :** représenter explicitement l'identité du commit d'abandon et garantir l'atomicité logique entre `ABORTED` et le record durable.
-3. **ABR-DEC-03 — Dernier point vérifié :** aligner le record sur les dimensions `GENESIS` / `POST_COMMIT`, `EMPTY` / `EVENT_PREFIX`, `CommitSequence` / `ExecutionOrdinal`, et tracer la provenance checkpoint ou rejeu complet.
-4. **ABR-DEC-04 — Évaluations :** enrichir les évaluations avec ordinal, tentative, hash du checkpoint et version de politique ; conserver le code de rejet.
-5. **ABR-DEC-05 — Tentatives :** remplacer les chemins relatifs `LATEST_CHECKPOINT` / `PREVIOUS_CHECKPOINT` par `CHECKPOINT_RESTORE` / `FULL_REPLAY`, avec références de base explicites et `AttemptOrdinal`.
-6. **ABR-DEC-06 — Taxonomie :** séparer cause racine, motif terminal d'abandon, phase de détection et échec propre à chaque tentative.
-7. **ABR-DEC-07 — Versionnement et intégrité :** ajouter `EventOrderingPolicyVersion` et un manifeste d'intégrité propre au record.
-8. **ABR-DEC-08 — Diagnostics :** préciser que timestamps, writer epoch et diagnostics sont des métadonnées non autoritaires ; ordonner les tentatives par ordinals.
+1. **ABR-DEC-01 — Identité et idempotence :** au plus un record terminal par `CombatId` ; retries du même `AbortCommitId` et du même contenu canonique restituent le record ; contenu différent sous le même `AbortCommitId` = conflit d'intégrité.
+2. **ABR-DEC-02 — Commit terminal :** distinguer `AbortCommitId` (identité idempotente de l'opération) et `AbortRecordId` (identité du dossier), sauf équivalence démontrée ; publier atomiquement l'état `ABORTED` et le record, sans état intermédiaire observable.
+3. **ABR-DEC-03 — Dernier point vérifié :** aligner exactement les frontières sur `CaptureBoundary` : `GENESIS` / `POST_COMMIT`, `EMPTY` / `EVENT_PREFIX`, `LastDurableTransactionId`, `CommitSequence` et `ExecutionOrdinal` distincts ; tracer `CHECKPOINT` / `FULL_REPLAY` / `NONE` et imposer les combinaisons de champs cohérentes.
+4. **ABR-DEC-04 — Évaluations :** ajouter `EvaluationOrdinal`, `RecoveryAttemptId`, `ValidationPolicyVersion`, hash déclaré et hash calculé lorsqu'ils sont disponibles ; `RejectionCode` obligatoire en cas de rejet.
+5. **ABR-DEC-05 — Tentatives :** remplacer les chemins relatifs par `CHECKPOINT_RESTORE` / `FULL_REPLAY`, avec `AttemptOrdinal`, checkpoint exact ou entrées initiales immuables, borne du flux de commandes rejoué, frontière cible et identification de la tentative terminale échouée.
+6. **ABR-DEC-06 — Taxonomie :** séparer `RootCauseCode`, `AbortReasonCode`, `FailurePhase` et `RecoveryFailureCode` ; ne pas inférer un résultat de mode depuis une cause technique.
+7. **ABR-DEC-07 — Intégrité et versions :** conserver le `VersionEnvelope` commun déjà conforme à CP-DEC-08 (`EventOrderingPolicyVersion` et `SchemaVersion`), sans champ redondant ; ajouter un manifeste d'intégrité propre au record.
+8. **ABR-DEC-08 — Diagnostics et temps :** maintenir timestamps, writer epoch et diagnostics comme métadonnées non autoritaires ; préciser la sémantique des timestamps et ordonner les évaluations/tentatives par ordinals.
 
 ## 7. Statut après cet audit
 
@@ -206,9 +223,10 @@ Les huit recommandations ci-dessous sont proposées pour arbitrage. Elles ne son
 |---|---|
 | Principe `CombatAbortRecord` distinct du `DomainEventLog` | `approved` |
 | Séparation `ABORTED` / `CombatOutcome` | `approved` |
-| Schéma `CombatAbortRecord` draft 0.1 | `draft_under_review` |
+| Schéma `CombatAbortRecord` dans le document de données draft 0.2 | `draft_under_review` |
 | Recommandations `ABR-AUD-001` à `ABR-AUD-008` | `proposed_not_ratified` |
-| Invariants `ABR-INV-011` à `ABR-INV-022` | `proposed_not_ratified` |
+| Invariants `ABR-INV-011` à `ABR-INV-019` et `ABR-INV-021` à `ABR-INV-025` | `proposed_not_ratified` |
+| `ABR-INV-020` | `inherited_approved_from_CP-INV-023` |
 | Schémas `TerminalStateSnapshot`, `FinalizationCandidate`, `CombatResult` | `pending_audit` |
 | Contrat global CLF-016 | `pending_validation` |
 | Implémentation | `not_started` |
