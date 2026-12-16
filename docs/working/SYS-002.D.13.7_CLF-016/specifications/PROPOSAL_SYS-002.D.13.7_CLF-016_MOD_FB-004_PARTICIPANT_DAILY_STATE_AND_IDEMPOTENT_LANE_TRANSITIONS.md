@@ -1,13 +1,14 @@
-# Proposal — MOD-FB-004
+# Approved source proposal — MOD-FB-004
 ## Family Brawl participant daily state and idempotent lane-result application
 
-**Proposal ID:** MOD-FB-004  
-**Status:** proposed_for_owner_review  
-**Approval:** pending  
+**Decision ID:** MOD-FB-004  
+**Status:** approved  
+**Owner approval:** 16 December 2026  
+**Normative decision record:** `decisions/DECISION_SYS-002.D.13.7_CLF-016_MOD_FB-004_PARTICIPANT_DAILY_STATE_AND_IDEMPOTENT_LANE_TRANSITIONS_APPROVED.md`  
 **Implementation:** not_started  
 **Tests:** not_executed
 
-> This document is a technical proposal only. It is not a normative decision until explicitly approved by the owner.
+> The owner approved this proposal in its entirety on 16 December 2026. The linked decision record is the normative source of truth and resolves the proposal's approval status. The explicit follow-up boundaries in Sections 8 and 7 of the decision remain open; approval does not authorize implementation.
 
 ## 1. Objective
 
@@ -34,7 +35,7 @@ Therefore, the daily counter must be owned by a Family Brawl event/lane orchestr
 
 ## 3. Proposed logical records
 
-The following shapes are proposed logical contracts, not approved physical database schemas.
+The following shapes are approved logical contracts, not approved physical database schemas.
 
 ### 3.1 FamilyBrawlDailyConfrontation
 
@@ -62,7 +63,7 @@ FamilyBrawlParticipantDailyState
 ~~~
 
 - ParticipantId is the stable Family Brawl participant identity across duels. It is not a per-combat runtime ActorId.
-- The proposed uniqueness key is (DailyConfrontationId, LaneSequenceId, ParticipantId).
+- The approved logical uniqueness key is (DailyConfrontationId, LaneSequenceId, ParticipantId).
 - ConsecutiveWins is the single source of truth for the streak.
 - ActiveDebuffTier and its ATK/DEF magnitudes are derived from ConsecutiveWins under the pinned ModePolicyVersion; they are not separately persisted. This avoids a duplicated tier value drifting from the counter.
 - The participant's queue membership/elimination state remains owned by the lane-sequence queue contract, not duplicated in this streak record.
@@ -82,9 +83,9 @@ FamilyBrawlLaneResultApplication
 └── AppliedAtUtc: UtcTimestamp
 ~~~
 
-This immutable record is the proposed idempotency/audit marker that a committed duel result has been consumed by the lane orchestrator. CombatResultId is unique within the daily confrontation; LaneTransitionOrdinal is strictly increasing within a lane sequence. AppliedAtUtc is diagnostic only and never orders gameplay.
+This immutable record is the approved idempotency/audit marker that a committed duel result has been consumed by the lane orchestrator. CombatResultId is unique within the daily confrontation; LaneTransitionOrdinal is strictly increasing within a lane sequence. AppliedAtUtc is diagnostic only and never orders gameplay.
 
-## 4. Proposed daily initialization and reset
+## 4. Approved daily initialization and reset
 
 1. Create a new FamilyBrawlDailyConfrontation in INITIALIZING, pinning the daily roster snapshot and ModePolicyVersion.
 2. Create exactly one FamilyBrawlParticipantDailyState for every eligible participant in every active lane sequence, with ConsecutiveWins = 0 and StateRevision = 1.
@@ -96,7 +97,7 @@ This immutable record is the proposed idempotency/audit marker that a committed 
 
 This models reset as creation of a new daily state scope rather than mutation/deletion of the previous day's record.
 
-## 5. Proposed exactly-once result transition
+## 5. Approved exactly-once result transition
 
 A lane result is applied only after the corresponding CombatResult has been durably committed by the existing CLF-016 FinalCommit. An in-progress combat, an aborted combat, or an uncommitted candidate cannot advance the streak.
 
@@ -113,7 +114,7 @@ The winner's tier is derived after the increment and is available only when the 
 
 A result with no ordinary winner (tie, timeout, invalid result, cancellation or disconnect) remains subject to FB-AUD-005 and is not assigned an invented transition by this proposal.
 
-## 6. Proposed tier derivation and combat creation
+## 6. Approved tier derivation and combat creation
 
 The active tier is derived from the participant's ConsecutiveWins under FB-DEC-05:
 
@@ -137,7 +138,7 @@ The compiled modifier contributions are combat-local and are captured by the exi
 
 For deterministic recovery/recreation, the immutable initial combat input reference should pin the DailyConfrontationId, each participant's StateRevision, the ConsecutiveWins value and the derived tier used to compile the contributions. The exact placement/schema of this read-only reference must be checked against the existing DeterministicInputReference and mode-input contracts before approval. It is not the authoritative daily state.
 
-## 7. Required invariants
+## 7. Approved invariants
 
 | ID | Proposed invariant |
 |---|---|
