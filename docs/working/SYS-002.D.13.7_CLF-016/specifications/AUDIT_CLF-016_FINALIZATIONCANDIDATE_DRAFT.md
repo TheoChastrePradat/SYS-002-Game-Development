@@ -38,7 +38,7 @@ Under approved CLF-006, the outcome is determined at step 4 exclusively from the
 | FC-AUD-007 | Candidate persistence and finalization cursor need one atomic boundary | Resolved by approved FC-DEC-07 / FC-INV-021 to FC-INV-023 |
 | FC-AUD-008 | Candidate snapshot-hash reference is not mapped to the snapshot schema's integrity field | **Resolved by approved FC-DEC-08 / FC-INV-029:** exact copy of `TerminalStateSnapshot.PayloadHash` |
 | FC-AUD-009 | Durable candidate-commit identity is not represented unambiguously | **Resolved by approved FC-DEC-09 / FC-INV-030:** `CandidateId` is the durable commit identity and idempotency key; no separate `CandidateCommitId` |
-| FC-AUD-010 | Mode-specific outcome payload schema provenance is not traced | The shared candidate envelope is defined, but the approved per-mode output payload schemas are not referenced in this audit; snapshot `ModeOutcomeInputs` is a distinct input payload |
+| FC-AUD-010 | Mode-specific outcome payload schema provenance is not traced | The former conflation of Molten Ruins and Blazing Cave has been corrected by an owner-approved scope clarification; approved per-mode output payload schemas are still not identified or traced to the candidate envelope. Snapshot `ModeOutcomeInputs` remains a distinct input payload |
 
 ## 4. Owner decisions and approved dispositions
 
@@ -184,6 +184,8 @@ The checks below have been performed against the working data-schema draft 1.2 a
 ### 6.2 Open coherence finding
 
 7. **Mode-specific outcome payload traceability — OPEN (FC-AUD-010).** The candidate's `OutcomePayload` is the calculated result payload. The snapshot's `ModeOutcomeInputs` is an input payload and is not interchangeable with it. The shared envelope is specified, but the approved mode contracts defining each output payload type/schema have not yet been identified and cross-checked against the candidate's `PayloadType` and `PayloadSchemaVersion`. No mode-specific body fields are invented in CLF-016.
+
+   **Owner-approved gameplay-reference clarification (16 December 2026).** The owner confirmed that `Molten Ruins` and `Blazing Cave / Lava Behemoth` are distinct activities. The former is documented as a PvE dungeon with five successive boss stages; the latter is documented as the family-associated Lava Behemoth activity with individual attack opportunities and family-level damage ranking/rewards. The previous working label that conflated `Boss de lave (Molten Ruins)` as a multiplayer activity is rejected. This resolves the gameplay-reference conflation only; it does not establish a shared simultaneous combat instance or approve any output payload schema. See `decisions/DECISION_SYS-002.D.13.7_CLF-016_GAME_MODE_SCOPE_CLARIFICATION_APPROVED.md`. References: https://theriagames.com/legend-of-mushroom/guides/molten-ruins-dungeon ; https://theriagames.com/legend-of-mushroom/guides/dungeons ; https://theriagames.com/legend-of-mushroom/guides/family ; https://guidesbygrace.uk/blazing-cave.
 
 FC-AUD-008 and FC-AUD-009 are resolved by owner-approved FC-DEC-08 / FC-DEC-09 and integrated invariants FC-INV-029 / FC-INV-030. FC-AUD-010 remains the sole open coherence finding. These clarifications do not revoke FC-DEC-01 to FC-DEC-07 or FC-INV-009 to FC-INV-028.
 
