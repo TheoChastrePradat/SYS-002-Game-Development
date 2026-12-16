@@ -27,7 +27,9 @@ This directory contains **working drafts and audit records** for the Recoverable
 | Family Brawl FB-DEC-03 | winner HP carry-over approved; current Global/European version verification pending |
 | Family Brawl FB-DEC-04 | approved functional consecutive-win mechanism; numerical calibration and daily reset specified by FB-DEC-05 |
 | Family Brawl FB-DEC-05 | approved SYS-002 V1 calibration: 3–4 = 15%, 5–6 = 25%, 7–9 = 50%, 10+ = 80% ATK/DEF; counter and debuff reset at each daily confrontation |
-| Family Brawl research audit draft 0.5 | FB-DEC-01/02/03/04/05 approved; FB-AUD-001 partially resolved; FB-AUD-002 current-version verification pending; FB-AUD-003 V1 calibration and daily reset approved; technical calculation-stage integration remains open |
+| Family Brawl MOD-FB-001 | approved independent multiplicative ATK/DEF debuff groups; basis-point magnitudes; no base-stat mutation |
+| Family Brawl MOD-FB-002 | approved player-action ATK scope, Pal offensive exclusion, player-target DEF scope and snapshot boundary |
+| Family Brawl research audit draft 0.6 | FB-DEC-01/02/03/04/05 and MOD-FB-001/002 approved; FB-AUD-001 partially resolved; FB-AUD-002 current-version verification pending; FB-AUD-003 calibration, reset, modifier groups, actor/target scope and snapshot timing approved; stat-projection and daily-state schema details remain open |
 | CombatResult | pending_audit |
 | CLF-016 overall | pending_validation |
 
