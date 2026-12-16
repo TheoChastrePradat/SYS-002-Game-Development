@@ -26,7 +26,7 @@ This directory contains **working drafts and audit records** for the Recoverable
 | Family Brawl FB-DEC-02 | approved two-queue survivor model; exact scheduler cadence and edge-case handling remain under audit |
 | Family Brawl FB-DEC-03 | winner HP carry-over approved; current Global/European version verification pending |
 | Family Brawl FB-DEC-04 | approved consecutive-win mechanism; numeric calibration pending |
-| Family Brawl research audit draft 0.3 | FB-DEC-01/02/03/04 approved; FB-AUD-001 partially resolved; FB-AUD-002 version verification pending; FB-AUD-003 mechanism approved, numeric calibration/reset/calculation details pending; remaining findings open/partially resolved |
+| Family Brawl research audit draft 0.4 | FB-DEC-01/02/03/04 approved; FB-AUD-001 partially resolved; FB-AUD-002 version verification pending; FB-AUD-003 mechanism approved; historical JP table confirmed at 3/5/7/10+ = 30/50/80/99% ATK/DEF; current Global/European calibration and daily reset remain unverified |
 | CombatResult | pending_audit |
 | CLF-016 overall | pending_validation |
 
