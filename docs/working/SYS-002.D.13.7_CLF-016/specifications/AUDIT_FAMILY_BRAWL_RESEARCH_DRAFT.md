@@ -3,7 +3,7 @@
 
 **Reference date:** 16 December 2026  
 **Product scope:** V1 — included  
-**Approved decision:** FB-DEC-01  
+**Approved decisions:** FB-DEC-01, FB-DEC-02  
 **Audit status:** under_audit  
 **Implementation:** not_started  
 **Tests:** not_executed
@@ -148,7 +148,7 @@ Evidence:
 
 | ID | Topic | Current finding | Status |
 |---|---|---|---|
-| FB-AUD-001 | Lane scheduling / survivor re-entry | Winner-stays-in-lane / return-to-queue behavior is suggested by the detailed battle-flow example and cross-reference to the same system in Parking Wars; exact scheduling order and concurrency remain unclear | partially_resolved |
+| FB-AUD-001 | Lane scheduling / survivor re-entry | Owner approved two ordered family queues: next eligible participants are paired; loser is removed; winner returns to the tail of their own queue. Exact scheduler cadence, queue-head selection semantics, temporarily unavailable participants and cross-lane interleaving remain open | conceptual_model_approved; scheduler_details_open |
 | FB-AUD-002 | HP persistence | One player guide explicitly reports HP carry-over between successive duels; requires stronger confirmation for the target client | pending_confirmation |
 | FB-AUD-003 | Win-streak debuff | ATK/DEF reduction confirmed in principle; thresholds and magnitudes conflict across sources | unresolved_conflict |
 | FB-AUD-004 | Other combat resources | Shield, energy, cooldown, summon, temporary-effect and modifier persistence/reset are undocumented | open |
@@ -165,19 +165,27 @@ Evidence:
 
 - A lane is an orchestration unit containing multiple individual CombatInstances; it is not itself a single 1v1 CombatInstance.
 - A participant who wins may participate in further CombatInstances within the same lane sequence.
+- FB-DEC-02 establishes two ordered per-family queues: pair the next eligible participant from each queue, remove the loser, and append the winner to the tail of their own queue. This is a functional rule, not a prescribed data structure or execution cadence.
 - If HP carry-over is confirmed, the lane orchestrator must carry forward at least the surviving participant's post-combat HP state, while creating a new CombatInstance for the next duel.
 - The streak debuff is a mode-specific modifier/state applied across successive duels; its exact counter scope and modifier semantics must be specified before integration with the Modifier & Snapshot Engine.
 - Personal points, family battle points, daily match victory and weekly ranking are separate result/settlement layers. They must not be collapsed into the individual CombatResult payload.
 - FB-DEC-01's conceptual levels remain: CombatResult → lane-level result → MatchResult → weekly event result. Concrete identifiers and schemas remain unapproved.
 
-## 5. Next owner arbitration
+## 5. FB-DEC-02 approved decision and remaining FB-AUD-001 work
 
-The next proposed decision should concern FB-AUD-001: whether the lane's successive-combat mechanism is modeled as two ordered family queues in which:
-1. the next eligible participant from each family is paired;
-2. the loser is removed from the lane sequence;
-3. the winner returns to the tail of their family's queue and may fight again;
-4. the lane ends when one family's eligible queue is empty.
+The owner approved FB-DEC-02 without reservation. The functional lane model is now:
+1. maintain two logically distinct ordered queues, one per family;
+2. select the next eligible participant from each queue and pair them in one 1v1 CombatInstance;
+3. remove the loser from the lane sequence;
+4. append the winner to the tail of their own family's queue;
+5. continue until one family's queue has no eligible participant remaining.
 
-This proposal must be reviewed against the game's current battle replay / UI before approval. The exact execution cadence (sequential versus batched resolution) remains separate and open.
+The decision establishes queue semantics only. The following FB-AUD-001 details remain open:
+- whether queue heads are selected simultaneously or by a sequential scheduler;
+- scheduler cadence, batching, and interleaving with other lanes;
+- exact eligibility predicate and treatment of temporarily unavailable participants;
+- behavior when a combat produces no ordinary winner (tie, timeout, invalid result, disconnect, cancellation).
 
-No new normative rule is created by this draft.
+No combat-state persistence rule is inferred from winner re-enqueueing. HP, shields, resources, cooldowns, temporary effects, and streak modifiers remain separate audit topics.
+
+No new rule beyond FB-DEC-02 is created by this research draft.
