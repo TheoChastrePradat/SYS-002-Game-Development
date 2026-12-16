@@ -1,5 +1,5 @@
 # SYS-002 — Family Brawl
-## Functional research audit — draft 0.9
+## Functional research audit — draft 1.0
 
 **Reference date:** 16 December 2026  
 **Product scope:** V1 — included  
@@ -449,3 +449,59 @@ The approved logical records are:
 The approved contract requires the lane orchestrator to apply a committed duel result exactly once, atomically updating the approved survivor queues, incrementing the winner's counter and appending the idempotency marker. A new `DailyConfrontationId` creates a fresh zeroed state scope; prior daily records are retained unchanged. A threshold reached by a winner affects only the next duel.
 
 The approval establishes the participant daily-state logical records, atomic initialization/reset gate and exactly-once result-application transition as normative. It does not approve the exact immutable input-reference location for the participant state revision/tier used to create a duel, lane reassignment after daily initialization, stable `ParticipantId` to runtime `ActorId` mapping, no-winner outcomes, physical database schema, changes to CLF-016 records, implementation or executed tests. Those remain explicit follow-up audit items.
+
+
+### 8.12 Cross-contract coherence findings after MOD-FB-004
+
+**Review status:** partial; no implementation; no amendment to the canonical SYS-002 GDD v1.3.0.
+
+This review checks the approved Family Brawl contracts against the current CLF-016, Character Stats, Modifier & Snapshot, Pal Combat and D.7 owner-ATK dependencies. It records integration findings; it does not silently amend any approved contract.
+
+#### A. Immutable daily-state reference in combat initialization
+
+The CLF-016 `CombatCheckpoint` schema exposes `DeterministicInputReference` through `InputSetId`, `InputSetHash`, `InputSetSchemaVersion` and `CommandStreamId`. The data-schema description states that `InputSetHash` binds the immutable initial inputs (seed, initial state, configuration, initial operations and command-stream identity). The current contract does not define the internal typed schema of the referenced input set or a Family-Brawl-specific initialization payload.
+
+MOD-FB-004 approves the requirement that the immutable initial combat input reference SHOULD pin the `DailyConfrontationId`, each participant's `StateRevision`, `ConsecutiveWins` and derived tier used to compile the duel's modifier contributions. The exact payload representation and placement remain open.
+
+- The `InputSet` referenced by `DeterministicInputReference` is a candidate location for a versioned mode-specific initialization payload, but this location is not yet approved as the concrete schema.
+- `DomainExtensionStates` belongs to the per-combat checkpoint `StateSnapshot`; it is not, by itself, a substitute for the immutable initial-input identity.
+- No new field is added to `CombatCheckpoint`, `VersionEnvelope` or any other CLF-016 record by MOD-FB-004.
+- A separate contract must define how the pinned daily state is represented, hashed, versioned and bound to the combat's runtime participant actors.
+
+#### B. Pal owner-ATK snapshot bridge
+
+The existing contracts establish three facts:
+
+1. D.7.3 specifies that Pal damage calculations use the owner's `final_attack` and consume character snapshots; the calculator must not maintain an independent, potentially desynchronized copy of owner ATK.
+2. D.13.5.4 defines an action-scoped immutable `OffensiveSnapshot` containing `SourceActorId`, `OwnerActorId`, stat/modifier revisions and `EffectiveAttackStats`.
+3. D.13.6 specifies that Pal actions have their own Pal offensive statistics and `OffensiveSnapshot`, and that Pal impacts consume the Pal snapshot plus eligible owner modifiers. It does not explicitly define the reference path from the owner's character snapshot to the owner-ATK input used by the Pal damage calculator.
+
+MOD-FB-003 approves `PAL_OWNER_ATTACK_REFERENCE`: resolve the owner's ordinary eligible ATK contributions while excluding only `FAMILY_BRAWL_ATTACK_DEBUFF`. It does not approve the concrete snapshot bridge.
+
+The integration must therefore satisfy all of the following without inventing a field or changing D.7/D.13.5/D.13.6:
+
+- Pal damage must not consume the participant's `PLAYER_OFFENSE` ATK value when that value contains the Family Brawl ATK debuff.
+- The owner-ATK dependency must retain ordinary eligible owner contributions and exclude the Family Brawl ATK group.
+- The solution must preserve D.7's requirement to consume the character snapshot rather than maintain an independent mutable copy.
+- The Pal's own offensive statistics and Pal `OffensiveSnapshot` remain distinct from the owner's ATK reference.
+- The exact immutable reference/composition mechanism remains open for a separate contract-level decision.
+
+#### C. Stable participant identity versus runtime actor identity
+
+MOD-FB-004 defines `ParticipantId` as a stable cross-duel Family Brawl identity and explicitly distinguishes it from the per-combat runtime `ActorId`. The existing actor contracts distinguish `ActorId`, `OwnerActorId` and `SourceEntityId`, but do not yet define the Family Brawl participant-to-runtime-player-actor binding.
+
+The Family Brawl roster/initialization contract must provide a deterministic mapping for each duel. A runtime `ActorId` must not be reused as the cross-duel participant key merely because it refers to the same player in one `CombatInstance`. `SourceEntityId` must not be assumed to be a participant identity.
+
+#### D. Remaining Family Brawl edge cases
+
+- **Lane reassignment:** MOD-FB-004's logical uniqueness key includes `LaneSequenceId`. Whether reassignment preserves, resets or migrates the streak remains open.
+- **No-winner outcomes:** ties, timeouts, disconnects, cancellations and invalid results remain under FB-AUD-005; no queue or streak transition is inferred.
+- **Indirect source attribution:** reflected damage and detached/triggered components remain under audit. `ActionSourceActorId` must remain distinct from `ActionOwnerActorId`.
+
+#### E. Coherence conclusion
+
+MOD-FB-004 is coherent with the CLF-016 ownership boundary: daily streak state is owned by the Family Brawl event/lane orchestrator, while checkpoints and results remain scoped to individual `CombatInstance` instances. The approved exactly-once lane transition consumes only a committed `CombatResult` and does not mutate that result.
+
+The daily-state logical contract is approved. The cross-system integration is not yet complete. Before implementation, the next technical contracts must resolve (1) the versioned Family Brawl combat-initialization payload and its participant/actor binding, and (2) the immutable owner-ATK snapshot bridge required by D.7 and MOD-FB-003. Lane reassignment, no-winner handling and indirect causal source attribution must also be closed or explicitly scoped out of V1.
+
+Implementation remains `not_started`; tests remain `not_executed`.
