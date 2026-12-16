@@ -1,18 +1,18 @@
 # SYS-002.D.13.7 — CLF-016
 ## Spécification des schémas de données — Recoverable Execution
 
-**Version du document :** draft 0.4  
+**Version du document :** draft 0.5  
 **Date :** 16 décembre 2026  
 **Statut :** `draft_under_review`  
 **Structure contractuelle R01–R07 :** `approved`  
 **Schéma `CombatCheckpoint` :** `pending_coherence_review`  
 **Schéma `CombatAbortRecord` :** `coherence_review_passed`  
-**Trois autres schémas :** `pending_audit`  
+**Deux autres schémas :** `pending_audit`  
 **Contrat global CLF-016 :** `pending_validation`  
 **Implémentation :** `not_started`  
 **Tests :** `not_executed`
 
-> Ce document propose les contrats de données logiques des cinq structures identifiées dans l'audit CLF-016. Il ne choisit aucune technologie de stockage, aucun format binaire, aucune bibliothèque cryptographique ni aucun type propre à un langage. La révision 0.4 conserve l'intégration des huit décisions propriétaire `CP-DEC-01` à `CP-DEC-08` et intègre les huit décisions `ABR-DEC-01` à `ABR-DEC-08`, approuvées sans réserve le 16 décembre 2026. `CombatAbortRecord` a passé sa revue de cohérence post-intégration ; `CombatCheckpoint` reste soumis à sa propre revue de cohérence, et les trois autres schémas restent à auditer.
+> Ce document propose les contrats de données logiques des cinq structures identifiées dans l'audit CLF-016. Il ne choisit aucune technologie de stockage, aucun format binaire, aucune bibliothèque cryptographique ni aucun type propre à un langage. La révision 0.5 intègre les sept décisions `TSS-DEC-01` à `TSS-DEC-07` et les invariants `TSS-INV-009` à `TSS-INV-023`, approuvés sans réserve le 16 décembre 2026 ; la revue de cohérence du schéma terminal est passée contre la séquence CLF-006 approuvée. La révision 0.5 conserve l'intégration des huit décisions propriétaire `CP-DEC-01` à `CP-DEC-08` et intègre les huit décisions `ABR-DEC-01` à `ABR-DEC-08`, approuvées sans réserve le 16 décembre 2026. `CombatAbortRecord` a passé sa revue de cohérence post-intégration ; `CombatCheckpoint` reste soumis à sa propre revue de cohérence, et les trois autres schémas restent à auditer.
 
 ## 1. Objet et périmètre
 
@@ -393,13 +393,23 @@ Les valeurs exhaustives de ces taxonomies, l'algorithme cryptographique concret,
 
 ## 5. `TerminalStateSnapshot`
 
-### 5.1 Rôle
+### 5.1 Rôle et frontière de capture
 
-`TerminalStateSnapshot` est la photographie immuable de l'état logique utilisée par `CLF-006` pour déterminer le résultat du combat. Elle est capturée après clôture des réactions causales admises et finalisation des morts en attente, mais avant l'annulation des opérations indépendantes restantes et le nettoyage logique.
+`TerminalStateSnapshot` est la photographie immuable de l'état logique utilisée pour déterminer l'issue du combat. Elle est capturée conformément à la séquence `CLF-006` approuvée :
 
-Elle ne peut pas être recalculée à partir d'un état postérieur au nettoyage.
+1. terminer les réactions causales déjà admises ;
+2. finaliser les morts en attente (`DEATH_PENDING` vers `DEAD`) ;
+3. capturer et committer `TerminalStateSnapshot` ;
+4. déterminer le résultat exclusivement depuis ce snapshot ;
+5. annuler les opérations indépendantes restantes qui ne sont pas commencées ;
+6. effectuer le nettoyage logique des effets et charges ;
+7. publier `COMBAT_FINALIZED`, puis geler le journal de domaine et calculer son empreinte définitive.
 
-### 5.2 Schéma logique proposé
+Le snapshot représente l'état après clôture causale et finalisation des morts, mais avant annulation des opérations indépendantes et nettoyage logique. Le nettoyage ne peut pas modifier rétroactivement le snapshot ou le candidat calculé depuis celui-ci.
+
+La transaction `TerminalSnapshotCommit` persiste atomiquement le snapshot immuable, son identité de commit, sa frontière source et le curseur durable de l'étape de finalisation. Elle ne publie pas d'événement de gameplay et n'ajoute pas elle-même un événement au `DomainEventLog`. Le commit technique de capture est distinct du commit source dont le snapshot représente l'état.
+
+### 5.2 Schéma logique
 
 ```text
 TerminalStateSnapshot
@@ -407,10 +417,15 @@ TerminalStateSnapshot
 ├── CombatId: CombatId
 ├── FinalizationId: OpaqueId
 ├── CapturedAtLogicalTimeUs: LogicalTimeUs
-├── SourceEventExecutionOrdinal: ExecutionOrdinal
-├── SourceJournalHash: HashDigest
+├── SourceBoundary
+│   ├── CaptureBoundary: GENESIS | POST_COMMIT
+│   ├── SourceCommitSequence: Optional<CommitSequence>
+│   ├── SourceEventExecutionOrdinal: Optional<ExecutionOrdinal>
+│   └── SourceJournalHash: HashDigest
+├── TerminalSnapshotCommitId: OpaqueId
 ├── ModePolicyId: OpaqueId
 ├── ModePolicyVersion: VersionId
+├── OutcomeDeterminationPolicyVersion: Optional<VersionId>
 ├── RulesetVersion: VersionId
 ├── ConfigurationVersion: VersionId
 ├── ConfigurationHash: HashDigest
@@ -419,29 +434,84 @@ TerminalStateSnapshot
 │   ├── OwnerId: Optional<OpaqueId>
 │   ├── TeamId: Optional<OpaqueId>
 │   ├── LifeState: ActorLifeState
+│   ├── ParticipationState: PRESENT | REMOVED
 │   └── ModeRelevantTerminalFlags: VersionedTypedPayload
-├── ModeOutcomeInputs: VersionedTypedPayload
+├── ModeOutcomeInputs
+│   ├── PayloadSchemaVersion: VersionId
+│   ├── PayloadType: OpaqueId
+│   └── Payload: TypedPayload
 ├── SnapshotSchemaVersion: VersionId
+├── CanonicalizationVersion: VersionId
 ├── PayloadHash: HashDigest
 └── CapturedAtUtc: UtcTimestamp
 ```
 
-### 5.3 Contenu et contraintes
+`ModePolicyId` et `ModePolicyVersion` au niveau supérieur discriminent `ModeOutcomeInputs` ; ils ne sont pas sérialisés une seconde fois dans le payload. `OutcomeDeterminationPolicyVersion` n'est renseigné que si la politique de détermination du résultat est versionnée indépendamment de `ModePolicyVersion`. À défaut, `ModePolicyVersion` constitue la référence sémantique faisant autorité. `CalculationProfileVersion` de `FinalizationCandidate` reste distinct : il identifie le profil de calcul et ne remplace pas la version de la politique métier.
 
-`ModeOutcomeInputs` est un payload discriminé par `ModePolicyId` et sa version de schéma. Il contient exactement les entrées nécessaires à la politique du mode pour déterminer l'issue : objectifs, progression d'objectif, état d'équipe, compteurs de score ou autres données explicitement requises par le mode. Il ne peut pas être un objet libre dont le consommateur interprète implicitement les champs.
+### 5.3 Frontière source et transaction de capture
+
+- `CaptureBoundary = GENESIS` désigne exclusivement l'état initial sans commit source antérieur ni événement de domaine ; `SourceCommitSequence` et `SourceEventExecutionOrdinal` sont absents et `SourceJournalHash` porte l'empreinte canonique de la frontière vide.
+- `CaptureBoundary = POST_COMMIT` exige un `SourceCommitSequence` positif identifiant le dernier commit source dont les effets sont inclus. `SourceJournalHash` et, lorsqu'un événement de domaine existe dans le préfixe, `SourceEventExecutionOrdinal`, identifient le préfixe exact.
+- `SourceCommitSequence` n'est jamais déduit de `SourceEventExecutionOrdinal`. Les deux ordres ont des domaines distincts.
+- `TerminalSnapshotCommitId` identifie la transaction technique qui rend le snapshot et le curseur de finalisation durables. Il ne remplace pas `SourceCommitSequence`.
+- Une répétition après commit retourne le snapshot existant. Une répétition avec un contenu canonique différent est un conflit d'intégrité.
+- Avant le commit, aucun payload partiel n'est une source autoritaire. Après le commit, le snapshot est immuable.
+- La stratégie physique de transaction, de stockage ou de fencing n'est pas choisie ici ; seule la garantie logique d'atomicité est normative.
+
+### 5.4 Exhaustivité et déterminisme des acteurs
+
+`ActorTerminalStates` contient l'ensemble complet des acteurs du roster autoritaire qui sont pertinents pour la politique de résultat du mode au point de capture. La politique du mode définit le critère de pertinence ; le moteur partagé ne déduit pas le statut d'acteur essentiel à partir de la seule présence d'une entité dans la scène.
+
+- Chaque `ActorId` apparaît au plus une fois.
+- La collection est ordonnée canoniquement par `ActorId` selon la règle de canonicalisation déclarée.
+- `LifeState` décrit l'état de vie ; `ParticipationState` distingue séparément un acteur encore présent d'un acteur retiré du combat.
+- Un acteur mort et présent peut donc être représenté par `LifeState = DEAD` et `ParticipationState = PRESENT`; un acteur retiré n'est pas assimilé à un acteur mort.
+- Un acteur absent du roster outcome-relevant n'est pas ajouté artificiellement ; si un acteur requis par la politique manque, la capture est invalide.
+- Les champs propres au mode restent définis par les contrats de mode. `ModeRelevantTerminalFlags` est typé et versionné ; aucun champ de mode n'est inventé dans le moteur partagé.
+
+### 5.5 Payload du mode et versions sémantiques
+
+`ModeOutcomeInputs` est un payload strictement discriminé par `ModePolicyId`, `ModePolicyVersion`, `PayloadSchemaVersion` et `PayloadType`. Chaque politique de mode définit les champs requis, contraintes, règles de canonicalisation, traitement des champs inconnus et comportement en cas de champ absent.
+
+Les références de version utilisées pour interpréter le snapshot doivent désigner des artefacts immuables. Toute version inconnue, indisponible ou incompatible bloque la détermination du résultat, sauf mécanisme de compatibilité ou migration explicitement versionné et approuvé. Aucun défaut implicite ne peut modifier le résultat.
+
+### 5.6 Intégrité canonique
+
+`PayloadHash` est calculé sur une représentation canonique déterministe couvrant les identités stables du snapshot, sa frontière source, le temps logique de capture, les versions sémantiques, le roster terminal et les entrées de résultat du mode. Le champ `PayloadHash` lui-même est exclu du calcul.
+
+`CapturedAtUtc` et les métadonnées purement diagnostiques sont exclues du calcul et ne peuvent pas influencer l'issue. `CapturedAtLogicalTimeUs` est inclus, car une politique de mode peut en dépendre. Les collections, valeurs nulles, champs absents et encodages doivent avoir une représentation canonique définie par `CanonicalizationVersion`.
+
+L'algorithme cryptographique concret n'est pas choisi par ce schéma : il doit être fixé par un contrat d'intégrité global unique ou explicitement identifié par l'enveloppe d'intégrité applicable. Aucune seconde définition concurrente n'est créée ici. La vérification du hash est obligatoire avant toute consommation du snapshot.
+
+### 5.7 Invariants
 
 | ID | Contrainte |
 |---|---|
 | `TSS-INV-001` | Un snapshot appartient à un seul `CombatId` et à un seul `FinalizationId`. |
 | `TSS-INV-002` | Un snapshot terminal est capturé au plus une fois par `FinalizationId`. |
-| `TSS-INV-003` | Le snapshot est capturé après les étapes causales et les morts requises par `CLF-006`. |
-| `TSS-INV-004` | `SourceEventExecutionOrdinal` et `SourceJournalHash` identifient le préfixe durable exact dont le snapshot est dérivé. |
+| `TSS-INV-003` | La capture suit l'ordre CLF-006 : réactions causales, morts en attente, snapshot, détermination du résultat, annulation des opérations indépendantes non commencées, nettoyage, publication terminale. |
+| `TSS-INV-004` | La frontière source identifie exactement le préfixe durable dont le snapshot est dérivé. |
 | `TSS-INV-005` | Le snapshot est immuable après son commit de capture. |
 | `TSS-INV-006` | Toutes les entrées utilisées pour calculer le résultat sont présentes et versionnées dans le snapshot. |
 | `TSS-INV-007` | Les champs techniques d'audit ne sont pas utilisés pour déterminer l'issue du combat. |
 | `TSS-INV-008` | Le snapshot n'est ni un résultat de gameplay ni une autorisation de règlement. |
+| `TSS-INV-009` | Un snapshot committé est unique par `FinalizationId`. |
+| `TSS-INV-010` | Une nouvelle demande pour un `FinalizationId` déjà committé restitue la même identité et le même hash. |
+| `TSS-INV-011` | Un contenu canonique différent pour un `FinalizationId` existant constitue un conflit d'intégrité et ne peut pas remplacer le snapshot. |
+| `TSS-INV-012` | La séquence de commit source, la frontière de capture, l'ordinal d'événement et le hash du journal décrivent un seul préfixe durable exact. |
+| `TSS-INV-013` | `GENESIS` et `POST_COMMIT` respectent des contraintes mutuellement exclusives de nullabilité et de séquence. |
+| `TSS-INV-014` | Toutes les versions sémantiques nécessaires à l'interprétation et au calcul du résultat sont présentes, immuables et résolubles. |
+| `TSS-INV-015` | Les états terminaux des acteurs sont complets, uniques, ordonnés canoniquement et cohérents avec le préfixe source. |
+| `TSS-INV-016` | Les entrées de résultat du mode respectent exactement la politique et le schéma de payload déclarés. |
+| `TSS-INV-017` | Aucune entrée absente, inconnue ou incompatible ne reçoit de valeur par défaut implicite. |
+| `TSS-INV-018` | La vérification du hash réussit avant toute lecture par un consommateur de résultat. |
+| `TSS-INV-019` | Le hash est calculé sur une représentation canonique déterministe identifiée par `CanonicalizationVersion`. |
+| `TSS-INV-020` | La persistance du snapshot et le curseur de l'étape de finalisation sont committés atomiquement. |
+| `TSS-INV-021` | Un snapshot committé est immuable et n'est jamais remplacé par un état runtime ultérieur. |
+| `TSS-INV-022` | Le snapshot seul ne peut publier résultat, événement final, règlement, récompense ou progression. |
+| `TSS-INV-023` | La détermination du résultat lit exclusivement le snapshot committé et la politique versionnée exacte qu'il référence. |
 
-Les champs exacts de `ActorTerminalState` et de chaque `ModeOutcomeInputs` doivent être alignés sur les contrats de mode. Ils ne sont pas inventés au niveau du moteur partagé.
+Les champs exacts de chaque payload de mode restent soumis aux contrats propres à ces modes. Leur absence ou incompatibilité bloque la détermination du résultat ; elle n'autorise pas une interprétation permissive.
 
 ## 6. `FinalizationCandidate`
 
@@ -618,7 +688,10 @@ Ce brouillon ne décide pas :
 | Audit ABR-AUD-001 à ABR-AUD-008 | `accepted_and_integrated` |
 | ABR-INV-011 à ABR-INV-019 et ABR-INV-021 à ABR-INV-025 | `approved` |
 | ABR-INV-020 | `inherited_approved_from_CP-INV-023` |
-| `TerminalStateSnapshot`, `FinalizationCandidate`, `CombatResult` | `pending_audit` |
+| `TerminalStateSnapshot` draft 0.5 | `coherence_review_passed` |
+| Décisions TSS-DEC-01 à TSS-DEC-07 | `approved` |
+| Invariants TSS-INV-009 à TSS-INV-023 | `approved` |
+| `FinalizationCandidate`, `CombatResult` | `pending_audit` |
 | CP-INV-013 à CP-INV-025 | `approved` |
 | Invariants inter-structures hors checkpoint | `proposed_not_ratified` |
 | Compatibilité des versions et sérialisation | `pending_specification` |
