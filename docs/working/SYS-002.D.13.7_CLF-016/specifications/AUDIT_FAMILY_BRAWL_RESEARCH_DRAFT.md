@@ -1,9 +1,9 @@
 # SYS-002 — Family Brawl
-## Functional research audit — draft 0.5
+## Functional research audit — draft 0.6
 
 **Reference date:** 16 December 2026  
 **Product scope:** V1 — included  
-**Approved decisions:** FB-DEC-01, FB-DEC-02, FB-DEC-03, FB-DEC-04, FB-DEC-05  
+**Approved decisions:** FB-DEC-01, FB-DEC-02, FB-DEC-03, FB-DEC-04, FB-DEC-05, MOD-FB-001, MOD-FB-002  
 **Audit status:** under_audit  
 **Implementation:** not_started  
 **Tests:** not_executed
@@ -216,8 +216,8 @@ Evidence:
 - FB-DEC-02 establishes two ordered per-family queues: pair the next eligible participant from each queue, remove the loser, and append the winner to the tail of their own queue. This is a functional rule, not a prescribed data structure or execution cadence.
 - FB-DEC-03 approves carrying the winner's remaining HP into their next CombatInstance in the same lane sequence; the lane orchestrator must preserve this HP state across that transition.
 - This decision concerns HP only and does not imply persistence or reset behavior for any other combat resource.
-- The Family Brawl win-streak debuff is a mode-specific ATK/DEF modifier associated with successive lane victories. Its counter scope, tier replacement/stacking semantics, application boundary, reset scope and calculation stage must be specified before integration with the Modifier & Snapshot Engine.
-- Under FB-DEC-02, a defeated participant leaves the lane sequence and cannot continue a streak in that same lane run; daily-round reset behavior remains unverified.
+- FB-DEC-04/05 establish the participant-scoped consecutive-win counter, exclusive tier replacement, next-duel application and daily reset for SYS-002 V1. MOD-FB-001/002 establish the independent multiplicative groups, player-action ATK scope, player-target DEF scope, Pal offensive exclusion and snapshot timing. The remaining work is to specify the concrete stat-resolution context/projection and persistent mode-state schema, then verify edge cases and contracts.
+- Under FB-DEC-02, a defeated participant leaves the lane sequence and cannot continue a streak in that same lane run. FB-DEC-05 separately and normatively defines the daily reset for SYS-002 V1; this is not inferred from queue removal.
 - Personal points, family battle points, daily match victory and weekly ranking are separate result/settlement layers. They must not be collapsed into the individual CombatResult payload.
 - FB-DEC-01's conceptual levels remain: CombatResult → lane-level result → MatchResult → weekly event result. Concrete identifiers and schemas remain unapproved.
 
@@ -271,9 +271,10 @@ The owner approved FB-DEC-04 with numerical calibration pending. The approved fu
 - Whether the historical Japanese table (3/5/7/10+ wins = 30/50/80/99%) still applies to the target client. These values remain historical evidence only and are not normative.
 - Reset or persistence across Wednesday/Thursday/Friday daily confrontations.
 - Reset or persistence across lane reassignment or separate event instances.
-- Exact materialization boundary for the debuff state, beyond the approved requirement that it affects subsequent combat participation and not the completed duel.
-- Whether ATK/DEF reductions apply to base attributes, aggregated effective attributes, or another calculation stage.
-- Interaction with other mode modifiers, temporary effects, snapshots, modifier groups, and priorities.
+- Concrete materialization of the participant daily state and compilation of the approved tier into each new CombatInstance.
+- Exact stat-resolution context/projection needed to expose player-action ATK with the Family Brawl group while exposing owner ATK to Pal damage calculations without that group.
+- Edge cases for reflected damage, detached/triggered components and causal source attribution.
+- Interaction with other Family Brawl mode modifiers and temporary effects beyond the already approved group and snapshot rules.
 
 The 2024 in-game hint remains the strongest historical numerical evidence, but sources conflict: AppMedia reports 90% at 10 wins, while a community reference gives different thresholds. Current Global/European calibration has not been verified. No numeric value may be hard-coded as an approved V1 rule solely on the basis of FB-DEC-04.
 
@@ -344,10 +345,10 @@ These are approved SYS-002 V1 design rules. They are intentionally distinct from
 
 The following are no longer owner-decision blockers for the V1 calibration or daily reset; they are retained only as source-game research questions where explicitly stated:
 - Current Legend of Mushroom Global/European numeric thresholds and reset behavior remain unverified and must not be used to override FB-DEC-05.
-- The exact Modifier & Snapshot Engine calculation stage for the approved SYS-002 ATK/DEF reductions remains open.
-- Whether the reductions apply to base attributes or post-aggregation effective attributes remains open.
-- Modifier group, priority, snapshot timing, and interaction with other mode modifiers remain open.
-- The technical state representation and reset transition at the beginning of a new daily confrontation remain to be specified in the relevant implementation/contract audit.
+- MOD-FB-001 and MOD-FB-002 resolve the functional calculation stage, independent group semantics, actor/target eligibility and snapshot boundary.
+- The concrete stat-resolution context/projection for the owner's ATK as consumed by Pal damage calculations remains to be specified and checked against the existing single-`final_attack` dependency.
+- The technical schema for participant-scoped daily state and its reset transition must be specified, including ordering before the first daily CombatInstance is created.
+- Edge-case source attribution for reflected damage and detached/triggered components remains to be audited.
 - Companion/PAL damage reduction was removed by Japanese client update 2.0.34 according to the official release notes; SYS-002 V1 continues to affect ATK and DEF only, as already constrained by FB-DEC-04/05.
 
 ### 8.6 Source register
@@ -367,3 +368,30 @@ The following are no longer owner-decision blockers for the V1 calibration or da
 The owner approved FB-DEC-05 on 16 December 2026. The decision formalizes the SYS-002 V1 thresholds (3–4: 15%; 5–6: 25%; 7–9: 50%; 10+: 80%, affecting both ATK and DEF), exclusive highest-tier replacement semantics, application to subsequent duels, and reset of both counter and active debuff at the beginning of every daily confrontation. Wednesday, Thursday and Friday are independent daily scopes.
 
 FB-DEC-05 resolves the owner calibration and daily-reset questions for SYS-002 V1. It does not claim that the source game Legend of Mushroom currently uses the same values or reset behavior. Implementation remains not_started and tests remain not_executed. The exact calculation-stage and state-transition contracts remain open for technical audit.
+
+
+### 8.8 Owner technical decision — MOD-FB-001 and MOD-FB-002
+
+The owner approved MOD-FB-001 and MOD-FB-002 on 16 December 2026. These are normative SYS-002 V1 decisions and do not claim to reproduce undocumented or version-dependent Legend of Mushroom behavior.
+
+**MOD-FB-001 — independent multiplicative groups**
+
+- `FAMILY_BRAWL_ATTACK_DEBUFF` and `FAMILY_BRAWL_DEFENSE_DEBUFF` are independent `GROUP_MULTIPLIER` groups, separate from ordinary global ATK/DEF percentage groups.
+- Their magnitudes are represented in basis points: 0, -1,500, -2,500, -5,000 and -8,000 bps for the 0%, 15%, 25%, 50% and 80% tiers respectively.
+- The Family Brawl group is applied after ordinary statistical contributions/groups; the base statistic is never mutated. A higher tier replaces the previous Family Brawl magnitude rather than accumulating with it.
+
+**MOD-FB-002 — actor/target eligibility and snapshots**
+
+- The ATK group applies only to offensive actions whose actual `SourceActorId` is the participating player character. Player normal attacks, skills, combos and other player-originated offensive actions are eligible.
+- Pal-originated attacks and Pal combos are excluded. Pal damage calculations continue to use the owner's ordinary effective ATK reference without the Family Brawl ATK group; Pal-specific modifiers remain governed by D.13.6.
+- The DEF group applies only to the participating player character when that character is the target of an impact. It is evaluated dynamically at impact, including impacts originating from an opposing Pal. The participant's own Pals and unrelated actors do not receive that DEF debuff.
+- Player offensive snapshots capture the debuffed ATK at the existing engagement boundary. Pal offensive snapshots use the owner ATK reference without the Family Brawl group. Target DEF remains dynamic at impact. Existing snapshots remain immutable.
+- Daily counter/tier state is owned by Family Brawl outside a completed `CombatInstance`. The current tier is compiled into temporary contributions when a duel is created; duel contributions are cleaned at finalization; the daily mode state survives until the next daily reset. A threshold-reaching victory affects only the next duel.
+
+### 8.9 Remaining technical audit after MOD-FB-001/002
+
+The decisions close the functional questions of modifier grouping, actor/target scope and snapshot timing. They do not yet define concrete schema fields or implementation.
+
+The main integration risk is the existing D.7 dependency in which Pal damage calculations consume the owner's `final_attack`. If the Character Stats Engine exposes only one universally resolved owner ATK value, the implementation must not pass a Family-Brawl-debuffed value to Pal calculations. A context-specific stat projection or an equivalent explicit eligibility mechanism must preserve ordinary owner contributions while excluding only the Family Brawl ATK group. This requires a contract-level audit before schema approval.
+
+Also unresolved are the concrete participant daily-state schema, atomic reset/initialization ordering, and causal source attribution for reflected or detached triggered damage. Implementation remains `not_started`; tests remain `not_executed`.
