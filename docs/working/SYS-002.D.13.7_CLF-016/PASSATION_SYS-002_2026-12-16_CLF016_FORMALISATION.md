@@ -47,7 +47,7 @@
 | Audit ABR-AUD-001 à ABR-AUD-008 | `accepted_and_integrated` |
 | Invariants ABR-INV-011 à ABR-INV-019 et ABR-INV-021 à ABR-INV-025 | `approved` |
 | ABR-INV-020 | `inherited_approved_from_CP-INV-023` |
-| Schéma `CombatAbortRecord` dans les données draft 0.3 | `pending_coherence_review` |
+| Schéma `CombatAbortRecord` dans les données draft 0.4 | `pending_coherence_review` |
 
 | Trois autres schémas | `pending_audit` |
 | Tests T001–T046 | `proposed_not_ratified_not_executed` |
@@ -59,7 +59,7 @@
 
 ## 4. Prochaine action exacte
 
-Arbitrage `CombatCheckpoint` terminé : les huit décisions sont approuvées ; le schéma draft 0.2 reste en revue de cohérence. Arbitrage `CombatAbortRecord` terminé : ABR-DEC-01 à ABR-DEC-08 sont approuvées sans réserve, l'audit 0.3 et le schéma de données draft 0.4 intègrent les décisions et invariants approuvés. La prochaine action est la revue de cohérence post-intégration de `CombatAbortRecord`. Après sa clôture, poursuivre avec l'audit de `TerminalStateSnapshot`.
+Arbitrage `CombatCheckpoint` terminé : les huit décisions sont approuvées ; le schéma draft 0.2 reste en revue de cohérence. Arbitrage `CombatAbortRecord` terminé : ABR-DEC-01 à ABR-DEC-08 sont approuvées sans réserve, l'audit 0.4 et le schéma de données draft 0.4 intègrent les décisions et invariants approuvés. La prochaine action est la revue de cohérence post-intégration de `CombatAbortRecord`. Après sa clôture, poursuivre avec l'audit de `TerminalStateSnapshot`.
 
 ## 5. Continuité et publication
 
