@@ -95,15 +95,14 @@ InputSet
 │   ├── Seed
 │   ├── InitialState
 │   ├── Configuration
-│   ├── InitialOperations
-│   └── CommandStreamId
+│   └── InitialOperations
 └── ModeInitializationInputs: VersionedTypedPayload
     ├── PayloadType
     ├── PayloadSchemaVersion
     └── Payload: FamilyBrawlCombatInitializationPayload
 ```
 
-This is a proposed logical extension of the currently referenced `InputSet`; it is not a new field in `CombatCheckpoint`.
+This is a proposed logical extension of the currently referenced `InputSet`; it is not a new field in `CombatCheckpoint`. The `CommandStreamId` remains part of the existing `DeterministicInputReference` and its identity is bound by the CLF-016 deterministic-input integrity contract; it is not duplicated as a Family Brawl payload field.
 
 The version dimensions remain distinct:
 
