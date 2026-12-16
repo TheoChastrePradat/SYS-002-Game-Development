@@ -308,9 +308,9 @@ CombatAbortRecord
 
 **Dernier point durable vérifié**
 
-- `VerificationStatus = VERIFIED` exige `RecoveryBaseKind = CHECKPOINT` ou `FULL_REPLAY`, une `BoundaryKind` et une `JournalPosition` vérifiées.
-- `RecoveryBaseKind = CHECKPOINT` exige `SourceCheckpointId` et `SourceCheckpointSequence`, qui identifient le checkpoint exact.
-- `RecoveryBaseKind = FULL_REPLAY` interdit toute référence de checkpoint et exige `SourceRecoveryAttemptId`, qui désigne l'unique tentative `FULL_REPLAY` ayant établi le préfixe vérifié. Cette tentative part de `GENESIS` et référence l'ensemble d'entrées immuable ainsi que la borne exacte du flux de commandes.
+- `VerificationStatus = VERIFIED` exige `RecoveryBaseKind = CHECKPOINT` ou `FULL_REPLAY`, un `SourceRecoveryAttemptId`, une `BoundaryKind` et une `JournalPosition` vérifiées. `SourceRecoveryAttemptId` doit correspondre à exactement une entrée de `RecoveryAttempts` dont `RecoveryPath` correspond à `RecoveryBaseKind`.
+- `RecoveryBaseKind = CHECKPOINT` exige `SourceCheckpointId` et `SourceCheckpointSequence`, qui identifient le checkpoint exact ; `SourceRecoveryAttemptId` référence la tentative `CHECKPOINT_RESTORE` qui a établi sa frontière vérifiée.
+- `RecoveryBaseKind = FULL_REPLAY` interdit toute référence de checkpoint et exige `SourceRecoveryAttemptId`, qui désigne exactement une entrée `RecoveryAttempts` avec `RecoveryPath = FULL_REPLAY` et qui a établi le préfixe vérifié. Cette tentative part de `GENESIS` et référence l'ensemble d'entrées immuable ainsi que la borne exacte du flux de commandes.
 - `GENESIS` exige l'absence de `LastDurableTransactionId` et de `LastDurableCommitSequence`, avec `JournalPosition.PositionKind = EMPTY`.
 - `POST_COMMIT` exige `LastDurableTransactionId` et `LastDurableCommitSequence`. Une position `EMPTY` n'est permise que si aucun événement de domaine n'a encore été committé ; sinon la position est `EVENT_PREFIX`.
 - `EMPTY` interdit `LastEventExecutionOrdinal` et `LastEventHash` ; `EVENT_PREFIX` les exige tous les deux.
@@ -357,7 +357,7 @@ CombatAbortRecord
 | `ABR-INV-011` | Même `AbortCommitId` et même contenu canonique : record existant restitué ; contenu différent sous la même identité : conflit d'intégrité. |
 | `ABR-INV-012` | `AbortCommit` publie logiquement et atomiquement `CombatLifecycleStatus = ABORTED` et le `CombatAbortRecord` durable correspondant ; aucun état intermédiaire contradictoire n'est observable. |
 | `ABR-INV-013` | Un seul `AbortCommit` terminal réussi existe par `CombatId` ; `AbortCommitId` et `AbortRecordId` restent stables et univoques dans leurs espaces d'identité. |
-| `ABR-INV-014` | Le dernier point vérifié distingue `GENESIS`, `POST_COMMIT` et l'absence de point ; les combinaisons de frontières et positions sont cohérentes, et un point issu de `FULL_REPLAY` référence la tentative qui l'a établi. |
+| `ABR-INV-014` | Le dernier point vérifié distingue `GENESIS`, `POST_COMMIT` et l'absence de point ; les combinaisons de frontières et positions sont cohérentes, et tout point vérifié référence exactement la tentative qui l'a établi. |
 | `ABR-INV-015` | `CommitSequence` et `ExecutionOrdinal` restent deux espaces distincts. |
 | `ABR-INV-016` | Toute évaluation identifie le checkpoint exact, la politique, la tentative et son ordre. |
 | `ABR-INV-017` | Les tentatives sont ordonnées exclusivement par `AttemptOrdinal`, jamais par timestamp UTC. |
