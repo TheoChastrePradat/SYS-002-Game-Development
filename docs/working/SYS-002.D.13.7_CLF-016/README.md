@@ -23,6 +23,7 @@ This directory contains **working drafts and audit records** for the Recoverable
 | Molten Ruins / Blazing Cave scope clarification | approved as distinct gameplay references; per-mode result contracts remain pending |
 | Product V1 game-mode scope | Family Brawl included; Family Siege / « Siège des ruines » deferred out of V1 |
 | Family Brawl FB-DEC-01 | approved functional structure; detailed lane mechanics, state carry-over, streak debuff, edge cases and scoring remain under audit |
+| Family Brawl research audit draft 0.1 | FB-AUD-001 partially resolved; FB-AUD-002 to FB-AUD-012 open/partially resolved; no detailed mechanics ratified |
 | CombatResult | pending_audit |
 | CLF-016 overall | pending_validation |
 
