@@ -22,7 +22,7 @@
 - `decisions/DECISION_SYS-002.D.13.7_CLF-016_ABORTED_SEPARATION_ACCEPTED.md`
 - `decisions/DECISION_SYS-002.D.13.7_CLF-016_FRONTIERES_TRANSACTIONNELLES_APPROUVEES.md`
 - `decisions/DECISION_SYS-002.D.13.7_CLF-016_STRUCTURE_7_CLAUSES_APPROVED.md`
-- `specifications/SPECIFICATION_SYS-002.D.13.7_CLF-016_DATA_SCHEMAS_DRAFT.md` — draft 0.2 ; CP-DEC-01 à CP-DEC-08 intégrées ; CombatCheckpoint en revue de cohérence, quatre autres schémas à auditer.
+- `specifications/SPECIFICATION_SYS-002.D.13.7_CLF-016_DATA_SCHEMAS_DRAFT.md` — draft 0.4 ; CP-DEC-01 à CP-DEC-08 et ABR-DEC-01 à ABR-DEC-08 intégrées ; CombatCheckpoint et CombatAbortRecord en revue de cohérence, trois autres schémas à auditer.
 - `specifications/SPECIFICATION_SYS-002.D.13.7_CLF-016_RECOVERABLE_EXECUTION_DRAFT.md` — draft 0.4 ; schéma fonctionnel checkpoint aligné.
 - `specifications/AUDIT_CLF-016_COMBATCHECKPOINT_DRAFT.md` — audit 0.2 ; CP-AUD-001 à CP-AUD-009 acceptés et intégrés ; CP-INV-013 à CP-INV-025 approuvés.
 - `decisions/DECISION_SYS-002.D.13.7_CLF-016_COMBATCHECKPOINT_CP-DEC_APPROVED.md` — décision propriétaire formalisée.
