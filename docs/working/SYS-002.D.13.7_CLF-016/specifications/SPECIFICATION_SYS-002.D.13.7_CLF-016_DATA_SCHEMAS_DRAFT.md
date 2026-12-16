@@ -1,20 +1,20 @@
 # SYS-002.D.13.7 — CLF-016
 ## Spécification des schémas de données — Recoverable Execution
 
-**Version du document :** draft 1.0  
+**Version du document :** draft 1.1  
 **Date :** 16 décembre 2026  
 **Statut :** `draft_under_review`  
 **Structure contractuelle R01–R07 :** `approved`  
 **Schéma `CombatCheckpoint` :** `pending_coherence_review`  
 **Schéma `CombatAbortRecord` :** `coherence_review_passed`  
 **Schéma `TerminalStateSnapshot` :** `coherence_review_passed`  
-**Schéma `FinalizationCandidate` :** `owner_decisions_partially_approved; strict_payload_integrated; coherence_review_pending`  
+**Schéma `FinalizationCandidate` :** `owner_decisions_approved; strict_payload_integrated; result_version_semantics_integrated; canonical_integrity_integrated; atomic_candidate_commit_integrated; coherence_review_pending`  
 **Schéma `CombatResult` :** `pending_audit`  
 **Contrat global CLF-016 :** `pending_validation`  
 **Implémentation :** `not_started`  
 **Tests :** `not_executed`
 
-> Ce document propose les contrats de données logiques des cinq structures identifiées dans l'audit CLF-016. Il ne choisit aucune technologie de stockage, aucun format binaire, aucune bibliothèque cryptographique ni aucun type propre à un langage. La révision 1.0 intègre FC-DEC-06 et les invariants FC-INV-019 et FC-INV-020, approuvés sans réserve le 16 décembre 2026. `CanonicalizationVersion` est désormais un champ explicite et immuable du candidat ; il est inclus dans la préimage de `CandidateHash`, dont la vérification est obligatoire avant `FinalCommit`. Les champs d'identité, le snapshot et son hash, l'issue et son payload typé, les versions de politique/calcul et `ResultVersionCandidate` sont couverts ; `CandidateHash` et `CreatedAtUtc` sont exclus. L'algorithme cryptographique reste défini par le contrat global d'intégrité. La révision conserve FC-DEC-01 à FC-DEC-05 et leurs invariants approuvés. La revue de cohérence de `FinalizationCandidate` reste à effectuer après arbitrage de FC-DEC-07 et contrôle transversal. La révision 0.5 intègre les sept décisions `TSS-DEC-01` à `TSS-DEC-07` et les invariants `TSS-INV-009` à `TSS-INV-023`, approuvés sans réserve le 16 décembre 2026 ; la revue de cohérence du schéma terminal est passée contre la séquence CLF-006 approuvée. La révision 0.5 conserve l'intégration des huit décisions propriétaire `CP-DEC-01` à `CP-DEC-08` et intègre les huit décisions `ABR-DEC-01` à `ABR-DEC-08`, approuvées sans réserve le 16 décembre 2026. `CombatAbortRecord` a passé sa revue de cohérence post-intégration ; `CombatCheckpoint` reste soumis à sa propre revue de cohérence ; `FinalizationCandidate` et `CombatResult` restent à auditer.
+> Ce document propose les contrats de données logiques des cinq structures identifiées dans l'audit CLF-016. Il ne choisit aucune technologie de stockage, aucun format binaire, aucune bibliothèque cryptographique ni aucun type propre à un langage. La révision 1.1 intègre FC-DEC-07 et les invariants FC-INV-021 à FC-INV-023, approuvés sans réserve le 16 décembre 2026. `FinalizationCandidateCommit` persiste atomiquement le candidat complet et immuable, son identité durable de commit et le curseur/statut durable de l'étape 4 de CLF-006 ; l'opération est idempotente et protégée par le fencing de l'epoch du writer actif. Le candidat ne déclenche aucune publication ni aucun effet externe avant `FinalCommit`. La révision conserve FC-DEC-01 à FC-DEC-06 et leurs invariants approuvés, dont le payload strictement typé, `ResultVersionCandidate` immuable et l'intégrité canonique versionnée. La revue de cohérence post-intégration de `FinalizationCandidate` reste à effectuer. Les révisions antérieures intègrent les décisions `TSS-DEC-01` à `TSS-DEC-07`, `CP-DEC-01` à `CP-DEC-08` et `ABR-DEC-01` à `ABR-DEC-08` ; `TerminalStateSnapshot` et `CombatAbortRecord` ont passé leur revue de cohérence, tandis que `CombatCheckpoint` reste soumis à sa propre revue. `CombatResult` reste à auditer.
 
 ## 1. Objet et périmètre
 
@@ -573,6 +573,9 @@ FinalizationCandidate
 | `FC-INV-018` | `ResultVersionCandidate` est fixé et immuable à `CandidateCommit`, désigne la valeur exacte de `CombatResult.ResultVersion` et est copié sans modification par `FinalCommit` ; une reprise ne peut pas l'incrémenter et aucune allocation/publication de version publique ni aucun effet externe n'intervient avant `FinalCommit`. |
 | `FC-INV-019` | `CandidateHash` repose sur une représentation canonique déterministe identifiée par la `CanonicalizationVersion` immuable et résoluble ; cette version est incluse dans la préimage du hash. |
 | `FC-INV-020` | La vérification de `CandidateHash` réussit obligatoirement avant que `FinalCommit` consomme le candidat ; toute divergence bloque la finalisation comme échec d'intégrité. |
+| `FC-INV-021` | Le candidat complet et immuable, son identité de commit durable et le curseur/statut de finalisation de l'étape 4 de CLF-006 sont committés atomiquement. |
+| `FC-INV-022` | Un candidat committé est immuable ; une reprise/retry restitue ce même candidat et ne recalcule jamais l'issue depuis un état runtime postérieur au snapshot. |
+| `FC-INV-023` | L'existence du candidat ne publie pas `COMBAT_FINALIZED`, n'établit pas `FINALIZED`, ne crée/expose aucun résultat public et ne déclenche aucun règlement, récompense, progression ou effet externe ; ces effets restent derrière `FinalCommit`. |
 | `FC-INV-024` | Les versions sémantiques (`ModePolicyVersion`, `OutcomeDeterminationPolicyVersion` lorsqu'elle est distincte, `RulesetVersion`) sont identifiées séparément de `CalculationProfileVersion`, qui identifie le profil algorithmique déterministe. |
 | `FC-INV-025` | La publication ou mise à jour ultérieure d'une politique ou d'un profil ne modifie jamais rétroactivement les références ni le contenu d'un candidat committé. |
 | `FC-INV-026` | Chaque payload déclare explicitement un `PayloadType` et un `PayloadSchemaVersion` immuable. |
@@ -590,6 +593,8 @@ Le payload du résultat est représenté par `PayloadType`, `PayloadSchemaVersio
 Le candidat porte une `CanonicalizationVersion` immuable et résoluble. La représentation canonique déterminée par cette version couvre `CandidateId`, `CombatId`, `FinalizationId`, `TerminalStateSnapshotId`, `TerminalStateSnapshotHash`, `OutcomeKind`, l'intégralité de `OutcomePayload` (type, version de schéma et corps), `ModePolicyId`, `ModePolicyVersion`, `OutcomeDeterminationPolicyVersion` lorsqu'elle existe, `RulesetVersion`, `CalculationProfileVersion`, `ResultVersionCandidate` et `CanonicalizationVersion`. `CandidateHash` lui-même et `CreatedAtUtc` sont exclus de la préimage. La canonicalisation est déterministe. Avant que `FinalCommit` consomme le candidat, le moteur recalcule/vérifie l'empreinte ; toute divergence bloque la finalisation comme échec d'intégrité. L'algorithme cryptographique est celui du contrat global d'intégrité et n'est pas redéfini ici.
 
 La règle est un seul candidat canonique par `FinalizationId`. Une tentative de recalcul avec un autre profil sous la même finalisation constitue un conflit, sauf procédure de migration explicitement approuvée.
+
+`FinalizationCandidateCommit` est une transaction logique atomique couvrant le candidat complet et immuable, son identité durable de commit et le curseur/statut de finalisation marquant l'étape 4 de CLF-006 comme committée. Avant le commit, aucun candidat partiel n'est autoritaire et le curseur/statut ne peut pas annoncer l'étape comme terminée. Après le commit, le candidat, son identité de commit et le curseur/statut sont tous durables ; une reprise retourne le même candidat sans redéterminer l'issue. La transaction est idempotente et n'est acceptée que sous l'epoch du writer actif ; un writer dont l'autorité a expiré ou a été remplacée ne peut pas committer. Cette transaction ne crée ni ne publie `CombatResult`, `COMBAT_FINALIZED` ou `FINALIZED`, et n'autorise aucun effet externe ; ces actions restent exclusivement dans `FinalCommit`.
 
 ## 7. `CombatResult`
 
@@ -679,7 +684,7 @@ Pour un même `CombatId` :
 | `CheckpointPublish` | manifeste, payload complet, intégrité, point du journal et publication de l'état utilisable du checkpoint |
 | `AbortCommit` | statut terminal `ABORTED` et `CombatAbortRecord` durable, sans événement de domaine |
 | `TerminalSnapshotCommit` | `TerminalStateSnapshot` immuable et marqueur durable de l'étape de capture |
-| `CandidateCommit` | `FinalizationCandidate` interne et marqueur durable de l'étape de calcul |
+| `CandidateCommit` / `FinalizationCandidateCommit` | `FinalizationCandidate` complet et immuable, identité durable du commit, curseur/statut durable de l'étape 4 de CLF-006 ; commit atomique, idempotent et fenced par l'epoch du writer actif |
 | `FinalCommit` | `CombatResult`, `COMBAT_FINALIZED`, statut `FINALIZED`, ordinal et empreinte finaux |
 
 Ces noms désignent des unités logiques. La présente spécification n'impose pas qu'elles soient des transactions SQL ou utilisent une technologie particulière. La persistance doit néanmoins démontrer les atomicités fonctionnelles ci-dessus.
@@ -692,8 +697,8 @@ Ces noms désignent des unités logiques. La présente spécification n'impose p
 4. **Payloads :** représentation embarquée ou externe désormais non ambiguë ; compression, chiffrement, taille maximale et rétention restent ouverts.
 5. **Versions :** matrice de compatibilité et migrations autorisées pour chaque version de `VersionEnvelope`, y compris `EventOrderingPolicyVersion` et `RngAlgorithmVersion`.
 6. **Résultats de mode :** schéma exact de `OutcomeKind` et de `ModeOutcomeInputs` / `OutcomePayload` par mode.
-7. **Finalisation :** sémantique de `FinalizationId` et nombre de candidats autorisés.
-8. **Version de résultat :** définition de `ResultVersion` et relation exacte avec `ResultVersionCandidate`.
+7. **Finalisation :** la cardinalité d'un candidat canonique par `FinalizationId` est fixée par FC-DEC-01 ; la sémantique complète et la génération de `FinalizationId` restent à spécifier.
+8. **Version de résultat :** la relation entre `ResultVersionCandidate` et `CombatResult.ResultVersion` est fixée par FC-DEC-05 ; la politique qui détermine la valeur numérique à proposer reste à spécifier.
 9. **Abandon :** audit en cours de la taxonomie de `AbortReasonCode`, de la provenance du dernier point vérifié, des évaluations de checkpoints et des tentatives de récupération.
 10. **Entrées déterministes :** format et règles de rétention des enregistrements append-only du `CommandStreamId`, au-delà des curseurs acceptés/appliqués désormais définis.
 11. **Rétention et confidentialité :** durée de conservation des checkpoints, records d'abandon, diagnostics et données terminales.
@@ -704,7 +709,7 @@ Ces noms désignent des unités logiques. La présente spécification n'impose p
 Ce brouillon ne décide pas :
 
 - de la technologie de base de données ou de stockage ;
-- du choix entre mono-écrivain et fencing ;
+- de la configuration technique du modèle d'autorité du writer et de la gestion des epochs, au-delà de l'exigence de fencing par l'epoch du writer actif approuvée pour `FinalizationCandidateCommit` ;
 - de la valeur des leases, timeouts, cadences de checkpoint ou nombres de tentatives ;
 - de l'algorithme cryptographique ;
 - des migrations automatiques de schéma ;
@@ -727,9 +732,9 @@ Ce brouillon ne décide pas :
 | `TerminalStateSnapshot` draft 0.5 | `coherence_review_passed` |
 | Décisions TSS-DEC-01 à TSS-DEC-07 | `approved` |
 | Invariants TSS-INV-009 à TSS-INV-023 | `approved` |
-| `FinalizationCandidate` draft 1.0 | `owner_decisions_partially_approved; strict_payload_integrated; result_version_semantics_integrated; canonical_integrity_integrated; coherence_review_pending` |
-| FC-DEC-01 à FC-DEC-06 | `approved` |
-| FC-INV-009 à FC-INV-020 et FC-INV-024 à FC-INV-028 | `approved` |
+| `FinalizationCandidate` draft 1.1 | `owner_decisions_approved; strict_payload_integrated; result_version_semantics_integrated; canonical_integrity_integrated; atomic_candidate_commit_integrated; coherence_review_pending` |
+| FC-DEC-01 à FC-DEC-07 | `approved` |
+| FC-INV-009 à FC-INV-028 | `approved` |
 | `CombatResult` | `pending_audit` |
 | CP-INV-013 à CP-INV-025 | `approved` |
 | Invariants inter-structures hors checkpoint | `proposed_not_ratified` |
