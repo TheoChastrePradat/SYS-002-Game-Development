@@ -198,7 +198,7 @@ Ne pas inférer un forfait, une déconnexion, un timeout ou un abandon volontair
 | `ABR-INV-018` | `CHECKPOINT_RESTORE` référence un checkpoint exact et sa frontière cible dès qu'elle peut être établie ; `FULL_REPLAY` référence les entrées initiales et part de `GENESIS`. |
 | `ABR-INV-019` | Cause racine, motif terminal, phase de détection et échec d'une tentative sont des dimensions distinctes. |
 | `ABR-INV-020` | Hérite de `CP-INV-023` approuvé : `VersionEnvelope.EventOrderingPolicyVersion` est obligatoire ; aucun champ concurrent n'est ajouté au record. |
-| `ABR-INV-021` | Le dossier durable possède une preuve d'intégrité propre ; les diagnostics ne sont jamais une autorité de domaine. |
+| `ABR-INV-021` | Le dossier durable possède une preuve d'intégrité propre ; les diagnostics sont facultatifs, non requis pour restaurer/rejouer et ne sont jamais une autorité de domaine. |
 | `ABR-INV-022` | Les champs UTC et `WriterEpochAtFailure` sont des métadonnées d'audit, jamais des clés d'ordre ou des autorisations de reprise. |
 | `ABR-INV-023` | Toute tentative `FULL_REPLAY` référence l'ensemble d'entrées immuable et une borne exacte du préfixe `CommandStreamId` rejoué ; le dernier point vérifié issu du rejeu référence cette tentative par `SourceRecoveryAttemptId`. |
 | `ABR-INV-024` | Toute évaluation de checkpoint identifie sa politique, son ordre, sa tentative et les empreintes déclarée/calculée disponibles ; un rejet possède un code explicite. |
