@@ -24,7 +24,8 @@ This directory contains **working drafts and audit records** for the Recoverable
 | Product V1 game-mode scope | Family Brawl included; Family Siege / « Siège des ruines » deferred out of V1 |
 | Family Brawl FB-DEC-01 | approved functional structure; detailed lane mechanics, state carry-over, streak debuff, edge cases and scoring remain under audit |
 | Family Brawl FB-DEC-02 | approved two-queue survivor model; exact scheduler cadence and edge-case handling remain under audit |
-| Family Brawl research audit draft 0.2 | FB-DEC-01/02/03 approved; FB-AUD-001 partially resolved; FB-AUD-002 approved with version verification pending; FB-AUD-003 mechanic confirmed but numeric conflict/current Global calibration pending; remaining findings open/partially resolved |
+| Family Brawl FB-DEC-03 | winner HP carry-over approved; current Global/European version verification pending |
+| Family Brawl FB-DEC-04 | approved consecutive-win mechanism; numeric calibration pending |
 | CombatResult | pending_audit |
 | CLF-016 overall | pending_validation |
 
