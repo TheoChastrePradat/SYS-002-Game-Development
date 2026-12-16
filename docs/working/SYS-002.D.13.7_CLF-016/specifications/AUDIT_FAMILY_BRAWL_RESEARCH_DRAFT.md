@@ -1,5 +1,5 @@
 # SYS-002 — Family Brawl
-## Functional research audit — draft 0.3
+## Functional research audit — draft 0.4
 
 **Reference date:** 16 December 2026  
 **Product scope:** V1 — included  
@@ -198,7 +198,7 @@ Evidence:
 |---|---|---|---|
 | FB-AUD-001 | Lane scheduling / survivor re-entry | Owner approved two ordered family queues: next eligible participants are paired; loser is removed; winner returns to the tail of their own queue. Exact scheduler cadence, queue-head selection semantics, temporarily unavailable participants and cross-lane interleaving remain open | conceptual_model_approved; scheduler_details_open |
 | FB-AUD-002 | HP persistence | FB-DEC-03 approves carry-over of the winner's remaining HP into their next duel in the same lane; two 2024 Japanese guides corroborate the historical rule; current Global/European-client applicability remains to be verified | approved_with_version_verification_caveat |
-| FB-AUD-003 | Win-streak debuff | FB-DEC-04 approves participant-scoped counter within active lane sequence, increment on victory, temporary ATK/DEF debuff for subsequent duels, highest tier replaces prior tier, and loser exits sequence; numeric thresholds/percentages, daily reset, cross-event scope, calculation stage and current Global/European calibration remain open | mechanism_approved; numeric_calibration_pending; reset_and_calculation_details_open |
+| FB-AUD-003 | Win-streak debuff | FB-DEC-04 mechanism approved. Historical in-game hint confirms 3/5/7/10+ = 30/50/80/99% ATK/DEF; AppMedia reports 90% at 10; community wiki has different thresholds; official Japanese 2.0.34 notes remove Pal-damage reduction from debuffs in Family Brawl; 2.0.42 optimizes rule text. Current Global/European numeric table and explicit daily reset remain unverified | mechanism_approved; historical_numeric_table_confirmed; current_version_calibration_pending; daily_reset_unverified |
 | FB-AUD-004 | Other combat resources | Shield, energy, cooldown, summon, temporary-effect and modifier persistence/reset are undocumented | open |
 | FB-AUD-005 | Tie / timeout | No reliable Family Brawl-specific rule found for a duel timeout or tie | open |
 | FB-AUD-006 | Empty lane / empty roster | Default lane loss is implied by strategy advice but not established as a formal rule; both-empty behavior unknown | open |
@@ -284,3 +284,70 @@ The lane orchestration must maintain participant-scoped consecutive-win state fo
 The Modifier & Snapshot Engine integration, modifier group/priority, calculation stage, and persistence representation remain subject to separate audits and decisions.
 
 FB-DEC-04 creates no schema field, OutcomeKind, PayloadType, PayloadSchemaVersion, ModePolicyId, or storage contract.
+
+## 8. FB-AUD-003 — deeper calibration and reset-scope research (draft 0.4)
+
+### 8.1 Historical numerical table: primary evidence confirmed
+
+The original in-game hint screenshot reproduced in Ichiro Kanamori's guide dated 9 March 2024 is directly readable. It explicitly states:
+- 3 consecutive wins: ATK and DEF −30%;
+- 5 consecutive wins: ATK and DEF −50%;
+- 7 consecutive wins: ATK and DEF −80%;
+- 10 or more consecutive wins: ATK and DEF −99%.
+
+This confirms the historical Japanese-client table as 30/50/80/99. It does not establish that the current Global/European client still uses the same table.
+
+Conflicting secondary material remains:
+- AppMedia (5 July 2024) reports 30/50/80/90 at 3/5/7/10 wins.
+- Kinoko Wiki reports 30/50/80 at 3/4/5 wins.
+- A Reddit comment (5 July 2025) recalls 15% at 3 wins and 25% at 4 wins, without screenshot or controlled evidence. This is not sufficient to overturn the original in-game hint and may refer to another mode or be an inaccurate recollection.
+
+The 99% screenshot is the strongest historical source. The AppMedia 90% value remains a secondary-source conflict; it must not be used to rewrite the primary evidence.
+
+### 8.2 Official change to the debuff's affected attributes
+
+The Japanese App Store release notes for version 2.0.34 (14 February 2025) explicitly state that the debuff-induced reduction of Companion/PAL damage was removed from both Mushroom Parking Wars and Family Brawl.
+
+This is an official change record for the Japanese client. It supports the current design boundary that Companion/PAL damage should not be assumed to remain affected by the Family Brawl debuff. It does not prove that no other derived attribute is affected in every regional client.
+
+The Japanese App Store notes for version 2.0.42 (26 August 2025) state that the Family Brawl rule explanation was optimized, but do not disclose new numeric thresholds or percentages.
+
+Altema's Family Brawl guide, updated 1 September 2026, continues to state that a debuff is applied according to consecutive-win count, but provides no numerical table. This supports continued existence of the mechanic in the Japanese client, not the current Global/European calibration.
+
+The current US/Global App Store listing identifies the application as version 2.0.89 in December 2026. Its publicly available release-note extract does not establish the Family Brawl streak table or reset boundary.
+
+### 8.3 Reset scope: evidence and interpretation
+
+The documented Family Brawl event structure contains three separate daily battles:
+- Wednesday, 20:00–22:00;
+- Thursday, 20:00–22:00;
+- Friday, 20:00–22:00.
+
+Each daily battle has its own post-battle settlement. AppMedia describes the debuff as applying to players who achieve consecutive wins "during the match". The 2024 battle-flow guide describes successive duels within a lane's active battle run, with winners returning to fight again.
+
+These sources make a per-daily-match counter the most plausible interpretation. However, none of the reviewed sources explicitly states that the counter is reset at the end of Wednesday's match or at the start of Thursday's match. There is also no direct evidence for persistence across daily matches.
+
+**Evidence conclusion:** a reset at each daily confrontation is a reasonable working hypothesis, not a verified game rule. It must remain unapproved until confirmed in the current Global/European client or by an authoritative rule text / controlled observation.
+
+### 8.4 Recommended candidate scope for owner review (not approved)
+
+If current-client verification supports the per-match interpretation, model the counter and debuff as scoped to one daily lane run:
+1. Initialize the participant's streak counter to zero when a new daily Family Brawl lane battle begins.
+2. Increment it on each duel victory within that same lane run.
+3. Apply the active threshold tier to subsequent duels in that run.
+4. End the streak state when that daily lane run terminates.
+5. Do not carry the counter into the next day's separate Family Brawl confrontation unless direct evidence demonstrates persistence.
+
+This scope is compatible with FB-DEC-02's lane-sequence model and AppMedia's "during the match" wording, but remains a candidate only.
+
+### 8.5 Remaining verification requirements
+
+- Obtain a current Global/European in-game hint screenshot or battle report showing the numerical tier table.
+- Observe or obtain evidence for the debuff at 3, 5, 7 and 10+ wins in a single daily match.
+- Verify whether the 10+ tier is still 99% or has changed.
+- Verify the start-of-day behavior by observing a participant who ended the previous day's battle with an active debuff and wins on the next day.
+- Verify whether lane reassignment before a daily battle creates a fresh streak scope.
+- Verify that Companion/PAL damage is no longer reduced by this debuff in the target client.
+- Verify the exact stat-calculation stage and whether the reduction is applied to base ATK/DEF or to effective post-aggregation values.
+
+No additional owner decision is created by this research update. FB-DEC-04 remains the only approved functional mechanism decision; numeric calibration and daily reset remain open.
