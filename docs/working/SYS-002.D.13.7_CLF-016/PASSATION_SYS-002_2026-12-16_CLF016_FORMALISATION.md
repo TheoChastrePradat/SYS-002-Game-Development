@@ -17,6 +17,7 @@
 6. Les huit décisions `CP-DEC-01` à `CP-DEC-08` de l'audit `CombatCheckpoint` sont explicitement approuvées sans réserve ; les invariants `CP-INV-013` à `CP-INV-025` le sont également.
 7. Les sept décisions `TSS-DEC-01` à `TSS-DEC-07` de l'audit `TerminalStateSnapshot` sont explicitement approuvées sans réserve ; les invariants `TSS-INV-009` à `TSS-INV-023` le sont également.
 8. Les décisions `FC-DEC-01` à `FC-DEC-07` de l'audit `FinalizationCandidate` sont approuvées sans réserve ; les invariants `FC-INV-009` à `FC-INV-028` le sont également.
+9. Les clarifications FC-DEC-08 et FC-DEC-09 sont approuvées sans réserve : `TerminalStateSnapshotHash` copie exactement `TerminalStateSnapshot.PayloadHash` ; `CandidateId` est l'identité durable et la clé d'idempotence de `FinalizationCandidateCommit`, sans `CandidateCommitId` distinct. Les invariants FC-INV-029 et FC-INV-030 sont approuvés.
 
 ## 2. Documents de travail dans le staging
 
@@ -24,13 +25,14 @@
 - `decisions/DECISION_SYS-002.D.13.7_CLF-016_ABORTED_SEPARATION_ACCEPTED.md`
 - `decisions/DECISION_SYS-002.D.13.7_CLF-016_FRONTIERES_TRANSACTIONNELLES_APPROUVEES.md`
 - `decisions/DECISION_SYS-002.D.13.7_CLF-016_STRUCTURE_7_CLAUSES_APPROVED.md`
-- `specifications/SPECIFICATION_SYS-002.D.13.7_CLF-016_DATA_SCHEMAS_DRAFT.md` — draft 1.1 ; FC-DEC-01 à FC-DEC-07 intégrées, enveloppe de versions, payload strictement discriminé, ResultVersionCandidate immuable, intégrité canonique versionnée et commit atomique du candidat ; CP-DEC-01 à CP-DEC-08, ABR-DEC-01 à ABR-DEC-08 et TSS-DEC-01 à TSS-DEC-07 intégrées ; CombatAbortRecord et TerminalStateSnapshot ont passé leur revue de cohérence ; CombatCheckpoint reste à revoir.
+- `specifications/SPECIFICATION_SYS-002.D.13.7_CLF-016_DATA_SCHEMAS_DRAFT.md` — draft 1.2 ; FC-DEC-01 à FC-DEC-09 et FC-INV-009 à FC-INV-030 intégrées ; mapping exact `TerminalStateSnapshotHash` → `TerminalStateSnapshot.PayloadHash` et identité de commit `CandidateId` formalisés ; la traçabilité des payloads de sortie propres aux modes reste à fermer. CP-DEC-01 à CP-DEC-08, ABR-DEC-01 à ABR-DEC-08 et TSS-DEC-01 à TSS-DEC-07 intégrées ; CombatAbortRecord et TerminalStateSnapshot ont passé leur revue de cohérence ; CombatCheckpoint reste à revoir.
 - `specifications/SPECIFICATION_SYS-002.D.13.7_CLF-016_RECOVERABLE_EXECUTION_DRAFT.md` — draft 0.4 ; schéma fonctionnel checkpoint aligné.
 - `specifications/AUDIT_CLF-016_COMBATCHECKPOINT_DRAFT.md` — audit 0.2 ; CP-AUD-001 à CP-AUD-009 acceptés et intégrés ; CP-INV-013 à CP-INV-025 approuvés.
 - `decisions/DECISION_SYS-002.D.13.7_CLF-016_COMBATCHECKPOINT_CP-DEC_APPROVED.md` — décision propriétaire formalisée.
 - `specifications/AUDIT_CLF-016_TERMINALSTATESNAPSHOT_DRAFT.md` — audit 0.2 ; TSS-DEC-01 à TSS-DEC-07 approuvées sans réserve ; TSS-INV-009 à TSS-INV-023 approuvés et intégrés ; revue de cohérence logique passée.
-- `specifications/AUDIT_CLF-016_FINALIZATIONCANDIDATE_DRAFT.md` — audit 0.9 ; FC-DEC-01 à FC-DEC-07 approuvées sans réserve ; FC-INV-009 à FC-INV-028 approuvés ; revue partiellement passée ; FC-AUD-008 à FC-AUD-010 restent ouverts (mapping du hash de snapshot, identité du commit candidat, traçabilité des payloads de sortie par mode).
+- `specifications/AUDIT_CLF-016_FINALIZATIONCANDIDATE_DRAFT.md` — audit 1.0 ; FC-DEC-01 à FC-DEC-09 approuvées sans réserve ; FC-INV-009 à FC-INV-030 approuvés ; FC-AUD-008 et FC-AUD-009 résolus ; FC-AUD-010 reste ouvert (traçabilité des payloads de sortie par mode).
 - `decisions/DECISION_SYS-002.D.13.7_CLF-016_FINALIZATIONCANDIDATE_FC-DEC-07_APPROVED.md` — décision propriétaire formalisée.
+- `decisions/DECISION_SYS-002.D.13.7_CLF-016_FINALIZATIONCANDIDATE_FC-DEC-08_09_APPROVED.md` — FC-DEC-08 / FC-DEC-09 approuvées ; FC-INV-029 / FC-INV-030.
 - `decisions/DECISION_SYS-002.D.13.7_CLF-016_FINALIZATIONCANDIDATE_FC-DEC-06_APPROVED.md` — décision propriétaire formalisée.
 - `decisions/DECISION_SYS-002.D.13.7_CLF-016_FINALIZATIONCANDIDATE_FC-DEC-05_APPROVED.md` — décision propriétaire formalisée.
 - `decisions/DECISION_SYS-002.D.13.7_CLF-016_FINALIZATIONCANDIDATE_FC-DEC-04_APPROVED.md` — décision propriétaire formalisée.
@@ -61,12 +63,10 @@
 | Décisions TSS-DEC-01 à TSS-DEC-07 | `approved` |
 | Invariants TSS-INV-009 à TSS-INV-023 | `approved` |
 | Schéma `TerminalStateSnapshot` dans les données draft 0.5 | `coherence_review_passed` |
-| Audit `FinalizationCandidate` 0.8 | `owner_arbitration_complete; coherence_review_pending` |
-| FC-DEC-01 à FC-DEC-07 | `approved` |
-| FC-INV-009 à FC-INV-028 | `approved` |
-
-
-| `FinalizationCandidate` draft 1.1 | `owner_decisions_approved; canonical_integrity_integrated; atomic_candidate_commit_integrated; coherence_review_pending` |
+| Audit `FinalizationCandidate` 1.0 | `owner_arbitration_complete; coherence_review_partial` |
+| FC-DEC-01 à FC-DEC-09 | `approved` |
+| FC-INV-009 à FC-INV-030 | `approved` |
+| `FinalizationCandidate` draft 1.2 | `owner_decisions_approved; snapshot_hash_mapping_integrated; candidate_commit_identity_integrated; mode_payload_traceability_pending; coherence_review_pending` |
 | `CombatResult` | `pending_audit` |
 | Tests T001–T046 | `proposed_not_ratified_not_executed` |
 | Contrat global CLF-016 | `pending_validation` |
@@ -77,7 +77,7 @@
 
 ## 4. Prochaine action exacte
 
-Arbitrage `CombatCheckpoint` terminé : les huit décisions sont approuvées ; le schéma draft 0.2 reste en revue de cohérence. Arbitrage `CombatAbortRecord` terminé : ABR-DEC-01 à ABR-DEC-08 sont approuvées sans réserve, l'audit 0.5 et le schéma de données draft 0.5 intègrent les décisions et invariants approuvés ; la revue de cohérence post-intégration est passée. Audit `TerminalStateSnapshot` clôturé au niveau du schéma logique : TSS-DEC-01 à TSS-DEC-07 approuvées sans réserve, TSS-INV-009 à TSS-INV-023 intégrés, revue de cohérence passée contre la séquence CLF-006 approuvée. Arbitrage `FinalizationCandidate` terminé : FC-DEC-01 à FC-DEC-07 sont approuvées sans réserve ; FC-INV-009 à FC-INV-028 sont intégrés dans le schéma draft 1.1. La revue post-intégration a confirmé la continuité de `ResultVersionCandidate` vers `CombatResult.ResultVersion`, la résolution immuable de `CalculationProfileVersion`, l'alignement du commit candidat sur l'étape 4 de CLF-006 / R06 et l'usage du contrat global d'intégrité. Trois points restent ouverts : FC-AUD-008 (mapping `TerminalStateSnapshotHash` vers `TerminalStateSnapshot.PayloadHash`), FC-AUD-009 (identité durable de `FinalizationCandidateCommit`) et FC-AUD-010 (références aux schémas de sortie propres aux modes). Prochaine action : arbitrer les deux mappings structurels et rattacher les contrats de payload par mode, puis clore la revue de cohérence avant l'audit de `CombatResult`. La revue de cohérence de `CombatCheckpoint` reste un point distinct à fermer avant validation globale.
+Arbitrage `CombatCheckpoint` terminé : les huit décisions sont approuvées ; le schéma draft 0.2 reste en revue de cohérence. Arbitrage `CombatAbortRecord` terminé : ABR-DEC-01 à ABR-DEC-08 sont approuvées sans réserve, l'audit 0.5 et le schéma de données draft 0.5 intègrent les décisions et invariants approuvés ; la revue de cohérence post-intégration est passée. Audit `TerminalStateSnapshot` clôturé au niveau du schéma logique : TSS-DEC-01 à TSS-DEC-07 approuvées sans réserve, TSS-INV-009 à TSS-INV-023 intégrés, revue de cohérence passée contre la séquence CLF-006 approuvée. Arbitrage `FinalizationCandidate` : FC-DEC-01 à FC-DEC-09 sont approuvées sans réserve ; FC-INV-009 à FC-INV-030 sont intégrés dans le schéma draft 1.2. La revue post-intégration a confirmé la continuité de `ResultVersionCandidate` vers `CombatResult.ResultVersion`, la résolution immuable de `CalculationProfileVersion`, l'alignement du commit candidat sur l'étape 4 de CLF-006 / R06, l'usage du contrat global d'intégrité, le mapping exact `TerminalStateSnapshotHash` vers `TerminalStateSnapshot.PayloadHash` et l'identité durable de commit portée par `CandidateId`. FC-AUD-008 et FC-AUD-009 sont résolus ; FC-AUD-010 reste ouvert : les contrats de payload de sortie propres aux modes doivent être identifiés et vérifiés contre `OutcomePayload.PayloadType` et `PayloadSchemaVersion`, sans les confondre avec les entrées `ModeOutcomeInputs` du snapshot. Prochaine action exacte : auditer la traçabilité des schémas de sortie par mode, puis clôturer la cohérence de `FinalizationCandidate` avant l'audit de `CombatResult`. La revue de cohérence de `CombatCheckpoint` reste un point distinct à fermer avant validation globale.
 
 ## 5. Continuité et publication
 
