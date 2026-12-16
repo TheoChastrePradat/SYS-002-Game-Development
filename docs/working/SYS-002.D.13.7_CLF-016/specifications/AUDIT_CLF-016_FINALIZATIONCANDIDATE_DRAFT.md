@@ -168,10 +168,6 @@ FC-INV-009 to FC-INV-011 are approved as the direct invariants of FC-DEC-01. FC-
 - **FC-INV-028 (APPROVED):** Payload canonicalization is deterministic and conforms to the declared payload schema version and its mode contract.
 - **FC-INV-029 (APPROVED):** `TerminalStateSnapshotHash` is exactly equal to the `PayloadHash` of the committed snapshot identified by `TerminalStateSnapshotId`; any mismatch blocks candidate creation or validation.
 - **FC-INV-030 (APPROVED):** `CandidateId` is the durable identity and idempotency key of `FinalizationCandidateCommit`, atomically associated with the complete candidate and step-4 cursor/status; no separate `CandidateCommitId` is defined.
-- **FC-INV-026 (APPROVED):** Every outcome payload declares an explicit `PayloadType` and immutable `PayloadSchemaVersion`.
-- **FC-INV-027 (APPROVED):** Any incompatibility among payload type/schema/body, outcome kind, mode policy, or applicable policy versions blocks candidate validation.
-- **FC-INV-028 (APPROVED):** Payload canonicalization is deterministic and conforms to the declared payload schema version and its mode contract.
-
 ## 6. Post-integration coherence review
 
 The checks below have been performed against the working data-schema draft 1.2 and the recoverable-execution draft 0.5. No owner-approved decision or invariant is reopened by this review.
