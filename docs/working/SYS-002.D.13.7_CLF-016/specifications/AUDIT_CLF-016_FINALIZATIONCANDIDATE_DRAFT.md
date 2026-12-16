@@ -1,8 +1,8 @@
 # SYS-002.D.13.7 — CLF-016
 ## Audit 04 — FinalizationCandidate
-**Audit version:** 0.7  
-**Status:** owner_arbitration_in_progress  
-**Owner arbitration:** FC-DEC-01 to FC-DEC-06 approved; FC-DEC-07 pending  
+**Audit version:** 0.8  
+**Status:** owner_arbitration_complete; coherence_review_pending  
+**Owner arbitration:** FC-DEC-01 to FC-DEC-07 approved without reservation  
 **Implementation:** not_started  
 **Tests:** not_executed
 
@@ -29,13 +29,13 @@ Under approved CLF-006, the outcome is determined at step 4 exclusively from the
 
 | ID | Finding | Risk |
 |---|---|---|
-| FC-AUD-001 | Candidate identity/idempotence needs a complete conflict rule | Duplicate or divergent provisional outcomes |
-| FC-AUD-002 | Snapshot reference is by ID only | Candidate may not independently prove which immutable snapshot content it consumed |
-| FC-AUD-003 | Semantic policy versions are incomplete/ambiguous | Same snapshot may be evaluated under different outcome semantics |
-| FC-AUD-004 | OutcomePayload discriminator and schema constraints are underspecified | Ambiguous payload interpretation or implicit defaults |
+| FC-AUD-001 | Candidate identity/idempotence needs a complete conflict rule | Resolved by approved FC-DEC-01 / FC-INV-009 to FC-INV-011 |
+| FC-AUD-002 | Snapshot reference is by ID only | Resolved by approved FC-DEC-02 / FC-INV-012 |
+| FC-AUD-003 | Semantic policy versions are incomplete/ambiguous | Resolved by approved FC-DEC-03 / FC-INV-013, FC-INV-014, FC-INV-024 and FC-INV-025 |
+| FC-AUD-004 | OutcomePayload discriminator and schema constraints are underspecified | Resolved by approved FC-DEC-04 / FC-INV-015 to FC-INV-017 and FC-INV-026 to FC-INV-028 |
 | FC-AUD-005 | `ResultVersionCandidate` semantics are not fully defined | Version allocation drift between candidate and final result; **resolved by approved FC-DEC-05 / FC-INV-018** |
-| FC-AUD-006 | Candidate hash canonicalization and coverage are underspecified | Inconsistent integrity verification |
-| FC-AUD-007 | Candidate persistence and finalization cursor need one atomic boundary | Crash can repeat or skip outcome determination |
+| FC-AUD-006 | Candidate hash canonicalization and coverage are underspecified | Resolved by approved FC-DEC-06 / FC-INV-019 and FC-INV-020 |
+| FC-AUD-007 | Candidate persistence and finalization cursor need one atomic boundary | Resolved by approved FC-DEC-07 / FC-INV-021 to FC-INV-023 |
 
 ## 4. Owner decisions proposed
 
@@ -112,13 +112,18 @@ Approved:
 
 ### FC-DEC-07 — Atomic candidate commit and visibility
 
-`FinalizationCandidateCommit` atomically persists the immutable candidate, its commit identity, and the durable finalization-step cursor/status for CLF-006 step 4. Before commit, no partial candidate is authoritative. After commit, retries return the same candidate. Candidate persistence does not publish `COMBAT_FINALIZED`, set `FINALIZED`, or authorize external side effects. The commit is idempotent and fenced by the active writer epoch.
+**Decision: APPROVED without reservation.** Owner confirmation received. The requirements below are normative within this audit scope.
 
-Recommendation: accept.
+Approved:
+- `FinalizationCandidateCommit` atomically persists the complete immutable `FinalizationCandidate`, its durable commit identity, and the durable finalization-step cursor/status marking CLF-006 step 4 as committed.
+- Before transaction commit, no partial candidate is authoritative and the durable cursor/status must not indicate that step 4 is complete.
+- After commit, the candidate and step-4 cursor/status are both durable; retries return the same candidate and do not repeat outcome determination.
+- The operation is idempotent and fenced by the active writer epoch; a writer whose authority has expired or been superseded cannot commit.
+- Candidate commit does not publish `COMBAT_FINALIZED`, set `CombatLifecycleStatus = FINALIZED`, create or expose a public `CombatResult`, trigger rewards/progression, or authorize any external side effect. Those effects remain exclusively behind `FinalCommit`.
 
 ## 5. Proposed invariants
 
-FC-INV-009 to FC-INV-011 are approved as the direct invariants of FC-DEC-01. FC-INV-012 is approved as the direct invariant of FC-DEC-02. FC-INV-013, FC-INV-014, FC-INV-024 and FC-INV-025 are approved as the direct invariants of FC-DEC-03. FC-INV-015, FC-INV-016, FC-INV-017 and FC-INV-026 to FC-INV-028 are approved as the direct invariants of FC-DEC-04. FC-INV-018 is approved as the direct invariant of FC-DEC-05. FC-INV-019 and FC-INV-020 are approved as the direct invariants of FC-DEC-06. FC-INV-021 to FC-INV-023 remain proposed and are not ratified until their respective owner decisions are accepted.
+FC-INV-009 to FC-INV-011 are approved as the direct invariants of FC-DEC-01. FC-INV-012 is approved as the direct invariant of FC-DEC-02. FC-INV-013, FC-INV-014, FC-INV-024 and FC-INV-025 are approved as the direct invariants of FC-DEC-03. FC-INV-015, FC-INV-016, FC-INV-017 and FC-INV-026 to FC-INV-028 are approved as the direct invariants of FC-DEC-04. FC-INV-018 is approved as the direct invariant of FC-DEC-05. FC-INV-019 and FC-INV-020 are approved as the direct invariants of FC-DEC-06. FC-INV-021 to FC-INV-023 are approved as the direct invariants of FC-DEC-07.
 
 - **FC-INV-009 (APPROVED):** At most one canonical durable candidate exists per `FinalizationId`.
 - **FC-INV-010 (APPROVED):** A retry with the same finalization, snapshot and version envelope returns the same candidate identity and hash.
@@ -132,18 +137,18 @@ FC-INV-009 to FC-INV-011 are approved as the direct invariants of FC-DEC-01. FC-
 - **FC-INV-018 (APPROVED):** `ResultVersionCandidate` is fixed and immutable at `CandidateCommit`, is the exact proposed `CombatResult.ResultVersion`, and is copied unchanged by `FinalCommit`; recovery/retry cannot increment it, and no public result-version allocation or external side effect occurs before `FinalCommit`.
 - **FC-INV-019 (APPROVED):** Candidate hash uses a deterministic canonical representation identified by the immutable, resolvable `CanonicalizationVersion`; the version is included in the hash preimage.
 - **FC-INV-020 (APPROVED):** Candidate hash verification succeeds before `FinalCommit` consumes the candidate; any mismatch blocks finalization as an integrity failure.
-- **FC-INV-021:** Candidate persistence and the CLF-006 step-4 finalization cursor are committed atomically.
-- **FC-INV-022:** A committed candidate is immutable and is never recalculated from post-snapshot runtime state.
-- **FC-INV-023:** Candidate existence alone cannot publish a result, terminal event, settlement, reward, progression update, or external side effect.
+- **FC-INV-021 (APPROVED):** The complete immutable candidate, its durable commit identity, and the CLF-006 step-4 finalization cursor/status are committed atomically.
+- **FC-INV-022 (APPROVED):** A committed candidate is immutable; recovery/retry returns that same candidate and never recalculates the outcome from post-snapshot runtime state.
+- **FC-INV-023 (APPROVED):** Candidate existence alone cannot publish `COMBAT_FINALIZED`, set `FINALIZED`, create/expose a public result, trigger settlement/rewards/progression, or authorize any external side effect; these remain behind `FinalCommit`.
 - **FC-INV-024 (APPROVED):** Semantic versions (`ModePolicyVersion`, independent `OutcomeDeterminationPolicyVersion`, `RulesetVersion`) are distinct from `CalculationProfileVersion`, which identifies the deterministic algorithmic profile.
 - **FC-INV-025 (APPROVED):** Later updates to a policy or calculation profile never retroactively change the references or content of a committed candidate.
 - **FC-INV-026 (APPROVED):** Every outcome payload declares an explicit `PayloadType` and immutable `PayloadSchemaVersion`.
 - **FC-INV-027 (APPROVED):** Any incompatibility among payload type/schema/body, outcome kind, mode policy, or applicable policy versions blocks candidate validation.
 - **FC-INV-028 (APPROVED):** Payload canonicalization is deterministic and conforms to the declared payload schema version and its mode contract.
 
-## 6. Open coherence checks
+## 6. Post-integration coherence checks
 
-Before schema integration:
+The owner-approved decisions and invariants are integrated in the working schema draft. The following cross-contract checks remain open before `FinalizationCandidate` can pass coherence review:
 1. Verify structural consistency between `FinalizationCandidate.ResultVersionCandidate`, `CombatResult.ResultVersion`, and the `FinalCommit` copy contract; FC-DEC-05 has approved the semantic meaning, while cross-schema coherence remains to be checked.
 2. Verify whether `OutcomePayload` fields are already defined by any approved mode contracts; do not invent mode-specific fields.
 3. Confirm that `CalculationProfileVersion` identifies deterministic calculation semantics and can be resolved immutably.
@@ -153,11 +158,10 @@ Before schema integration:
 ## 7. Status
 
 - Audit findings: documented.
-- FC-DEC-01 to FC-DEC-06: approved without reservation.
-- FC-DEC-07: proposed; owner arbitration pending.
-- FC-INV-009 to FC-INV-020 and FC-INV-024 to FC-INV-028: approved.
-- FC-INV-021 to FC-INV-023: proposed; not ratified.
-- Schema integration: partial; approved decisions FC-DEC-01 to FC-DEC-05 are reflected in the working schema draft; coherence review remains pending.
+- FC-DEC-01 to FC-DEC-07: approved without reservation.
+- FC-INV-009 to FC-INV-028: approved.
+- Schema integration: complete for all owner-approved FC decisions and invariants in working schema draft 1.1.
+- Coherence review: pending; the cross-contract checks in section 6 remain open.
 - Coherence review: pending.
 - Implementation: not_started.
 - Tests: not_executed.
