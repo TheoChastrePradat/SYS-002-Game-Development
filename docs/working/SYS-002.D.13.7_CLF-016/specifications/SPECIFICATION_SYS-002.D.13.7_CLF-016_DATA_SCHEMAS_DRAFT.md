@@ -12,7 +12,7 @@
 **Implémentation :** `not_started`  
 **Tests :** `not_executed`
 
-> Ce document propose les contrats de données logiques des cinq structures identifiées dans l'audit CLF-016. Il ne choisit aucune technologie de stockage, aucun format binaire, aucune bibliothèque cryptographique ni aucun type propre à un langage. La révision 0.3 conserve l'intégration des huit décisions propriétaire `CP-DEC-01` à `CP-DEC-08` et intègre les huit décisions `ABR-DEC-01` à `ABR-DEC-08`, approuvées sans réserve le 16 décembre 2026. `CombatCheckpoint` et `CombatAbortRecord` restent chacun soumis à leur revue de cohérence post-intégration ; les trois autres schémas restent à auditer.
+> Ce document propose les contrats de données logiques des cinq structures identifiées dans l'audit CLF-016. Il ne choisit aucune technologie de stockage, aucun format binaire, aucune bibliothèque cryptographique ni aucun type propre à un langage. La révision 0.4 conserve l'intégration des huit décisions propriétaire `CP-DEC-01` à `CP-DEC-08` et intègre les huit décisions `ABR-DEC-01` à `ABR-DEC-08`, approuvées sans réserve le 16 décembre 2026. `CombatCheckpoint` et `CombatAbortRecord` restent chacun soumis à leur revue de cohérence post-intégration ; les trois autres schémas restent à auditer.
 
 ## 1. Objet et périmètre
 
@@ -613,7 +613,11 @@ Ce brouillon ne décide pas :
 | Structure contractuelle `CLF-016-R01` à `R07` | `approved` |
 | Contenu détaillé des clauses R01 à R07 | `pending_detailed_validation` |
 | `CombatCheckpoint` draft 0.2 | `pending_coherence_review` |
-| `CombatAbortRecord` draft 0.1 | `draft_under_review` |
+| `CombatAbortRecord` draft 0.4 | `pending_coherence_review` |
+| Décisions ABR-DEC-01 à ABR-DEC-08 | `approved` |
+| Audit ABR-AUD-001 à ABR-AUD-008 | `accepted_and_integrated` |
+| ABR-INV-011 à ABR-INV-019 et ABR-INV-021 à ABR-INV-025 | `approved` |
+| ABR-INV-020 | `inherited_approved_from_CP-INV-023` |
 | `TerminalStateSnapshot`, `FinalizationCandidate`, `CombatResult` | `pending_audit` |
 | CP-INV-013 à CP-INV-025 | `approved` |
 | Invariants inter-structures hors checkpoint | `proposed_not_ratified` |
@@ -621,4 +625,4 @@ Ce brouillon ne décide pas :
 | Contrat global CLF-016 | `pending_validation` |
 | Implémentation | `not_started` |
 | Tests | `not_executed` |
-| Publication GitHub | Non effectuée |
+| Publication GitHub | Branche de travail dédiée ; `main` et v1.3.0 inchangées |
