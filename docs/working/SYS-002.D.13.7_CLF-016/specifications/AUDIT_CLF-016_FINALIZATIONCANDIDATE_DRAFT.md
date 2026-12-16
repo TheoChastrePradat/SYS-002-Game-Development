@@ -37,7 +37,7 @@ Under approved CLF-006, the outcome is determined at step 4 exclusively from the
 | FC-AUD-006 | Candidate hash canonicalization and coverage are underspecified | Resolved by approved FC-DEC-06 / FC-INV-019 and FC-INV-020 |
 | FC-AUD-007 | Candidate persistence and finalization cursor need one atomic boundary | Resolved by approved FC-DEC-07 / FC-INV-021 to FC-INV-023 |
 
-## 4. Owner decisions proposed
+## 4. Owner decisions and approved dispositions
 
 ### FC-DEC-01 — Identity and idempotence
 
@@ -49,8 +49,6 @@ Approved:
 - A retry with the same finalization, snapshot and semantic/calculation versions returns the existing candidate.
 - The same candidate identity with different canonical content is an integrity conflict.
 - A different candidate under the same `FinalizationId` is prohibited unless a separately approved migration/recalculation protocol exists.
-
-Recommendation: accept.
 
 ### FC-DEC-02 — Exact snapshot pin
 
@@ -121,7 +119,7 @@ Approved:
 - The operation is idempotent and fenced by the active writer epoch; a writer whose authority has expired or been superseded cannot commit.
 - Candidate commit does not publish `COMBAT_FINALIZED`, set `CombatLifecycleStatus = FINALIZED`, create or expose a public `CombatResult`, trigger rewards/progression, or authorize any external side effect. Those effects remain exclusively behind `FinalCommit`.
 
-## 5. Proposed invariants
+## 5. Approved invariants
 
 FC-INV-009 to FC-INV-011 are approved as the direct invariants of FC-DEC-01. FC-INV-012 is approved as the direct invariant of FC-DEC-02. FC-INV-013, FC-INV-014, FC-INV-024 and FC-INV-025 are approved as the direct invariants of FC-DEC-03. FC-INV-015, FC-INV-016, FC-INV-017 and FC-INV-026 to FC-INV-028 are approved as the direct invariants of FC-DEC-04. FC-INV-018 is approved as the direct invariant of FC-DEC-05. FC-INV-019 and FC-INV-020 are approved as the direct invariants of FC-DEC-06. FC-INV-021 to FC-INV-023 are approved as the direct invariants of FC-DEC-07.
 
@@ -162,6 +160,5 @@ The owner-approved decisions and invariants are integrated in the working schema
 - FC-INV-009 to FC-INV-028: approved.
 - Schema integration: complete for all owner-approved FC decisions and invariants in working schema draft 1.1.
 - Coherence review: pending; the cross-contract checks in section 6 remain open.
-- Coherence review: pending.
 - Implementation: not_started.
 - Tests: not_executed.
