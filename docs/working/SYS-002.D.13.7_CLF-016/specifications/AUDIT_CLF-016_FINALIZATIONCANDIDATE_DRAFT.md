@@ -1,8 +1,8 @@
 # SYS-002.D.13.7 — CLF-016
 ## Audit 04 — FinalizationCandidate
-**Audit version:** 0.3  
+**Audit version:** 0.4  
 **Status:** owner_arbitration_in_progress  
-**Owner arbitration:** FC-DEC-01 and FC-DEC-02 approved; FC-DEC-03 to FC-DEC-07 pending  
+**Owner arbitration:** FC-DEC-01 to FC-DEC-03 approved; FC-DEC-04 to FC-DEC-07 pending  
 **Implementation:** not_started  
 **Tests:** not_executed
 
@@ -66,11 +66,15 @@ The cryptographic algorithm and canonicalization rules remain governed by the gl
 
 ### FC-DEC-03 — Semantic and calculation version envelope
 
-Retain `ModePolicyId`, `ModePolicyVersion`, and `RulesetVersion`. Add `OutcomeDeterminationPolicyVersion` only when it is distinct from the mode policy version, and preserve the snapshot's configuration identity through the pinned snapshot reference rather than duplicating it. `CalculationProfileVersion` identifies the deterministic calculation profile/algorithm and is not interchangeable with semantic policy version.
+**Decision: APPROVED without reservation.** Owner confirmation received. The following requirements are accepted as normative within this audit scope.
 
-All references must resolve to immutable versions. Unknown or incompatible versions block candidate calculation unless an explicitly approved compatibility/migration contract exists.
-
-Recommendation: accept.
+Approved:
+- Retain `ModePolicyId`, `ModePolicyVersion`, and `RulesetVersion`.
+- Include `OutcomeDeterminationPolicyVersion` only when outcome determination is versioned independently from `ModePolicyVersion`.
+- Preserve configuration and other version identities already contained in the pinned snapshot through `TerminalStateSnapshotId` + `TerminalStateSnapshotHash`; do not duplicate them in the candidate.
+- `CalculationProfileVersion` identifies the deterministic calculation profile/algorithm and is distinct from all semantic policy versions.
+- All references resolve to immutable versions. Unknown, unavailable, or incompatible versions block candidate calculation unless an explicitly approved, versioned compatibility/migration contract exists.
+- Later policy/profile updates never mutate the version references or content of a committed candidate.
 
 ### FC-DEC-04 — Strict outcome payload
 
@@ -98,14 +102,14 @@ Recommendation: accept.
 
 ## 5. Proposed invariants
 
-FC-INV-009 to FC-INV-011 are approved as the direct invariants of FC-DEC-01. FC-INV-012 is approved as the direct invariant of FC-DEC-02. FC-INV-013 to FC-INV-023 remain proposed and are not ratified until their respective owner decisions are accepted.
+FC-INV-009 to FC-INV-011 are approved as the direct invariants of FC-DEC-01. FC-INV-012 is approved as the direct invariant of FC-DEC-02. FC-INV-013, FC-INV-014, FC-INV-024 and FC-INV-025 are approved as the direct invariants of FC-DEC-03. FC-INV-015 to FC-INV-023 remain proposed and are not ratified until their respective owner decisions are accepted.
 
 - **FC-INV-009 (APPROVED):** At most one canonical durable candidate exists per `FinalizationId`.
 - **FC-INV-010 (APPROVED):** A retry with the same finalization, snapshot and version envelope returns the same candidate identity and hash.
 - **FC-INV-011 (APPROVED):** Reuse of a candidate identity with different canonical content is an integrity conflict and cannot overwrite the candidate.
 - **FC-INV-012 (APPROVED):** Candidate creation references the exact committed `TerminalStateSnapshotId` and matching `TerminalStateSnapshotHash`.
-- **FC-INV-013:** Candidate calculation reads only the committed snapshot and the exact immutable semantic/calculation versions it references.
-- **FC-INV-014:** Unknown or incompatible semantic/calculation versions block candidate calculation.
+- **FC-INV-013 (APPROVED):** Candidate calculation reads only the committed snapshot and the exact immutable semantic/calculation versions it references.
+- **FC-INV-014 (APPROVED):** Unknown or incompatible semantic/calculation versions block candidate calculation, unless an explicitly approved, versioned compatibility/migration contract applies.
 - **FC-INV-015:** Outcome payload discriminator, schema and body conform exactly to the selected mode and outcome kind.
 - **FC-INV-016:** Missing or unknown outcome fields never receive implicit defaults that alter the result.
 - **FC-INV-017:** `ABORTED` is never a candidate `OutcomeKind`.
@@ -115,6 +119,8 @@ FC-INV-009 to FC-INV-011 are approved as the direct invariants of FC-DEC-01. FC-
 - **FC-INV-021:** Candidate persistence and the CLF-006 step-4 finalization cursor are committed atomically.
 - **FC-INV-022:** A committed candidate is immutable and is never recalculated from post-snapshot runtime state.
 - **FC-INV-023:** Candidate existence alone cannot publish a result, terminal event, settlement, reward, progression update, or external side effect.
+- **FC-INV-024 (APPROVED):** Semantic versions (`ModePolicyVersion`, independent `OutcomeDeterminationPolicyVersion`, `RulesetVersion`) are distinct from `CalculationProfileVersion`, which identifies the deterministic algorithmic profile.
+- **FC-INV-025 (APPROVED):** Later updates to a policy or calculation profile never retroactively change the references or content of a committed candidate.
 
 ## 6. Open coherence checks
 
@@ -128,10 +134,10 @@ Before schema integration:
 ## 7. Status
 
 - Audit findings: documented.
-- FC-DEC-01 and FC-DEC-02: approved without reservation.
-- FC-DEC-03 to FC-DEC-07: proposed; owner arbitration pending.
-- FC-INV-009 to FC-INV-012: approved.
-- FC-INV-013 to FC-INV-023: proposed; not ratified.
+- FC-DEC-01 to FC-DEC-03: approved without reservation.
+- FC-DEC-04 to FC-DEC-07: proposed; owner arbitration pending.
+- FC-INV-009 to FC-INV-014 and FC-INV-024 to FC-INV-025: approved.
+- FC-INV-015 to FC-INV-023: proposed; not ratified.
 - Schema integration: not performed.
 - Coherence review: pending.
 - Implementation: not_started.
