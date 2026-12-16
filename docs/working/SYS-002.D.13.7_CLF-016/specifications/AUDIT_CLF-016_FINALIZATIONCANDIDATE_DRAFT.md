@@ -1,8 +1,8 @@
 # SYS-002.D.13.7 — CLF-016
 ## Audit 04 — FinalizationCandidate
-**Audit version:** 0.2  
+**Audit version:** 0.3  
 **Status:** owner_arbitration_in_progress  
-**Owner arbitration:** FC-DEC-01 approved; FC-DEC-02 to FC-DEC-07 pending  
+**Owner arbitration:** FC-DEC-01 and FC-DEC-02 approved; FC-DEC-03 to FC-DEC-07 pending  
 **Implementation:** not_started  
 **Tests:** not_executed
 
@@ -54,9 +54,15 @@ Recommendation: accept.
 
 ### FC-DEC-02 — Exact snapshot pin
 
-Retain `TerminalStateSnapshotId` and add `TerminalStateSnapshotHash` copied from the committed snapshot. Candidate creation must verify the snapshot hash before calculation. The pair identifies the exact immutable input; the candidate cannot be rebound to another snapshot or a later runtime state.
+**Decision: APPROVED without reservation.** Owner confirmation received. The following requirements are accepted as normative within this audit scope.
 
-Recommendation: accept.
+Approved:
+- Retain `TerminalStateSnapshotId` and add `TerminalStateSnapshotHash` copied from the committed snapshot.
+- Candidate creation verifies the snapshot hash against the committed snapshot before calculation.
+- The ID/hash pair pins the exact immutable input consumed by the candidate.
+- The candidate cannot be rebound to another snapshot or to a later runtime state.
+
+The cryptographic algorithm and canonicalization rules remain governed by the global integrity contract; this decision does not select or redefine them.
 
 ### FC-DEC-03 — Semantic and calculation version envelope
 
@@ -92,12 +98,12 @@ Recommendation: accept.
 
 ## 5. Proposed invariants
 
-FC-INV-009 to FC-INV-011 are approved as the direct invariants of FC-DEC-01. FC-INV-012 to FC-INV-023 remain proposed and are not ratified until their respective owner decisions are accepted.
+FC-INV-009 to FC-INV-011 are approved as the direct invariants of FC-DEC-01. FC-INV-012 is approved as the direct invariant of FC-DEC-02. FC-INV-013 to FC-INV-023 remain proposed and are not ratified until their respective owner decisions are accepted.
 
 - **FC-INV-009 (APPROVED):** At most one canonical durable candidate exists per `FinalizationId`.
 - **FC-INV-010 (APPROVED):** A retry with the same finalization, snapshot and version envelope returns the same candidate identity and hash.
 - **FC-INV-011 (APPROVED):** Reuse of a candidate identity with different canonical content is an integrity conflict and cannot overwrite the candidate.
-- **FC-INV-012:** Candidate creation references the exact committed `TerminalStateSnapshotId` and matching `TerminalStateSnapshotHash`.
+- **FC-INV-012 (APPROVED):** Candidate creation references the exact committed `TerminalStateSnapshotId` and matching `TerminalStateSnapshotHash`.
 - **FC-INV-013:** Candidate calculation reads only the committed snapshot and the exact immutable semantic/calculation versions it references.
 - **FC-INV-014:** Unknown or incompatible semantic/calculation versions block candidate calculation.
 - **FC-INV-015:** Outcome payload discriminator, schema and body conform exactly to the selected mode and outcome kind.
@@ -122,10 +128,10 @@ Before schema integration:
 ## 7. Status
 
 - Audit findings: documented.
-- FC-DEC-01: approved without reservation.
-- FC-DEC-02 to FC-DEC-07: proposed; owner arbitration pending.
-- FC-INV-009 to FC-INV-011: approved.
-- FC-INV-012 to FC-INV-023: proposed; not ratified.
+- FC-DEC-01 and FC-DEC-02: approved without reservation.
+- FC-DEC-03 to FC-DEC-07: proposed; owner arbitration pending.
+- FC-INV-009 to FC-INV-012: approved.
+- FC-INV-013 to FC-INV-023: proposed; not ratified.
 - Schema integration: not performed.
 - Coherence review: pending.
 - Implementation: not_started.
