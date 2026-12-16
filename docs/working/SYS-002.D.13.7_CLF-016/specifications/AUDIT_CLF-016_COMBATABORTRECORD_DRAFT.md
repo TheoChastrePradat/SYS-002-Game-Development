@@ -191,16 +191,16 @@ Ne pas inférer un forfait, une déconnexion, un timeout ou un abandon volontair
 | `ABR-INV-011` | Le commit d'abandon est idempotent : même identité et même contenu restituent le record existant ; contenu différent sous la même identité = conflit d'intégrité. |
 | `ABR-INV-012` | Aucun `CombatLifecycleStatus = ABORTED` durable n'est observable sans `CombatAbortRecord` durable correspondant. |
 | `ABR-INV-013` | Un record terminal d'abandon par `CombatId` au maximum ; le record et l'état terminal sont mutuellement cohérents. |
-| `ABR-INV-014` | Le dernier point vérifié distingue `GENESIS` vérifié, `POST_COMMIT` vérifié et absence de point vérifiable. |
+| `ABR-INV-014` | Le dernier point vérifié distingue `GENESIS` vérifié, `POST_COMMIT` vérifié et absence de point vérifiable ; il référence exactement la tentative qui a établi sa provenance. |
 | `ABR-INV-015` | `CommitSequence` et `ExecutionOrdinal` ne sont jamais confondus dans le dernier point durable. |
 | `ABR-INV-016` | Toute évaluation de checkpoint identifie le contenu évalué, sa politique de validation, sa tentative et son ordre. |
 | `ABR-INV-017` | Les tentatives de récupération sont ordonnées par `AttemptOrdinal`, pas par timestamp UTC. |
-| `ABR-INV-018` | `CHECKPOINT_RESTORE` référence un checkpoint exact ; `FULL_REPLAY` référence les entrées initiales et part de `GENESIS`. |
+| `ABR-INV-018` | `CHECKPOINT_RESTORE` référence un checkpoint exact et sa frontière cible dès qu'elle peut être établie ; `FULL_REPLAY` référence les entrées initiales et part de `GENESIS`. |
 | `ABR-INV-019` | Cause racine, motif terminal, phase de détection et échec d'une tentative sont des dimensions distinctes. |
 | `ABR-INV-020` | Hérite de `CP-INV-023` approuvé : `VersionEnvelope.EventOrderingPolicyVersion` est obligatoire ; aucun champ concurrent n'est ajouté au record. |
 | `ABR-INV-021` | Le dossier durable possède une preuve d'intégrité propre ; les diagnostics ne sont jamais une autorité de domaine. |
 | `ABR-INV-022` | Les champs UTC et `WriterEpochAtFailure` sont des métadonnées d'audit, jamais des clés d'ordre ou des autorisations de reprise. |
-| `ABR-INV-023` | Toute tentative `FULL_REPLAY` référence l'ensemble d'entrées immuable et une borne exacte du préfixe `CommandStreamId` rejoué. |
+| `ABR-INV-023` | Toute tentative `FULL_REPLAY` référence l'ensemble d'entrées immuable et une borne exacte du préfixe `CommandStreamId` rejoué ; le dernier point vérifié issu du rejeu référence cette tentative par `SourceRecoveryAttemptId`. |
 | `ABR-INV-024` | Toute évaluation de checkpoint identifie sa politique, son ordre, sa tentative et les empreintes déclarée/calculée disponibles ; un rejet possède un code explicite. |
 | `ABR-INV-025` | Si des tentatives de récupération existent, `TerminalFailureAttemptId` désigne la dernière tentative `FAILED` établissant l'absence de voie restante. |
 
