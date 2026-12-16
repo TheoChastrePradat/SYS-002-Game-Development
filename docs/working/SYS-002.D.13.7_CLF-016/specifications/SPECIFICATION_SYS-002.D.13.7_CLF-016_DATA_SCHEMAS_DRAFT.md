@@ -1,17 +1,18 @@
 # SYS-002.D.13.7 — CLF-016
 ## Spécification des schémas de données — Recoverable Execution
 
-**Version du document :** draft 0.2  
+**Version du document :** draft 0.3  
 **Date :** 16 décembre 2026  
 **Statut :** `draft_under_review`  
 **Structure contractuelle R01–R07 :** `approved`  
 **Schéma `CombatCheckpoint` :** `pending_coherence_review`  
-**Quatre autres schémas :** `pending_audit`  
+**Schéma `CombatAbortRecord` :** `accepted_and_integrated_pending_coherence_review`  
+**Trois autres schémas :** `pending_audit`  
 **Contrat global CLF-016 :** `pending_validation`  
 **Implémentation :** `not_started`  
 **Tests :** `not_executed`
 
-> Ce document propose les contrats de données logiques des cinq structures identifiées dans l'audit CLF-016. Il ne choisit aucune technologie de stockage, aucun format binaire, aucune bibliothèque cryptographique ni aucun type propre à un langage. La révision 0.2 intègre exclusivement les huit décisions propriétaire `CP-DEC-01` à `CP-DEC-08`, toutes approuvées le 16 décembre 2026. Le schéma `CombatCheckpoint` reste soumis à une revue de cohérence après intégration ; les quatre autres schémas restent à auditer.
+> Ce document propose les contrats de données logiques des cinq structures identifiées dans l'audit CLF-016. Il ne choisit aucune technologie de stockage, aucun format binaire, aucune bibliothèque cryptographique ni aucun type propre à un langage. La révision 0.3 conserve l'intégration des huit décisions propriétaire `CP-DEC-01` à `CP-DEC-08` et intègre les huit décisions `ABR-DEC-01` à `ABR-DEC-08`, approuvées sans réserve le 16 décembre 2026. `CombatCheckpoint` et `CombatAbortRecord` restent chacun soumis à leur revue de cohérence post-intégration ; les trois autres schémas restent à auditer.
 
 ## 1. Objet et périmètre
 
@@ -227,79 +228,167 @@ Les huit décisions `CP-DEC-01` à `CP-DEC-08` sont approuvées et intégrées. 
 
 ### 4.1 Rôle
 
-`CombatAbortRecord` est un dossier technique d'abandon définitif d'une `CombatInstance`. Il est distinct du `DomainEventLog`, n'est pas un événement de domaine, ne contient aucun `CombatOutcome` et ne constitue pas un `CombatResult`.
+`CombatAbortRecord` est le dossier technique immuable qui prouve pourquoi une instance `CombatId` a été déclarée irrécupérable, quelles voies de récupération ont été examinées, et quel est le dernier point durable dont l'intégrité a réellement été vérifiée. Il demeure distinct du `DomainEventLog`, n'est pas un événement de domaine et ne contient aucun résultat de gameplay.
 
-Il conserve la preuve de l'incident, les voies de récupération tentées et le dernier point durable qui a pu être vérifié.
+L'abandon est publié par l'opération logique `AbortCommit`, qui lie l'état terminal `CombatLifecycleStatus = ABORTED` au dossier durable. Cette opération est distincte de `FinalCommit` et ne produit ni `CombatResult`, ni `COMBAT_FINALIZED`, ni règlement normal.
 
-### 4.2 Schéma logique proposé
+### 4.2 Schéma logique révisé — décisions ABR-DEC-01 à ABR-DEC-08
 
 ```text
 CombatAbortRecord
 ├── AbortRecordId: OpaqueId
+├── AbortCommitId: OpaqueId
 ├── CombatId: CombatId
+├── RootCauseCode: Optional<RootCauseCode>
 ├── AbortReasonCode: AbortReasonCode
 ├── FailurePhase: RecoveryFailurePhase
 ├── ExecutionAvailabilityAtFailure: ExecutionAvailability
+├── TerminalFailureAttemptId: Optional<OpaqueId>
 ├── LastVerifiedDurablePoint: LastVerifiedDurablePoint
-│   ├── VerificationStatus: VERIFIED_PREFIX | NO_VERIFIED_PREFIX
-│   ├── EventExecutionOrdinal: Optional<ExecutionOrdinal>
-│   ├── EventHash: Optional<HashDigest>
-│   └── TransactionId: Optional<OpaqueId>
-├── EvaluatedCheckpoints: Collection<EvaluatedCheckpoint>
+│   ├── VerificationStatus: VERIFIED | NO_VERIFIED_POINT
+│   ├── RecoveryBaseKind: CHECKPOINT | FULL_REPLAY | NONE
+│   ├── SourceCheckpointId: Optional<OpaqueId>
+│   ├── SourceCheckpointSequence: Optional<CheckpointSequence>
+│   ├── BoundaryKind: Optional<GENESIS | POST_COMMIT>
+│   ├── LastDurableTransactionId: Optional<OpaqueId>
+│   ├── LastDurableCommitSequence: Optional<CommitSequence>
+│   └── JournalPosition: Optional<JournalPosition>
+│       ├── PositionKind: EMPTY | EVENT_PREFIX
+│       ├── LastEventExecutionOrdinal: Optional<ExecutionOrdinal>
+│       └── LastEventHash: Optional<HashDigest>
+├── EvaluatedCheckpoints: OrderedCollection<EvaluatedCheckpoint>
+│   ├── EvaluationOrdinal: PositiveInteger
+│   ├── RecoveryAttemptId: OpaqueId
 │   ├── CheckpointId: OpaqueId
 │   ├── CheckpointSequence: CheckpointSequence
+│   ├── ValidationPolicyVersion: VersionId
+│   ├── DeclaredContentHash: Optional<HashDigest>
+│   ├── ComputedContentHash: Optional<HashDigest>
 │   ├── ValidationStatus: ACCEPTED | REJECTED
 │   └── RejectionCode: Optional<CheckpointRejectionCode>
-├── RecoveryAttempts: Collection<RecoveryAttemptSummary>
-│   ├── AttemptId: OpaqueId
-│   ├── RecoveryPath: LATEST_CHECKPOINT | PREVIOUS_CHECKPOINT | FULL_REPLAY
+├── RecoveryAttempts: OrderedCollection<RecoveryAttemptSummary>
+│   ├── RecoveryAttemptId: OpaqueId
+│   ├── AttemptOrdinal: PositiveInteger
+│   ├── RecoveryPath: CHECKPOINT_RESTORE | FULL_REPLAY
 │   ├── SourceCheckpointId: Optional<OpaqueId>
+│   ├── SourceCheckpointSequence: Optional<CheckpointSequence>
+│   ├── TargetBoundary: CaptureBoundary
+│   ├── DeterministicInputReference: Optional<ImmutableInputReference>
+│   ├── CommandStreamBoundary: Optional<CommandStreamBoundary>
+│   │   ├── LastAcceptedCommandOrdinal: Optional<CommandOrdinal>
+│   │   ├── LastAcceptedCommandId: Optional<OpaqueId>
+│   │   └── LastAcceptedCommandHash: Optional<HashDigest>
 │   ├── AttemptStatus: SUCCEEDED | FAILED | ABANDONED
-│   ├── FailureCode: Optional<RecoveryFailureCode>
+│   ├── RecoveryFailureCode: Optional<RecoveryFailureCode>
 │   ├── StartedAtUtc: UtcTimestamp
 │   └── FinishedAtUtc: Optional<UtcTimestamp>
 ├── VersionEnvelope: VersionEnvelope
 ├── WriterEpochAtFailure: Optional<NonNegativeInteger>
 ├── DiagnosticReference: Optional<OpaqueId>
-├── OccurredAtUtc: UtcTimestamp
-└── RecordedAtUtc: UtcTimestamp
+├── IrrecoverabilityEstablishedAtUtc: UtcTimestamp
+├── RecordedAtUtc: UtcTimestamp
+└── Integrity: CombatAbortRecordIntegrity
+    ├── CanonicalizationVersion: VersionId
+    ├── ContentHash: HashDigest
+    └── PayloadReference: Optional<PayloadReference>
 ```
 
-### 4.3 Contraintes et invariants
+`ImmutableInputReference` réutilise la structure déjà définie pour `CombatCheckpoint` : `InputSetId`, `InputSetHash`, `InputSetSchemaVersion` et `CommandStreamId`. `TargetBoundary` réutilise exactement `CaptureBoundary` et ses dimensions `GENESIS` / `POST_COMMIT`, transaction/commit et position de journal.
 
-| ID | Contrainte |
+### 4.3 Contraintes de cohérence
+
+**Identité et idempotence**
+
+- `CombatId` demeure l'identifiant unique de l'instance ; aucun alias `CombatInstanceId` n'est introduit.
+- Au plus un `CombatAbortRecord` terminal est publié par `CombatId`.
+- `AbortCommitId` identifie l'opération logique idempotente ; `AbortRecordId` identifie le dossier durable.
+- Une répétition avec le même `AbortCommitId` et le même contenu canonique restitue le record existant. Le même identifiant avec un contenu canonique différent constitue un conflit d'intégrité.
+- Un autre commit d'abandon ne peut pas créer un second record terminal pour le même `CombatId`.
+
+**Dernier point durable vérifié**
+
+- `VerificationStatus = VERIFIED` exige `RecoveryBaseKind = CHECKPOINT` ou `FULL_REPLAY`, une `BoundaryKind` et une `JournalPosition` vérifiées.
+- `RecoveryBaseKind = CHECKPOINT` exige `SourceCheckpointId` et `SourceCheckpointSequence`, qui identifient le checkpoint exact.
+- `RecoveryBaseKind = FULL_REPLAY` interdit toute référence de checkpoint ; la tentative correspondante part de `GENESIS` et référence l'ensemble d'entrées immuable ainsi que la borne exacte du flux de commandes.
+- `GENESIS` exige l'absence de `LastDurableTransactionId` et de `LastDurableCommitSequence`, avec `JournalPosition.PositionKind = EMPTY`.
+- `POST_COMMIT` exige `LastDurableTransactionId` et `LastDurableCommitSequence`. Une position `EMPTY` n'est permise que si aucun événement de domaine n'a encore été committé ; sinon la position est `EVENT_PREFIX`.
+- `EMPTY` interdit `LastEventExecutionOrdinal` et `LastEventHash` ; `EVENT_PREFIX` les exige tous les deux.
+- `VerificationStatus = NO_VERIFIED_POINT` exige `RecoveryBaseKind = NONE` et l'absence de toutes les références de checkpoint, frontières, identités transactionnelles/de commit et positions de journal.
+
+**Évaluations des checkpoints**
+
+- Chaque évaluation appartient à une tentative `CHECKPOINT_RESTORE` identifiée par `RecoveryAttemptId`.
+- `EvaluationOrdinal` est strictement croissant dans le dossier ; l'examen suit la politique de fallback par `CheckpointSequence` décroissante.
+- Une évaluation `ACCEPTED` exige les empreintes déclarée et calculée, présentes et égales ; `RejectionCode` est absent.
+- Une évaluation `REJECTED` exige `RejectionCode`. Une empreinte absente doit être expliquée par ce code ; une absence de preuve ne vaut jamais validation.
+
+**Tentatives de récupération**
+
+- `AttemptOrdinal` est strictement croissant et fait autorité sur les timestamps.
+- `CHECKPOINT_RESTORE` exige le checkpoint source exact, sa séquence et une `TargetBoundary` explicite.
+- `FULL_REPLAY` exige `DeterministicInputReference`, `CommandStreamId` et `CommandStreamBoundary`, et part obligatoirement de `GENESIS`.
+- Dans `CommandStreamBoundary`, si aucune commande n'a été acceptée, ordinal, identifiant et hash sont tous absents ; sinon les trois sont présents et désignent le même enregistrement immuable du flux.
+- `RecoveryFailureCode` est obligatoire pour `AttemptStatus = FAILED` et absent pour `SUCCEEDED`. Il peut être présent pour `ABANDONED` s'il explique l'interruption.
+- Si des tentatives existent, `TerminalFailureAttemptId` désigne la dernière tentative `FAILED` qui établit l'absence de voie restante ; aucune tentative d'ordinal supérieur ne peut la suivre. Si aucune tentative ne peut être démarrée, cet identifiant est absent et `FailurePhase` / `AbortReasonCode` expliquent l'impossibilité préliminaire.
+
+**Versionnement, intégrité et métadonnées**
+
+- `VersionEnvelope.SchemaVersion` est l'unique version du schéma du record ; `VersionEnvelope.EventOrderingPolicyVersion` est obligatoire conformément à `CP-INV-023`. Aucun `RecordSchemaVersion` ou champ concurrent n'est ajouté.
+- `Integrity.ContentHash` couvre la représentation canonique versionnée de l'identité, du `CombatId`, des classifications, du dernier point vérifié, des évaluations, des tentatives, du `VersionEnvelope` et des références ; le champ `ContentHash` lui-même est exclu.
+- L'absence de `PayloadReference` signifie que le payload logique est embarqué (`INLINE`) ; sa présence signifie que le payload est externe (`EXTERNAL`). Aucune copie concurrente ne fait autorité et le payload externe doit être immuable, durable et vérifié avant publication.
+- `WriterEpochAtFailure`, `DiagnosticReference`, `StartedAtUtc`, `FinishedAtUtc`, `IrrecoverabilityEstablishedAtUtc` et `RecordedAtUtc` sont des métadonnées d'audit. Aucun timestamp ne définit l'ordre logique et l'epoch ne restaure aucune autorité d'écriture.
+- `IrrecoverabilityEstablishedAtUtc` indique le constat technique d'irrécupérabilité ; `RecordedAtUtc` indique le premier commit durable de `AbortCommit` et reste stable lors des retries.
+
+### 4.4 Invariants
+
+| ID | Invariant |
 |---|---|
 | `ABR-INV-001` | `AbortRecordId` est unique globalement. |
 | `ABR-INV-002` | Au plus un `CombatAbortRecord` terminal existe par `CombatId`. |
 | `ABR-INV-003` | Le record est conservé hors du `DomainEventLog`. |
-| `ABR-INV-004` | `LastVerifiedDurablePoint` distingue explicitement un préfixe vérifié de l'absence de préfixe vérifiable. |
-| `ABR-INV-005` | Si `VerificationStatus = VERIFIED_PREFIX`, ordinal et empreinte sont obligatoires et doivent correspondre. |
-| `ABR-INV-006` | Si `VerificationStatus = NO_VERIFIED_PREFIX`, ordinal et empreinte sont absents ; aucune valeur fictive n'est inscrite. |
-| `ABR-INV-007` | Chaque checkpoint examiné et chaque tentative de récupération pertinente est traçable, y compris les échecs. |
+| `ABR-INV-004` | `LastVerifiedDurablePoint` distingue explicitement un point vérifié de l'absence de point vérifiable. |
+| `ABR-INV-005` | Un point `VERIFIED` porte une frontière et une position de journal dont les identités et empreintes correspondent au durable vérifié. |
+| `ABR-INV-006` | `NO_VERIFIED_POINT` ne porte aucune frontière, référence, séquence, transaction, commit ou position fictive. |
+| `ABR-INV-007` | Chaque checkpoint examiné et chaque tentative pertinente sont traçables, y compris les échecs. |
 | `ABR-INV-008` | Le record ne contient ni `OutcomeKind`, ni `CombatResult`, ni récompense. |
-| `ABR-INV-009` | Un `CombatAbortRecord` terminal est corrélé à une instance dont le statut est `ABORTED`. |
+| `ABR-INV-009` | Un record terminal est corrélé à une instance dont le statut est `ABORTED`. |
 | `ABR-INV-010` | Un `CombatId` possédant un `CombatAbortRecord` ne peut posséder un `CombatResult` normal. |
+| `ABR-INV-011` | Même `AbortCommitId` et même contenu canonique : record existant restitué ; contenu différent sous la même identité : conflit d'intégrité. |
+| `ABR-INV-012` | `AbortCommit` publie logiquement et atomiquement `CombatLifecycleStatus = ABORTED` et le `CombatAbortRecord` durable correspondant ; aucun état intermédiaire contradictoire n'est observable. |
+| `ABR-INV-013` | Un seul record terminal d'abandon existe au maximum par `CombatId`. |
+| `ABR-INV-014` | Le dernier point vérifié distingue `GENESIS`, `POST_COMMIT` et l'absence de point ; les combinaisons de frontières et positions sont cohérentes. |
+| `ABR-INV-015` | `CommitSequence` et `ExecutionOrdinal` restent deux espaces distincts. |
+| `ABR-INV-016` | Toute évaluation identifie le checkpoint exact, la politique, la tentative et son ordre. |
+| `ABR-INV-017` | Les tentatives sont ordonnées exclusivement par `AttemptOrdinal`, jamais par timestamp UTC. |
+| `ABR-INV-018` | `CHECKPOINT_RESTORE` référence un checkpoint exact et sa frontière cible ; `FULL_REPLAY` référence les entrées immuables et commence à `GENESIS`. |
+| `ABR-INV-019` | Cause racine, motif terminal, phase d'établissement et échec d'une tentative sont des dimensions distinctes. |
+| `ABR-INV-020` | Hérite de `CP-INV-023` approuvé : `VersionEnvelope.EventOrderingPolicyVersion` est obligatoire ; aucun champ concurrent n'est ajouté. |
+| `ABR-INV-021` | Le dossier durable possède une preuve d'intégrité propre ; les diagnostics ne sont jamais une autorité de domaine. |
+| `ABR-INV-022` | Les timestamps UTC et `WriterEpochAtFailure` sont des métadonnées d'audit, jamais des clés d'ordre ou des autorisations de reprise. |
+| `ABR-INV-023` | Toute tentative `FULL_REPLAY` référence un ensemble d'entrées immuable et une borne exacte du préfixe `CommandStreamId` rejoué. |
+| `ABR-INV-024` | Toute évaluation conserve politique, ordre, tentative et empreintes disponibles ; un rejet possède un code explicite et explique toute preuve absente. |
+| `ABR-INV-025` | Si des tentatives existent, `TerminalFailureAttemptId` désigne la dernière tentative `FAILED` établissant l'absence de voie restante. |
 
-### 4.4 Atomicité de l'abandon
+Les invariants `ABR-INV-011` à `ABR-INV-019` et `ABR-INV-021` à `ABR-INV-025` sont approuvés par le propriétaire. `ABR-INV-020` est hérité de `CP-INV-023`, déjà approuvé.
 
-**Exigence logique proposée :** le statut terminal `ABORTED` ne doit pas être exposé comme durable tant que le `CombatAbortRecord` correspondant n'est pas lui-même durable. La mise à jour du statut et l'enregistrement du dossier doivent former une seule opération logique atomique.
+### 4.5 Atomicité de l'abandon — `AbortCommit`
 
-Si le stockage du dossier et celui de l'instance ne partagent pas une transaction physique, un mécanisme fiable de coordination doit garantir qu'aucune instance ne soit visible comme `ABORTED` sans dossier durable correspondant. Le choix technique reste ouvert.
+`AbortCommitId` identifie l'opération terminale idempotente ; `AbortRecordId` identifie le dossier immuable durable. `AbortCommit` publie ensemble le statut `ABORTED` et le dossier correspondant. Aucun lecteur ne peut observer durablement `ABORTED` sans dossier, ni dossier terminal publié sans statut `ABORTED`.
 
-### 4.5 Taxonomie candidate
+Si le statut de l'instance et le registre d'abandon reposent sur des stockages physiques distincts, un mécanisme de coordination doit préserver cette atomicité logique et la visibilité cohérente. Le mécanisme physique reste hors périmètre.
 
-Les codes suivants restent des candidats à arbitrer, pas une énumération ratifiée :
+### 4.6 Taxonomie et points explicitement non décidés
 
-- `NO_VALID_CHECKPOINT_OR_REPLAY_BASE` ;
-- `DOMAIN_JOURNAL_INTEGRITY_FAILURE` ;
-- `UNSUPPORTED_EXECUTION_VERSION` ;
-- `STATE_INVARIANT_VIOLATION` ;
-- `TRANSACTION_IDENTITY_CONFLICT` ;
-- `WRITER_FENCING_VIOLATION` ;
-- `RECOVERY_POLICY_EXHAUSTED` ;
-- `FINALIZATION_INTEGRITY_FAILURE`.
+La séparation des dimensions est approuvée : `RootCauseCode` (cause racine établie, si connue), `AbortReasonCode` (motif terminal), `FailurePhase` (phase où l'irrécupérabilité est établie) et `RecoveryFailureCode` (échec propre à une tentative). Aucun code de mode (forfait, déconnexion, abandon volontaire, timeout) ne peut être inféré d'un incident technique.
 
-La taxonomie définitive, la distinction entre cause racine et code de clôture, ainsi que les règles de rétention sont à arbitrer.
+Les valeurs exhaustives de ces taxonomies, l'algorithme cryptographique concret, la politique physique de stockage/coordination, la confidentialité et la rétention des diagnostics restent à spécifier. Leur ouverture ne remet pas en cause l'approbation des huit décisions de structure et de sémantique ci-dessus.
+
+### 4.7 Statut du schéma
+
+**Décisions ABR-DEC-01 à ABR-DEC-08 :** `approved`.  
+**Invariants ABR-INV-011 à ABR-INV-019 et ABR-INV-021 à ABR-INV-025 :** `approved`.  
+**ABR-INV-020 :** `inherited_approved_from_CP-INV-023`.  
+**Revue de cohérence post-intégration :** `pending`.
 
 ## 5. `TerminalStateSnapshot`
 
