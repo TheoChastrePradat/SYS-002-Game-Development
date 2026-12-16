@@ -56,7 +56,7 @@ Les décisions suivantes sont acquises et ne sont pas rouvertes par le présent 
 | `CLF-016-DEC-TX-04` | Admission causale atomique avec l'opération déclenchante | `approved` |
 | `CLF-016-DEC-TX-05` | `FinalizationCandidate` non publiable avant le commit final | `approved` |
 
-Les huit décisions `CP-DEC-01` à `CP-DEC-08` relatives au schéma `CombatCheckpoint` sont approuvées et intégrées. Les huit décisions `ABR-DEC-01` à `ABR-DEC-08` relatives à `CombatAbortRecord` ont été explicitement approuvées sans réserve le 16 décembre 2026 ; elles sont intégrées dans `SPECIFICATION_SYS-002.D.13.7_CLF-016_DATA_SCHEMAS_DRAFT.md` (draft 0.3). Les deux schémas restent soumis à leur revue de cohérence post-intégration.
+Les huit décisions `CP-DEC-01` à `CP-DEC-08` relatives au schéma `CombatCheckpoint` sont approuvées et intégrées. Les huit décisions `ABR-DEC-01` à `ABR-DEC-08` relatives à `CombatAbortRecord` ont été explicitement approuvées sans réserve le 16 décembre 2026 ; elles sont intégrées dans `SPECIFICATION_SYS-002.D.13.7_CLF-016_DATA_SCHEMAS_DRAFT.md` (draft 0.4). Les deux schémas restent soumis à leur revue de cohérence post-intégration.
 
 ## 3. Modèle de statut
 
@@ -715,14 +715,14 @@ Un événement de mode tel qu'un forfait, une déconnexion ou un timeout ne doit
 
 Les décisions propriétaires déjà approuvées ne sont pas rouvertes. Les éléments suivants nécessitent encore une spécification ou un arbitrage ciblé :
 
-1. **Schémas de données :** revue de cohérence finale de `CombatCheckpoint` draft 0.2 ; audit et arbitrage de `CombatAbortRecord` ; puis audit des trois autres structures.
+1. **Schémas de données :** revue de cohérence finale de `CombatCheckpoint` draft 0.2 et `CombatAbortRecord` draft 0.4 ; puis audit de `TerminalStateSnapshot`, `FinalizationCandidate` et `CombatResult`.
 2. **Journal :** sérialisation canonique, calcul d'empreinte, chaîne de hachage, rétention et règles de vérification du suffixe.
 3. **Versions :** matrice de compatibilité entre `EngineVersion`, `SchemaVersion`, `RulesetVersion`, `ConfigurationVersion`, `EventOrderingPolicyVersion` et `RngAlgorithmVersion`, y compris migrations autorisées.
 4. **Persistance :** garantie transactionnelle concrète entre état de combat, journal, files et marqueurs de commit.
 5. **Écrivain :** choix d'implémentation mono-écrivain ou fencing, sans changer l'invariant approuvé ; durée des leases et récupération d'un worker.
 6. **Checkpoint :** cadence, taille, conservation, publication atomique et stratégie de compactage, sans introduire de seuil numérique arbitraire.
 7. **Récupération :** critères opérationnels de fin de tentative et éventuelles limites de temps/nombre d'essais.
-8. **Abandon :** taxonomie définitive de `AbortReasonCode`, unicité, stockage, confidentialité et rétention de `CombatAbortRecord`.
+8. **Abandon :** valeurs exhaustives des taxonomies de codes, stockage/coordination physique, confidentialité et rétention de `CombatAbortRecord` ; l'unicité et la séparation des dimensions sont approuvées.
 9. **Préparation :** distinction exacte entre rejet de préparation et `ABORTED` avant `RUNNING`.
 10. **Effets externes :** schéma d'outbox ou équivalent, idempotence des consommateurs et réconciliation.
 11. **Campagne/économie :** persistance des coûts, consommables, tentatives et compensations après abandon.
