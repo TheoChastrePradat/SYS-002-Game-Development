@@ -15,7 +15,7 @@ This directory contains **working drafts and audit records** for the Recoverable
 | CombatCheckpoint decisions CP-DEC-01 to CP-DEC-08 | approved |
 | CombatCheckpoint schema draft 0.2 | pending_coherence_review |
 | CombatAbortRecord decisions ABR-DEC-01 to ABR-DEC-08 | approved |
-| CombatAbortRecord schema draft 0.4 and audit 0.4 | accepted_and_integrated_pending_coherence_review |
+| CombatAbortRecord schema draft 0.4 and audit 0.5 | coherence_review_passed |
 | ABR-INV-020 | inherited_approved_from_CP-INV-023 |
 | Other three data schemas | pending_audit |
 | CLF-016 overall | pending_validation |
