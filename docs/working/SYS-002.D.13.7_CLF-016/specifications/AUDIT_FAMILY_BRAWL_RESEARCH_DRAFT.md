@@ -1,0 +1,183 @@
+# SYS-002 — Family Brawl
+## Functional research audit — draft 0.1
+
+**Reference date:** 16 December 2026  
+**Product scope:** V1 — included  
+**Approved decision:** FB-DEC-01  
+**Audit status:** under_audit  
+**Implementation:** not_started  
+**Tests:** not_executed
+
+## 1. Purpose and evidence policy
+
+This document records research findings for Family Brawl after the owner approved FB-DEC-01. It is a research/audit draft, not a normative specification. It must not be used to implement unresolved mechanics.
+
+Evidence is classified as:
+- **Strong:** corroborated by multiple independent guides or a documented game update.
+- **Moderate:** one detailed guide or one update-note compilation.
+- **Weak / disputed:** isolated player testimony, old screenshots, conflicting community values, or ambiguous translation.
+
+Regional/version differences remain possible. Japanese community sources are not automatically assumed to describe the current Global/European client.
+
+## 2. Findings supported by the available sources
+
+### 2.1 Event structure and schedule
+
+The event is a cross-server family-versus-family competition. A typical weekly group contains four families, which face each other across three daily rounds (Wednesday, Thursday, Friday). Some community sources report that groups may contain only two families or that no opponent group may be available.
+
+The commonly documented server-time schedule is:
+- Monday 00:00–24:00: automatic registration, provided the family meets the minimum-size condition.
+- Tuesday 00:00–06:00: matchmaking.
+- Tuesday 06:00–24:00: participant lane selection.
+- Wednesday–Friday 00:00–19:00: daily adjustment window.
+- Wednesday–Friday 19:00–20:00: waiting/lock window.
+- Wednesday–Friday 20:00–22:00: automatic battle resolution.
+- After 22:00: daily settlement/rewards.
+
+The May 2025 update notes report that seasonal settlement was replaced by weekly settlement. The schedule and all times are server-time descriptions and require regional/client verification before being made normative.
+
+Evidence:
+- Altema, updated 1 July 2026: https://altema.jp/kinokodensetsu/kinzokurantou
+- AppMedia, 5 July 2024: https://appmedia.jp/kinokodensetsu/77638336
+- Theria Games, Family guide: https://theriagames.com/legend-of-mushroom/guides/family
+- May 2025 update notes: https://dbk589trlnxim.cloudfront.net/fr/blog/updates/legend-of-the-mushroom-brave-3000-free-draws/lotmb-season-4-update-fr.html
+
+### 2.2 Lanes and daily match result
+
+The approved FB-DEC-01 structure is corroborated:
+- three lanes (top, middle, bottom);
+- an ordered participant list per lane;
+- automated 1v1 combat sequences within each lane;
+- a lane ends when one family has no remaining available participants;
+- the daily family confrontation is won by winning at least two of the three lanes.
+
+A three-lane sweep may yield more league/ranking points than a 2–1 win; this is reported by Altema. The exact points formula is not published in the sources reviewed.
+
+### 2.3 Participation capacity and allocation
+
+A September 2024 update-note compilation reports:
+- family maximum size increased from 90 to 110;
+- maximum participants per Family Brawl lane increased to 60.
+
+A later update-note compilation reports that automatic lane allocation was optimized so that only the top 30 members among those inactive for seven days are automatically allocated. This must not be interpreted as a general 30-player lane limit.
+
+The current minimum registration condition is reported as at least 20 family members. The precise eligible-member snapshot and join/transfer cutoff require further verification.
+
+Evidence:
+- Theria Games update compilation: https://theriagames.com/legend-of-mushroom/guides/leaks
+- Altema, updated 1 July 2026: https://altema.jp/kinokodensetsu/kinzokurantou
+
+### 2.4 Preparation, adjustment and information visibility
+
+Community guides report:
+- players select one of the three lanes during Tuesday preparation;
+- players can move between lanes during preparation;
+- after preparation, leaders/elders can reorder participants within a lane and swap entire lane assignments, but cannot freely move individual members between lanes;
+- participants can change battle plans (equipment, skills, Pals, etc.) until 19:00 on each battle day;
+- the top three opposing participants in each lane are hidden during adjustment;
+- changes are locked during the 19:00–20:00 waiting period.
+
+The exact authority matrix (leader vs elder vs participant), persistence of plan changes between daily rounds, and snapshot time of the effective build are not yet fully established.
+
+Evidence:
+- Ichiro Kanamori, 9 March 2024: https://note.com/ichiro2077/n/n8f3583268378
+- Guides by Grace: https://guidesbygrace.uk/family-brawl
+- Altema: https://altema.jp/kinokodensetsu/kinzokurantou
+
+### 2.5 Matchmaking
+
+Older guides describe grouping by family rank, often four families per group. Later update-note compilations report that the Family Brawl matching score/rules were optimized and that families are evaluated using:
+- all-time highest Power;
+- current Power;
+- current points.
+
+The weights, exact score formula, tie-break order, and current group-construction algorithm are unknown. Therefore, “same rank only” is insufficient as a normative description.
+
+Evidence:
+- Theria Games update compilation: https://theriagames.com/legend-of-mushroom/guides/leaks
+- AppMedia: https://appmedia.jp/kinokodensetsu/77638336
+
+### 2.6 Consecutive-win combat-state effects
+
+Multiple sources confirm that successive victories cause an ATK/DEF reduction intended to prevent one powerful participant from clearing an entire lane without counterplay.
+
+The numeric thresholds and magnitudes conflict:
+- A 2024 in-game hint screenshot reproduced by a Japanese guide reports 3 wins: −30%, 5 wins: −50%, 7 wins: −80%, 10+ wins: −99%.
+- AppMedia's guide reports 3: −30%, 5: −50%, 7: −80%, 10: −90%.
+- A Japanese community wiki search result reports 3: −30%, 4: −50%, 5: −80%.
+- A July 2025 Reddit discussion contains unverified player recollection of different values.
+
+No numeric debuff value is accepted as normative. It is also unresolved whether the count resets on defeat, lane completion, daily round completion, or another boundary.
+
+Evidence:
+- Ichiro Kanamori guide and embedded game hint screenshot: https://note.com/ichiro2077/n/n8f3583268378
+- AppMedia: https://appmedia.jp/kinokodensetsu/77638336
+- Kinoko Wiki search reference: https://kinoko-wiki.com/?菌族乱闘=
+- Reddit discussion: https://www.reddit.com/r/LegendsofMushrooms/comments/1lpq0xi
+
+### 2.7 HP carry-over
+
+A Japanese player guide explicitly states that the HP gauge carries over between successive Family Brawl combats and recommends builds with recovery. This is a direct but isolated community statement; no independent current Global-client confirmation was found in the research pass.
+
+Current audit confidence: **moderate-to-low**. Treat HP carry-over as a strong candidate rule, not yet approved.
+
+No reliable evidence was found for carry-over/reset behavior of shields, energy, cooldowns, temporary effects, summons, or other combat resources.
+
+Evidence:
+- Ameblo player guide: https://ameblo.jp/1421taka/
+
+### 2.8 Scoring and settlement
+
+The available sources support distinct score/reward layers:
+- daily win/loss rewards;
+- personal points associated with defeating opponents;
+- family battle points / shop currency;
+- weekly personal ranking;
+- weekly family ranking and settlement rewards.
+
+Update-note compilations report that personal-point acquisition was adjusted so that defeating an opponent with lower all-time Power does not reduce points, while defeating an opponent with higher all-time Power grants additional points. Later notes describe a limit of 20 point-earning defeats. The exact reset scope of that limit and the complete point formula are not established.
+
+The 2025 update notes confirm weekly settlement replacing seasonal settlement. Exact reward tables and formulas are version-dependent and are outside the combat-result contract unless explicitly required by product scope.
+
+Evidence:
+- Theria Games update compilation: https://theriagames.com/legend-of-mushroom/guides/leaks
+- May 2025 update notes: https://dbk589trlnxim.cloudfront.net/fr/blog/updates/legend-of-the-mushroom-brave-3000-free-draws/lotmb-season-4-update-fr.html
+- AppMedia: https://appmedia.jp/kinokodensetsu/77638336
+
+## 3. Open audit register
+
+| ID | Topic | Current finding | Status |
+|---|---|---|---|
+| FB-AUD-001 | Lane scheduling / survivor re-entry | Winner-stays-in-lane / return-to-queue behavior is suggested by the detailed battle-flow example and cross-reference to the same system in Parking Wars; exact scheduling order and concurrency remain unclear | partially_resolved |
+| FB-AUD-002 | HP persistence | One player guide explicitly reports HP carry-over between successive duels; requires stronger confirmation for the target client | pending_confirmation |
+| FB-AUD-003 | Win-streak debuff | ATK/DEF reduction confirmed in principle; thresholds and magnitudes conflict across sources | unresolved_conflict |
+| FB-AUD-004 | Other combat resources | Shield, energy, cooldown, summon, temporary-effect and modifier persistence/reset are undocumented | open |
+| FB-AUD-005 | Tie / timeout | No reliable Family Brawl-specific rule found for a duel timeout or tie | open |
+| FB-AUD-006 | Empty lane / empty roster | Default lane loss is implied by strategy advice but not established as a formal rule; both-empty behavior unknown | open |
+| FB-AUD-007 | Eligibility and roster lock | 20-member family threshold and Monday registration are supported; exact individual eligibility cutoff and transfer-lock edge cases require confirmation | partially_resolved |
+| FB-AUD-008 | Matchmaking | All-time highest Power, current Power and current points are reported as matching inputs; weights and algorithm unknown | partially_resolved |
+| FB-AUD-009 | Personal and family scoring | Point layers and weekly settlement known; exact formulas and cap reset scope unknown | open |
+| FB-AUD-010 | Lane capacity / auto-allocation | 60 per lane, 110 family max and top-30 inactive auto-allocation are reported by update-note sources; verify target client | partially_resolved |
+| FB-AUD-011 | Build snapshot boundary | Plans are editable until 19:00; exact snapshot/effective-stat capture point not proven | open |
+| FB-AUD-012 | Event group schedule | Four-family group and three daily matchups are typical; two-family/no-match exceptions reported | partially_resolved |
+
+## 4. Important architectural implications (not approved contracts)
+
+- A lane is an orchestration unit containing multiple individual CombatInstances; it is not itself a single 1v1 CombatInstance.
+- A participant who wins may participate in further CombatInstances within the same lane sequence.
+- If HP carry-over is confirmed, the lane orchestrator must carry forward at least the surviving participant's post-combat HP state, while creating a new CombatInstance for the next duel.
+- The streak debuff is a mode-specific modifier/state applied across successive duels; its exact counter scope and modifier semantics must be specified before integration with the Modifier & Snapshot Engine.
+- Personal points, family battle points, daily match victory and weekly ranking are separate result/settlement layers. They must not be collapsed into the individual CombatResult payload.
+- FB-DEC-01's conceptual levels remain: CombatResult → lane-level result → MatchResult → weekly event result. Concrete identifiers and schemas remain unapproved.
+
+## 5. Next owner arbitration
+
+The next proposed decision should concern FB-AUD-001: whether the lane's successive-combat mechanism is modeled as two ordered family queues in which:
+1. the next eligible participant from each family is paired;
+2. the loser is removed from the lane sequence;
+3. the winner returns to the tail of their family's queue and may fight again;
+4. the lane ends when one family's eligible queue is empty.
+
+This proposal must be reviewed against the game's current battle replay / UI before approval. The exact execution cadence (sequential versus batched resolution) remains separate and open.
+
+No new normative rule is created by this draft.
