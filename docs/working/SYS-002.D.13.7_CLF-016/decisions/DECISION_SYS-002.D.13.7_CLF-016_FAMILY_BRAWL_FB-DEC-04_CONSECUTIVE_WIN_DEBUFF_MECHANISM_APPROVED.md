@@ -93,7 +93,9 @@ References:
 
 ## 7. Status boundary
 
-- FB-DEC-04: `approved_with_numeric_calibration_pending`.
+**Subsequent owner decision:** FB-DEC-05 now provides the normative SYS-002 V1 numerical calibration (15/25/50/80% at 3/5/7/10+ wins) and resets the counter and active debuff at the beginning of each daily confrontation. FB-DEC-04 remains the functional-mechanism baseline; read it together with FB-DEC-05 for the complete approved rule.
+
+- FB-DEC-04: `approved`; numeric calibration and daily reset are subsequently specified by FB-DEC-05.
 - FB-AUD-003: functional mechanism approved; numerical calibration and reset/calculation details remain open.
 - Implementation: `not_started`.
 - Tests: `not_executed`.
