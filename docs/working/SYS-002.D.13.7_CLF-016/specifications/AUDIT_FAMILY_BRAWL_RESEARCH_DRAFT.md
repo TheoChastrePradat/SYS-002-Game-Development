@@ -1,9 +1,9 @@
 # SYS-002 — Family Brawl
-## Functional research audit — draft 0.2
+## Functional research audit — draft 0.3
 
 **Reference date:** 16 December 2026  
 **Product scope:** V1 — included  
-**Approved decisions:** FB-DEC-01, FB-DEC-02, FB-DEC-03  
+**Approved decisions:** FB-DEC-01, FB-DEC-02, FB-DEC-03, FB-DEC-04  
 **Audit status:** under_audit  
 **Implementation:** not_started  
 **Tests:** not_executed
@@ -198,7 +198,7 @@ Evidence:
 |---|---|---|---|
 | FB-AUD-001 | Lane scheduling / survivor re-entry | Owner approved two ordered family queues: next eligible participants are paired; loser is removed; winner returns to the tail of their own queue. Exact scheduler cadence, queue-head selection semantics, temporarily unavailable participants and cross-lane interleaving remain open | conceptual_model_approved; scheduler_details_open |
 | FB-AUD-002 | HP persistence | FB-DEC-03 approves carry-over of the winner's remaining HP into their next duel in the same lane; two 2024 Japanese guides corroborate the historical rule; current Global/European-client applicability remains to be verified | approved_with_version_verification_caveat |
-| FB-AUD-003 | Win-streak debuff | Existence and ATK/DEF effect confirmed; strongest historical in-game hint says 3/5/7/10+ wins = 30/50/80/99%, but AppMedia says 90% at 10, Kinoko Wiki uses 3/4/5 thresholds, and a 2025 Global player recollection says 15%/25%; current Global/European barème, tier semantics, application boundary and reset scope unverified | mechanic_confirmed; numeric_conflict; current_version_verification_pending |
+| FB-AUD-003 | Win-streak debuff | FB-DEC-04 approves participant-scoped counter within active lane sequence, increment on victory, temporary ATK/DEF debuff for subsequent duels, highest tier replaces prior tier, and loser exits sequence; numeric thresholds/percentages, daily reset, cross-event scope, calculation stage and current Global/European calibration remain open | mechanism_approved; numeric_calibration_pending; reset_and_calculation_details_open |
 | FB-AUD-004 | Other combat resources | Shield, energy, cooldown, summon, temporary-effect and modifier persistence/reset are undocumented | open |
 | FB-AUD-005 | Tie / timeout | No reliable Family Brawl-specific rule found for a duel timeout or tie | open |
 | FB-AUD-006 | Empty lane / empty roster | Default lane loss is implied by strategy advice but not established as a formal rule; both-empty behavior unknown | open |
@@ -255,30 +255,32 @@ Evidence:
 
 No persistence rule for other combat resources is created by FB-DEC-03.
 
-## 7. FB-DEC-04 candidate — consecutive-win debuff mechanism (not approved)
+## 7. FB-DEC-04 approved decision — consecutive-win debuff mechanism
 
-The research supports the existence of a Family Brawl-specific ATK/DEF debuff tied to consecutive lane victories. The following is a proposed functional decomposition for owner review, not a normative rule:
+The owner approved FB-DEC-04 with numerical calibration pending. The approved functional rules are:
 
-1. Maintain a consecutive-win counter per participant while that participant remains in a Family Brawl lane sequence.
-2. Increment the counter when that participant wins a 1v1 CombatInstance and is re-enqueued under FB-DEC-02.
-3. When a threshold is reached, apply the corresponding Family Brawl ATK/DEF debuff to subsequent combat participation; do not retroactively alter the CombatInstance that produced the threshold victory.
-4. The historical in-game hint provides a candidate threshold table of 3 wins = 30%, 5 = 50%, 7 = 80%, and 10+ = 99%, affecting both ATK and DEF.
-5. The candidate table is tier-based: the highest reached tier would define the active reduction, rather than adding all prior tier percentages together. This interpretation is plausible from the wording of the hint but is not yet verified.
-6. Under FB-DEC-02, losing removes the participant from the lane sequence; no later duel in that lane can continue their streak.
-7. The counter/debuff scope across separate daily Family Brawl confrontations remains unspecified.
+1. Maintain an individual consecutive-win counter for each participant within their active Family Brawl lane sequence.
+2. Increment that participant's counter by one when they win a 1v1 CombatInstance and are re-enqueued under FB-DEC-02.
+3. When a threshold is reached, apply a temporary Family Brawl debuff affecting ATK and DEF for subsequent combat participation. The completed CombatInstance that produced the threshold-reaching victory is not retroactively modified.
+4. The active debuff corresponds to the highest threshold tier reached. A newly reached tier replaces the previous active tier; reductions from multiple tiers are not added together.
+5. A participant who loses is removed from the lane sequence under FB-DEC-02 and cannot continue accumulating wins in that same lane sequence.
 
-### 7.1 Questions requiring owner arbitration or further evidence
+### 7.1 Explicitly pending
 
-- Should FB-DEC-04 approve only the functional mechanism while leaving numeric calibration pending?
-- Should the 2024 in-game hint table be retained as a historical candidate only, pending a current Global/European screenshot or controlled replay?
-- Is the counter reset at the start of each daily confrontation (Wednesday, Thursday, Friday)?
-- Does the active tier replace the previous tier, or are reductions cumulative?
-- At what exact boundary is the new tier applied to the next CombatInstance?
-- Does the reduction affect only effective ATK and DEF, or are other derived attributes involved?
-- Does the modifier operate on base stats, post-aggregation stats, or another stage in the calculation pipeline?
+- Current Global/European numeric thresholds and percentages.
+- Whether the historical Japanese table (3/5/7/10+ wins = 30/50/80/99%) still applies to the target client. These values remain historical evidence only and are not normative.
+- Reset or persistence across Wednesday/Thursday/Friday daily confrontations.
+- Reset or persistence across lane reassignment or separate event instances.
+- Exact materialization boundary for the debuff state, beyond the approved requirement that it affects subsequent combat participation and not the completed duel.
+- Whether ATK/DEF reductions apply to base attributes, aggregated effective attributes, or another calculation stage.
+- Interaction with other mode modifiers, temporary effects, snapshots, modifier groups, and priorities.
 
-### 7.2 Recommended audit position
+The 2024 in-game hint remains the strongest historical numerical evidence, but sources conflict: AppMedia reports 90% at 10 wins, while a community reference gives different thresholds. Current Global/European calibration has not been verified. No numeric value may be hard-coded as an approved V1 rule solely on the basis of FB-DEC-04.
 
-Approve the mechanism concept separately from numerical calibration. Keep the 3/5/7/10+ and 30/50/80/99 values as the best-supported historical in-game table, but do not hard-code them for V1 until current Global/European behavior is verified. Do not import the 15%/25% values from Age of Discovery or other PvP modes.
+### 7.2 Architectural boundary
 
-No new normative rule is created by this research draft.
+The lane orchestration must maintain participant-scoped consecutive-win state for the active lane sequence and make the active ATK/DEF debuff available to subsequent CombatInstances after the relevant threshold is reached.
+
+The Modifier & Snapshot Engine integration, modifier group/priority, calculation stage, and persistence representation remain subject to separate audits and decisions.
+
+FB-DEC-04 creates no schema field, OutcomeKind, PayloadType, PayloadSchemaVersion, ModePolicyId, or storage contract.
