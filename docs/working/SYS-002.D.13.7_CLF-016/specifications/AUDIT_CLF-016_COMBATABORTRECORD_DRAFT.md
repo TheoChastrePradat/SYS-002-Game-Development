@@ -8,7 +8,7 @@
 **Implémentation :** `not_started`  
 **Tests :** `not_executed`
 
-> Cet audit a été arbitré par le propriétaire le 16 décembre 2026 : les huit décisions ABR-DEC-01 à ABR-DEC-08 sont approuvées sans réserve. Les recommandations ABR-AUD-001 à ABR-AUD-008 sont acceptées et intégrées dans le schéma de données draft 0.4. La revue de cohérence post-intégration du schéma reste à effectuer. Les décisions déjà approuvées sur le modèle B, la séparation `ABORTED` / `CombatOutcome`, les transactions TX-01 à TX-05 et CP-DEC-01 à CP-DEC-08 sont préservées.
+> Cet audit a été arbitré par le propriétaire le 16 décembre 2026 : les huit décisions ABR-DEC-01 à ABR-DEC-08 sont approuvées sans réserve. Les recommandations ABR-AUD-001 à ABR-AUD-008 sont acceptées et intégrées dans le schéma de données draft 0.4. La revue de cohérence post-intégration du schéma est passée (révision 0.5). Les décisions déjà approuvées sur le modèle B, la séparation `ABORTED` / `CombatOutcome`, les transactions TX-01 à TX-05 et CP-DEC-01 à CP-DEC-08 sont préservées.
 >
 > **Révision 0.3 :** formalisation de l'arbitrage propriétaire ABR-DEC-01 à ABR-DEC-08, approbation des invariants ABR-INV-011 à ABR-INV-019 et ABR-INV-021 à ABR-INV-025, et intégration dans le schéma de données. ABR-INV-020 demeure hérité de CP-INV-023 approuvé. La révision ne clôt pas la revue de cohérence et n'autorise ni implémentation ni tests.
 >
