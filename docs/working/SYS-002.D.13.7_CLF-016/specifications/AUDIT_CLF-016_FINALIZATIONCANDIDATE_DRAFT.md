@@ -1,0 +1,128 @@
+# SYS-002.D.13.7 — CLF-016
+## Audit 04 — FinalizationCandidate
+**Audit version:** 0.1  
+**Status:** draft_under_review  
+**Owner arbitration:** pending  
+**Implementation:** not_started  
+**Tests:** not_executed
+
+## 1. Scope and baseline
+
+This audit reviews `FinalizationCandidate` against the approved `CLF-006` sequence, the approved `TerminalStateSnapshot` draft 0.5, and `CLF-016-R06`'s recoverable finalization boundary.
+
+The current schema defines:
+- `CandidateId`, `CombatId`, `FinalizationId`;
+- `TerminalStateSnapshotId`;
+- `OutcomeKind`, `ModePolicyId`, `ModePolicyVersion`, `RulesetVersion`;
+- `ResultVersionCandidate`, `OutcomePayload`, `CalculationProfileVersion`;
+- `CandidateHash`, `CreatedAtUtc`.
+
+The current invariants FC-INV-001 to FC-INV-008 already establish same-combat/finalization linkage, prohibit `ABORTED`, restrict calculation to the referenced snapshot and explicit versions, require immutability/idempotence for a durable candidate, prohibit public/settlement exposure, and preserve the candidate result version at final commit.
+
+## 2. Architectural boundary
+
+Under approved CLF-006, the outcome is determined at step 4 exclusively from the immutable `TerminalStateSnapshot` captured at step 3. Cancellation of unstarted independent operations and logical cleanup occur later at steps 5 and 6. The candidate must therefore be fully determined from the committed snapshot and pinned semantic/calculation versions; it must not read mutable runtime state after capture.
+
+`FinalizationCandidate` is durable internal state, not a public result. It cannot authorize `COMBAT_FINALIZED`, `FINALIZED`, settlement, rewards, progression, or external side effects. Publication occurs only through the approved `FinalCommit` boundary.
+
+## 3. Findings
+
+| ID | Finding | Risk |
+|---|---|---|
+| FC-AUD-001 | Candidate identity/idempotence needs a complete conflict rule | Duplicate or divergent provisional outcomes |
+| FC-AUD-002 | Snapshot reference is by ID only | Candidate may not independently prove which immutable snapshot content it consumed |
+| FC-AUD-003 | Semantic policy versions are incomplete/ambiguous | Same snapshot may be evaluated under different outcome semantics |
+| FC-AUD-004 | OutcomePayload discriminator and schema constraints are underspecified | Ambiguous payload interpretation or implicit defaults |
+| FC-AUD-005 | `ResultVersionCandidate` semantics are not fully defined | Version allocation drift between candidate and final result |
+| FC-AUD-006 | Candidate hash canonicalization and coverage are underspecified | Inconsistent integrity verification |
+| FC-AUD-007 | Candidate persistence and finalization cursor need one atomic boundary | Crash can repeat or skip outcome determination |
+
+## 4. Owner decisions proposed
+
+### FC-DEC-01 — Identity and idempotence
+
+Proposed:
+- At most one canonical durable candidate per `FinalizationId`.
+- `CandidateId` is stable for the logical candidate.
+- A retry with the same finalization, snapshot and semantic/calculation versions returns the existing candidate.
+- The same candidate identity with different canonical content is an integrity conflict.
+- A different candidate under the same `FinalizationId` is prohibited unless a separately approved migration/recalculation protocol exists.
+
+Recommendation: accept.
+
+### FC-DEC-02 — Exact snapshot pin
+
+Retain `TerminalStateSnapshotId` and add `TerminalStateSnapshotHash` copied from the committed snapshot. Candidate creation must verify the snapshot hash before calculation. The pair identifies the exact immutable input; the candidate cannot be rebound to another snapshot or a later runtime state.
+
+Recommendation: accept.
+
+### FC-DEC-03 — Semantic and calculation version envelope
+
+Retain `ModePolicyId`, `ModePolicyVersion`, and `RulesetVersion`. Add `OutcomeDeterminationPolicyVersion` only when it is distinct from the mode policy version, and preserve the snapshot's configuration identity through the pinned snapshot reference rather than duplicating it. `CalculationProfileVersion` identifies the deterministic calculation profile/algorithm and is not interchangeable with semantic policy version.
+
+All references must resolve to immutable versions. Unknown or incompatible versions block candidate calculation unless an explicitly approved compatibility/migration contract exists.
+
+Recommendation: accept.
+
+### FC-DEC-04 — Strict outcome payload
+
+Make `OutcomePayload` a strictly discriminated, versioned typed payload with an explicit `PayloadSchemaVersion`, `PayloadType`, and payload body. Its discriminator must be consistent with `OutcomeKind`, `ModePolicyId`, and the applicable policy versions. Each mode defines required fields, validation, canonicalization, and unknown/missing-field behavior. No implicit default may change the result. `ABORTED` remains forbidden as an `OutcomeKind`.
+
+Recommendation: accept.
+
+### FC-DEC-05 — ResultVersionCandidate semantics
+
+Define `ResultVersionCandidate` as the exact `ResultVersion` value proposed for the eventual `CombatResult`, not as the candidate schema version or a count of recalculation attempts. It is fixed when the canonical candidate is committed and must be copied unchanged into `CombatResult` during `FinalCommit`. No public version allocation or side effect occurs before final commit.
+
+Recommendation: accept.
+
+### FC-DEC-06 — Canonical integrity
+
+Add `CanonicalizationVersion`. `CandidateHash` covers the candidate identity, exact snapshot ID/hash, outcome kind and payload, semantic policy versions, calculation profile version, and `ResultVersionCandidate`. The hash field itself and audit-only `CreatedAtUtc` are excluded. Verification is mandatory before final commit consumes the candidate. The concrete hash algorithm is inherited from the single global integrity contract or explicitly identified there; this audit does not select one.
+
+Recommendation: accept.
+
+### FC-DEC-07 — Atomic candidate commit and visibility
+
+`FinalizationCandidateCommit` atomically persists the immutable candidate, its commit identity, and the durable finalization-step cursor/status for CLF-006 step 4. Before commit, no partial candidate is authoritative. After commit, retries return the same candidate. Candidate persistence does not publish `COMBAT_FINALIZED`, set `FINALIZED`, or authorize external side effects. The commit is idempotent and fenced by the active writer epoch.
+
+Recommendation: accept.
+
+## 5. Proposed invariants
+
+The following invariants are proposed only; they are not ratified until owner arbitration.
+
+- **FC-INV-009:** At most one canonical durable candidate exists per `FinalizationId`.
+- **FC-INV-010:** A retry with the same finalization, snapshot and version envelope returns the same candidate identity and hash.
+- **FC-INV-011:** Reuse of a candidate identity with different canonical content is an integrity conflict and cannot overwrite the candidate.
+- **FC-INV-012:** Candidate creation references the exact committed `TerminalStateSnapshotId` and matching `TerminalStateSnapshotHash`.
+- **FC-INV-013:** Candidate calculation reads only the committed snapshot and the exact immutable semantic/calculation versions it references.
+- **FC-INV-014:** Unknown or incompatible semantic/calculation versions block candidate calculation.
+- **FC-INV-015:** Outcome payload discriminator, schema and body conform exactly to the selected mode and outcome kind.
+- **FC-INV-016:** Missing or unknown outcome fields never receive implicit defaults that alter the result.
+- **FC-INV-017:** `ABORTED` is never a candidate `OutcomeKind`.
+- **FC-INV-018:** `ResultVersionCandidate` is fixed at candidate commit and copied unchanged into `CombatResult` by `FinalCommit`.
+- **FC-INV-019:** Candidate hash uses a deterministic canonical representation identified by `CanonicalizationVersion`.
+- **FC-INV-020:** Candidate hash verification succeeds before `FinalCommit` consumes the candidate.
+- **FC-INV-021:** Candidate persistence and the CLF-006 step-4 finalization cursor are committed atomically.
+- **FC-INV-022:** A committed candidate is immutable and is never recalculated from post-snapshot runtime state.
+- **FC-INV-023:** Candidate existence alone cannot publish a result, terminal event, settlement, reward, progression update, or external side effect.
+
+## 6. Open coherence checks
+
+Before schema integration:
+1. Confirm the exact meaning of `ResultVersionCandidate` against the existing `CombatResult` schema.
+2. Verify whether `OutcomePayload` fields are already defined by any approved mode contracts; do not invent mode-specific fields.
+3. Confirm that `CalculationProfileVersion` identifies deterministic calculation semantics and can be resolved immutably.
+4. Confirm the candidate commit boundary is compatible with CLF-006 step 4 and `CLF-016-R06` recovery.
+5. Ensure the candidate hash uses the same canonicalization/integrity policy as `TerminalStateSnapshot` without duplicating an algorithm definition.
+
+## 7. Status
+
+- Audit findings: documented.
+- FC-DEC-01 to FC-DEC-07: proposed; owner arbitration pending.
+- FC-INV-009 to FC-INV-023: proposed; not ratified.
+- Schema integration: not performed.
+- Coherence review: pending.
+- Implementation: not_started.
+- Tests: not_executed.
