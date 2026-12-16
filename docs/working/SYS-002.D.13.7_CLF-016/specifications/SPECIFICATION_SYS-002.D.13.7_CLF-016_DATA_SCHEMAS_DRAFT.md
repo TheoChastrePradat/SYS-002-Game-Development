@@ -308,7 +308,7 @@ CombatAbortRecord
 
 **Dernier point durable vérifié**
 
-- `VerificationStatus = VERIFIED` exige `RecoveryBaseKind = CHECKPOINT` ou `FULL_REPLAY`, un `SourceRecoveryAttemptId`, une `BoundaryKind` et une `JournalPosition` vérifiées. `SourceRecoveryAttemptId` doit correspondre à exactement une entrée de `RecoveryAttempts` dont `RecoveryPath` correspond à `RecoveryBaseKind`.
+- `VerificationStatus = VERIFIED` exige `RecoveryBaseKind = CHECKPOINT` ou `FULL_REPLAY`, un `SourceRecoveryAttemptId`, une `BoundaryKind` et une `JournalPosition` vérifiées. `SourceRecoveryAttemptId` doit correspondre à exactement une entrée de `RecoveryAttempts` dont `RecoveryPath` correspond à `RecoveryBaseKind`. Pour `CHECKPOINT`, le checkpoint source et sa séquence doivent également correspondre à ceux de cette tentative ; pour `FULL_REPLAY`, la tentative porte l'ensemble d'entrées et la borne de flux qui fondent le point vérifié.
 - `RecoveryBaseKind = CHECKPOINT` exige `SourceCheckpointId` et `SourceCheckpointSequence`, qui identifient le checkpoint exact ; `SourceRecoveryAttemptId` référence la tentative `CHECKPOINT_RESTORE` qui a établi sa frontière vérifiée.
 - `RecoveryBaseKind = FULL_REPLAY` interdit toute référence de checkpoint et exige `SourceRecoveryAttemptId`, qui désigne exactement une entrée `RecoveryAttempts` avec `RecoveryPath = FULL_REPLAY` et qui a établi le préfixe vérifié. Cette tentative part de `GENESIS` et référence l'ensemble d'entrées immuable ainsi que la borne exacte du flux de commandes.
 - `GENESIS` exige l'absence de `LastDurableTransactionId` et de `LastDurableCommitSequence`, avec `JournalPosition.PositionKind = EMPTY`.
@@ -318,7 +318,7 @@ CombatAbortRecord
 
 **Évaluations des checkpoints**
 
-- Chaque évaluation appartient à une tentative `CHECKPOINT_RESTORE` identifiée par `RecoveryAttemptId`.
+- Chaque évaluation référence une tentative `CHECKPOINT_RESTORE` existante par `RecoveryAttemptId` ; son `CheckpointId` et sa `CheckpointSequence` correspondent au checkpoint source de cette tentative.
 - `EvaluationOrdinal` est strictement croissant dans le dossier ; l'examen suit la politique de fallback par `CheckpointSequence` décroissante.
 - Une évaluation `ACCEPTED` exige les empreintes déclarée et calculée, présentes et égales ; `RejectionCode` est absent.
 - Une évaluation `REJECTED` exige `RejectionCode`. Une empreinte absente doit être expliquée par ce code ; une absence de preuve ne vaut jamais validation.
