@@ -1,8 +1,8 @@
 # SYS-002.D.13.7 — CLF-016
 ## Audit 04 — FinalizationCandidate
-**Audit version:** 0.4  
+**Audit version:** 0.5  
 **Status:** owner_arbitration_in_progress  
-**Owner arbitration:** FC-DEC-01 to FC-DEC-03 approved; FC-DEC-04 to FC-DEC-07 pending  
+**Owner arbitration:** FC-DEC-01 to FC-DEC-04 approved; FC-DEC-05 to FC-DEC-07 pending  
 **Implementation:** not_started  
 **Tests:** not_executed
 
@@ -78,9 +78,14 @@ Approved:
 
 ### FC-DEC-04 — Strict outcome payload
 
-Make `OutcomePayload` a strictly discriminated, versioned typed payload with an explicit `PayloadSchemaVersion`, `PayloadType`, and payload body. Its discriminator must be consistent with `OutcomeKind`, `ModePolicyId`, and the applicable policy versions. Each mode defines required fields, validation, canonicalization, and unknown/missing-field behavior. No implicit default may change the result. `ABORTED` remains forbidden as an `OutcomeKind`.
+**Decision: APPROVED without reservation.** Owner confirmation received. The following requirements are accepted as normative within this audit scope.
 
-Recommendation: accept.
+Approved:
+- `OutcomePayload` is a strictly discriminated, versioned typed payload with explicit `PayloadType`, `PayloadSchemaVersion`, and `PayloadBody`.
+- The payload discriminator and schema must be consistent with `OutcomeKind`, `ModePolicyId`, `ModePolicyVersion`, and `OutcomeDeterminationPolicyVersion` when present.
+- Each mode contract defines required fields, allowed types, validation constraints, canonicalization rules, and behavior for unknown or missing fields.
+- A missing required field, unknown/incompatible field, or invalid discriminator/schema relationship blocks candidate validation; no implicit default may alter the outcome.
+- `ABORTED` remains exclusively a lifecycle status and is forbidden as `OutcomeKind`.
 
 ### FC-DEC-05 — ResultVersionCandidate semantics
 
@@ -102,7 +107,7 @@ Recommendation: accept.
 
 ## 5. Proposed invariants
 
-FC-INV-009 to FC-INV-011 are approved as the direct invariants of FC-DEC-01. FC-INV-012 is approved as the direct invariant of FC-DEC-02. FC-INV-013, FC-INV-014, FC-INV-024 and FC-INV-025 are approved as the direct invariants of FC-DEC-03. FC-INV-015 to FC-INV-023 remain proposed and are not ratified until their respective owner decisions are accepted.
+FC-INV-009 to FC-INV-011 are approved as the direct invariants of FC-DEC-01. FC-INV-012 is approved as the direct invariant of FC-DEC-02. FC-INV-013, FC-INV-014, FC-INV-024 and FC-INV-025 are approved as the direct invariants of FC-DEC-03. FC-INV-015, FC-INV-016, FC-INV-017 and FC-INV-026 to FC-INV-028 are approved as the direct invariants of FC-DEC-04. FC-INV-018 to FC-INV-023 remain proposed and are not ratified until their respective owner decisions are accepted.
 
 - **FC-INV-009 (APPROVED):** At most one canonical durable candidate exists per `FinalizationId`.
 - **FC-INV-010 (APPROVED):** A retry with the same finalization, snapshot and version envelope returns the same candidate identity and hash.
@@ -110,9 +115,9 @@ FC-INV-009 to FC-INV-011 are approved as the direct invariants of FC-DEC-01. FC-
 - **FC-INV-012 (APPROVED):** Candidate creation references the exact committed `TerminalStateSnapshotId` and matching `TerminalStateSnapshotHash`.
 - **FC-INV-013 (APPROVED):** Candidate calculation reads only the committed snapshot and the exact immutable semantic/calculation versions it references.
 - **FC-INV-014 (APPROVED):** Unknown or incompatible semantic/calculation versions block candidate calculation, unless an explicitly approved, versioned compatibility/migration contract applies.
-- **FC-INV-015:** Outcome payload discriminator, schema and body conform exactly to the selected mode and outcome kind.
-- **FC-INV-016:** Missing or unknown outcome fields never receive implicit defaults that alter the result.
-- **FC-INV-017:** `ABORTED` is never a candidate `OutcomeKind`.
+- **FC-INV-015 (APPROVED):** Outcome payload discriminator, schema and body conform exactly to the selected mode and outcome kind and applicable policy versions.
+- **FC-INV-016 (APPROVED):** Missing or unknown outcome fields never receive implicit defaults that alter the result; missing required or incompatible fields block validation.
+- **FC-INV-017 (APPROVED):** `ABORTED` is never a candidate `OutcomeKind` and remains exclusively a lifecycle status.
 - **FC-INV-018:** `ResultVersionCandidate` is fixed at candidate commit and copied unchanged into `CombatResult` by `FinalCommit`.
 - **FC-INV-019:** Candidate hash uses a deterministic canonical representation identified by `CanonicalizationVersion`.
 - **FC-INV-020:** Candidate hash verification succeeds before `FinalCommit` consumes the candidate.
@@ -121,6 +126,9 @@ FC-INV-009 to FC-INV-011 are approved as the direct invariants of FC-DEC-01. FC-
 - **FC-INV-023:** Candidate existence alone cannot publish a result, terminal event, settlement, reward, progression update, or external side effect.
 - **FC-INV-024 (APPROVED):** Semantic versions (`ModePolicyVersion`, independent `OutcomeDeterminationPolicyVersion`, `RulesetVersion`) are distinct from `CalculationProfileVersion`, which identifies the deterministic algorithmic profile.
 - **FC-INV-025 (APPROVED):** Later updates to a policy or calculation profile never retroactively change the references or content of a committed candidate.
+- **FC-INV-026 (APPROVED):** Every outcome payload declares an explicit `PayloadType` and immutable `PayloadSchemaVersion`.
+- **FC-INV-027 (APPROVED):** Any incompatibility among payload type/schema/body, outcome kind, mode policy, or applicable policy versions blocks candidate validation.
+- **FC-INV-028 (APPROVED):** Payload canonicalization is deterministic and conforms to the declared payload schema version and its mode contract.
 
 ## 6. Open coherence checks
 
@@ -134,10 +142,10 @@ Before schema integration:
 ## 7. Status
 
 - Audit findings: documented.
-- FC-DEC-01 to FC-DEC-03: approved without reservation.
-- FC-DEC-04 to FC-DEC-07: proposed; owner arbitration pending.
-- FC-INV-009 to FC-INV-014 and FC-INV-024 to FC-INV-025: approved.
-- FC-INV-015 to FC-INV-023: proposed; not ratified.
+- FC-DEC-01 to FC-DEC-04: approved without reservation.
+- FC-DEC-05 to FC-DEC-07: proposed; owner arbitration pending.
+- FC-INV-009 to FC-INV-017 and FC-INV-024 to FC-INV-028: approved.
+- FC-INV-018 to FC-INV-023: proposed; not ratified.
 - Schema integration: not performed.
 - Coherence review: pending.
 - Implementation: not_started.
