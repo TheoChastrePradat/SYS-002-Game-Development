@@ -1,7 +1,7 @@
 # SYS-002.D.13.7 — CLF-016
 ## Spécification des schémas de données — Recoverable Execution
 
-**Version du document :** draft 0.8  
+**Version du document :** draft 0.9  
 **Date :** 16 décembre 2026  
 **Statut :** `draft_under_review`  
 **Structure contractuelle R01–R07 :** `approved`  
@@ -14,7 +14,7 @@
 **Implémentation :** `not_started`  
 **Tests :** `not_executed`
 
-> Ce document propose les contrats de données logiques des cinq structures identifiées dans l'audit CLF-016. Il ne choisit aucune technologie de stockage, aucun format binaire, aucune bibliothèque cryptographique ni aucun type propre à un langage. La révision 0.8 intègre FC-DEC-04 et les invariants FC-INV-015 à FC-INV-017 et FC-INV-026 à FC-INV-028, approuvés sans réserve le 16 décembre 2026. `OutcomePayload` est désormais un payload strictement discriminé et versionné, cohérent avec l'issue, le mode et les versions de politique applicables. La révision conserve les décisions FC-DEC-01 à FC-DEC-03 et leurs invariants approuvés. `OutcomeDeterminationPolicyVersion` est représentée explicitement dans le schéma lorsqu'elle est indépendante. La revue de cohérence de `FinalizationCandidate` reste à effectuer après arbitrage des décisions restantes. La révision 0.5 intègre les sept décisions `TSS-DEC-01` à `TSS-DEC-07` et les invariants `TSS-INV-009` à `TSS-INV-023`, approuvés sans réserve le 16 décembre 2026 ; la revue de cohérence du schéma terminal est passée contre la séquence CLF-006 approuvée. La révision 0.5 conserve l'intégration des huit décisions propriétaire `CP-DEC-01` à `CP-DEC-08` et intègre les huit décisions `ABR-DEC-01` à `ABR-DEC-08`, approuvées sans réserve le 16 décembre 2026. `CombatAbortRecord` a passé sa revue de cohérence post-intégration ; `CombatCheckpoint` reste soumis à sa propre revue de cohérence ; `FinalizationCandidate` et `CombatResult` restent à auditer.
+> Ce document propose les contrats de données logiques des cinq structures identifiées dans l'audit CLF-016. Il ne choisit aucune technologie de stockage, aucun format binaire, aucune bibliothèque cryptographique ni aucun type propre à un langage. La révision 0.9 intègre FC-DEC-05 et l'invariant FC-INV-018, approuvés sans réserve le 16 décembre 2026. `ResultVersionCandidate` désigne la valeur exacte proposée pour `CombatResult.ResultVersion`, est fixée à `CandidateCommit` et est copiée sans modification par `FinalCommit` ; une reprise ne peut pas l'incrémenter. La révision conserve les décisions FC-DEC-01 à FC-DEC-04 et leurs invariants approuvés. La revue de cohérence de `FinalizationCandidate` reste à effectuer après arbitrage des décisions restantes. La révision 0.5 intègre les sept décisions `TSS-DEC-01` à `TSS-DEC-07` et les invariants `TSS-INV-009` à `TSS-INV-023`, approuvés sans réserve le 16 décembre 2026 ; la revue de cohérence du schéma terminal est passée contre la séquence CLF-006 approuvée. La révision 0.5 conserve l'intégration des huit décisions propriétaire `CP-DEC-01` à `CP-DEC-08` et intègre les huit décisions `ABR-DEC-01` à `ABR-DEC-08`, approuvées sans réserve le 16 décembre 2026. `CombatAbortRecord` a passé sa revue de cohérence post-intégration ; `CombatCheckpoint` reste soumis à sa propre revue de cohérence ; `FinalizationCandidate` et `CombatResult` restent à auditer.
 
 ## 1. Objet et périmètre
 
@@ -569,6 +569,7 @@ FinalizationCandidate
 | `FC-INV-015` | Le discriminateur, le schéma et le corps du payload sont conformes au mode, à l'issue et aux versions de politique applicables. |
 | `FC-INV-016` | Aucun champ manquant ou inconnu ne reçoit de valeur/interprétation implicite susceptible de modifier le résultat ; un champ obligatoire absent ou incompatible bloque la validation. |
 | `FC-INV-017` | `ABORTED` n'est jamais un `OutcomeKind` de candidat et reste exclusivement un statut de cycle de vie. |
+| `FC-INV-018` | `ResultVersionCandidate` est fixé et immuable à `CandidateCommit`, désigne la valeur exacte de `CombatResult.ResultVersion` et est copié sans modification par `FinalCommit` ; une reprise ne peut pas l'incrémenter et aucune allocation/publication de version publique ni aucun effet externe n'intervient avant `FinalCommit`. |
 | `FC-INV-024` | Les versions sémantiques (`ModePolicyVersion`, `OutcomeDeterminationPolicyVersion` lorsqu'elle est distincte, `RulesetVersion`) sont identifiées séparément de `CalculationProfileVersion`, qui identifie le profil algorithmique déterministe. |
 | `FC-INV-025` | La publication ou mise à jour ultérieure d'une politique ou d'un profil ne modifie jamais rétroactivement les références ni le contenu d'un candidat committé. |
 | `FC-INV-026` | Chaque payload déclare explicitement un `PayloadType` et un `PayloadSchemaVersion` immuable. |
@@ -581,7 +582,9 @@ L'enveloppe de versions du candidat distingue les références sémantiques (`Mo
 
 Le payload du résultat est représenté par `PayloadType`, `PayloadSchemaVersion` et `PayloadBody`. Le type et la version de schéma sont obligatoires, immuables et compatibles avec `OutcomeKind`, `ModePolicyId` / `ModePolicyVersion` et `OutcomeDeterminationPolicyVersion` lorsqu'elle existe. Les contrats de mode définissent les champs requis, types permis, contraintes, canonicalisation et traitement des champs inconnus ou absents. Une incompatibilité ou l'absence d'un champ requis bloque la validation ; aucun défaut implicite ne peut changer l'issue. `ABORTED` reste exclu de `OutcomeKind`.
 
-La règle proposée est un seul candidat canonique par `FinalizationId`. Une tentative de recalcul avec un autre profil sous la même finalisation constitue un conflit, sauf procédure de migration explicitement approuvée. La définition exacte de `ResultVersionCandidate` reste à valider.
+`ResultVersionCandidate` est la valeur exacte proposée pour `CombatResult.ResultVersion`, et non une version de schéma du candidat ni un compteur de tentatives de calcul/récupération. Elle est fixée et immuable lors de `CandidateCommit`, puis copiée sans changement dans `CombatResult.ResultVersion` par `FinalCommit`. Les reprises et répétitions de traitement ne l'incrémentent pas. Aucun résultat ni allocation de version publique, ni effet externe, n'est publié avant `FinalCommit`. La politique qui détermine la valeur numérique à proposer et son éventuelle relation avec une version globale reste hors du périmètre de FC-DEC-05.
+
+La règle est un seul candidat canonique par `FinalizationId`. Une tentative de recalcul avec un autre profil sous la même finalisation constitue un conflit, sauf procédure de migration explicitement approuvée.
 
 ## 7. `CombatResult`
 
@@ -719,9 +722,9 @@ Ce brouillon ne décide pas :
 | `TerminalStateSnapshot` draft 0.5 | `coherence_review_passed` |
 | Décisions TSS-DEC-01 à TSS-DEC-07 | `approved` |
 | Invariants TSS-INV-009 à TSS-INV-023 | `approved` |
-| `FinalizationCandidate` draft 0.8 | `owner_decisions_partially_approved; strict_payload_integrated; coherence_review_pending` |
-| FC-DEC-01 à FC-DEC-04 | `approved` |
-| FC-INV-009 à FC-INV-017 et FC-INV-024 à FC-INV-028 | `approved` |
+| `FinalizationCandidate` draft 0.9 | `owner_decisions_partially_approved; strict_payload_integrated; result_version_semantics_integrated; coherence_review_pending` |
+| FC-DEC-01 à FC-DEC-05 | `approved` |
+| FC-INV-009 à FC-INV-018 et FC-INV-024 à FC-INV-028 | `approved` |
 | `CombatResult` | `pending_audit` |
 | CP-INV-013 à CP-INV-025 | `approved` |
 | Invariants inter-structures hors checkpoint | `proposed_not_ratified` |
