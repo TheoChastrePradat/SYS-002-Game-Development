@@ -1,6 +1,6 @@
 # SYS-002.D.13.7 — CLF-016
 ## Audit 04 — FinalizationCandidate
-**Audit version:** 0.8  
+**Audit version:** 0.9  
 **Status:** owner_arbitration_complete; coherence_review_pending  
 **Owner arbitration:** FC-DEC-01 to FC-DEC-07 approved without reservation  
 **Implementation:** not_started  
@@ -36,6 +36,9 @@ Under approved CLF-006, the outcome is determined at step 4 exclusively from the
 | FC-AUD-005 | `ResultVersionCandidate` semantics are not fully defined | Version allocation drift between candidate and final result; **resolved by approved FC-DEC-05 / FC-INV-018** |
 | FC-AUD-006 | Candidate hash canonicalization and coverage are underspecified | Resolved by approved FC-DEC-06 / FC-INV-019 and FC-INV-020 |
 | FC-AUD-007 | Candidate persistence and finalization cursor need one atomic boundary | Resolved by approved FC-DEC-07 / FC-INV-021 to FC-INV-023 |
+| FC-AUD-008 | Candidate snapshot-hash reference is not mapped to the snapshot schema's integrity field | `FinalizationCandidate.TerminalStateSnapshotHash` has no explicit mapping to `TerminalStateSnapshot.PayloadHash` |
+| FC-AUD-009 | Durable candidate-commit identity is not represented unambiguously | FC-DEC-07 requires a durable commit identity, but the schema does not state whether `CandidateId` is that idempotency identity or a separate commit ID is required |
+| FC-AUD-010 | Mode-specific outcome payload schema provenance is not traced | The shared candidate envelope is defined, but the approved per-mode output payload schemas are not referenced in this audit; snapshot `ModeOutcomeInputs` is a distinct input payload |
 
 ## 4. Owner decisions and approved dispositions
 
@@ -144,21 +147,32 @@ FC-INV-009 to FC-INV-011 are approved as the direct invariants of FC-DEC-01. FC-
 - **FC-INV-027 (APPROVED):** Any incompatibility among payload type/schema/body, outcome kind, mode policy, or applicable policy versions blocks candidate validation.
 - **FC-INV-028 (APPROVED):** Payload canonicalization is deterministic and conforms to the declared payload schema version and its mode contract.
 
-## 6. Post-integration coherence checks
+## 6. Post-integration coherence review
 
-The owner-approved decisions and invariants are integrated in the working schema draft. The following cross-contract checks remain open before `FinalizationCandidate` can pass coherence review:
-1. Verify structural consistency between `FinalizationCandidate.ResultVersionCandidate`, `CombatResult.ResultVersion`, and the `FinalCommit` copy contract; FC-DEC-05 has approved the semantic meaning, while cross-schema coherence remains to be checked.
-2. Verify whether `OutcomePayload` fields are already defined by any approved mode contracts; do not invent mode-specific fields.
-3. Confirm that `CalculationProfileVersion` identifies deterministic calculation semantics and can be resolved immutably.
-4. Confirm the candidate commit boundary is compatible with CLF-006 step 4 and `CLF-016-R06` recovery.
-5. Ensure the candidate hash uses the same canonicalization/integrity policy as `TerminalStateSnapshot` without duplicating an algorithm definition.
+The following checks have been performed against the working data-schema draft 1.1 and the recoverable-execution draft 0.5. No owner-approved decision or invariant is reopened by this review.
+
+### 6.1 Passed checks
+
+1. **Result-version continuity — PASS.** `FinalizationCandidate.ResultVersionCandidate` and `CombatResult.ResultVersion` are both `PositiveInteger`. FC-INV-018 requires the candidate value to be copied unchanged by `FinalCommit`; CR-INV-009 preserves the result version for the downstream CLF-008 idempotency key. The semantic and structural contracts are compatible.
+2. **Calculation profile — PASS.** FC-INV-013, FC-INV-014, FC-INV-024 and FC-INV-025 distinguish the deterministic algorithmic `CalculationProfileVersion` from semantic policy versions, require immutable resolution, and prohibit retroactive mutation.
+3. **Finalization sequence and recovery — PASS.** The approved CLF-006 sequence determines the candidate at step 4, after the immutable snapshot at step 3 and before cancellation/cleanup at steps 5–6; `FinalCommit` remains step 7. FC-DEC-07 makes the step-4 candidate and its durable cursor atomic, idempotent and fenced. This is consistent with the recoverable-execution R06 requirement that each finalization step have stable identity, durable state and idempotent recovery.
+4. **Shared integrity-policy boundary — PASS at logical-contract level.** `TerminalStateSnapshot` and `FinalizationCandidate` each declare a record-specific `CanonicalizationVersion` and a content hash (`PayloadHash` and `CandidateHash`, respectively). Both defer the concrete cryptographic algorithm to the single global integrity contract; neither introduces a competing algorithm definition. The global integrity contract and physical encoding remain pending specification and are not claimed as implemented.
+
+### 6.2 Open coherence findings
+
+5. **Snapshot hash field mapping — OPEN (FC-AUD-008).** The snapshot schema exposes `PayloadHash`; the candidate schema exposes `TerminalStateSnapshotHash`. The latter is not explicitly defined as a copied value of the former. The exact mapping must be approved before FC-INV-012 can be considered structurally closed. Do not add a second hash field to the snapshot by inference.
+6. **Candidate commit identity — OPEN (FC-AUD-009).** FC-DEC-07 requires a durable commit identity, while FC-DEC-01 defines a stable `CandidateId`. The schema does not explicitly state whether `CandidateId` is the idempotency/commit identity for `FinalizationCandidateCommit`, or whether a distinct `CandidateCommitId` is required. This mapping must be explicit; do not introduce a second identifier silently.
+7. **Mode-specific outcome payload traceability — OPEN (FC-AUD-010).** The candidate's `OutcomePayload` is the calculated result payload. The snapshot's `ModeOutcomeInputs` is an input payload and is not interchangeable with it. The shared envelope is specified, but the approved mode contracts defining each output payload type/schema must be referenced and checked. No mode-specific body fields are invented in CLF-016.
+
+The three open findings are documentation/contract-coherence gaps discovered after owner arbitration. They do not revoke FC-DEC-01 to FC-DEC-07 or FC-INV-009 to FC-INV-028.
 
 ## 7. Status
 
-- Audit findings: documented.
+- Audit findings FC-AUD-001 to FC-AUD-007: resolved by approved decisions.
+- FC-AUD-008 to FC-AUD-010: open targeted coherence findings.
 - FC-DEC-01 to FC-DEC-07: approved without reservation.
 - FC-INV-009 to FC-INV-028: approved.
 - Schema integration: complete for all owner-approved FC decisions and invariants in working schema draft 1.1.
-- Coherence review: pending; the cross-contract checks in section 6 remain open.
+- Coherence review: partially passed; final closure is pending the three targeted findings in section 6.2.
 - Implementation: not_started.
 - Tests: not_executed.
