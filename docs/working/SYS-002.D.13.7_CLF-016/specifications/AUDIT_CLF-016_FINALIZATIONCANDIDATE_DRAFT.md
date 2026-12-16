@@ -1,8 +1,8 @@
 # SYS-002.D.13.7 — CLF-016
 ## Audit 04 — FinalizationCandidate
-**Audit version:** 0.6  
+**Audit version:** 0.7  
 **Status:** owner_arbitration_in_progress  
-**Owner arbitration:** FC-DEC-01 to FC-DEC-05 approved; FC-DEC-06 to FC-DEC-07 pending  
+**Owner arbitration:** FC-DEC-01 to FC-DEC-06 approved; FC-DEC-07 pending  
 **Implementation:** not_started  
 **Tests:** not_executed
 
@@ -100,9 +100,15 @@ Approved:
 
 ### FC-DEC-06 — Canonical integrity
 
-Add `CanonicalizationVersion`. `CandidateHash` covers the candidate identity, exact snapshot ID/hash, outcome kind and payload, semantic policy versions, calculation profile version, and `ResultVersionCandidate`. The hash field itself and audit-only `CreatedAtUtc` are excluded. Verification is mandatory before final commit consumes the candidate. The concrete hash algorithm is inherited from the single global integrity contract or explicitly identified there; this audit does not select one.
+**Decision: APPROVED without reservation.** Owner confirmation received. The following requirements are accepted as normative within this audit scope.
 
-Recommendation: accept.
+Approved:
+- Add immutable, resolvable `CanonicalizationVersion` to the candidate.
+- `CandidateHash` covers `CanonicalizationVersion`, candidate identity (`CandidateId`, `CombatId`, `FinalizationId`), exact snapshot identity and hash, `OutcomeKind`, the complete typed `OutcomePayload`, all applicable semantic policy versions, `RulesetVersion`, `CalculationProfileVersion`, and `ResultVersionCandidate`.
+- `CandidateHash` itself is excluded from its own preimage. Audit-only `CreatedAtUtc` is excluded because it does not determine the candidate outcome.
+- Canonical representation is deterministic and selected by the declared `CanonicalizationVersion`.
+- Verification is mandatory before `FinalCommit` consumes the candidate; any mismatch blocks finalization as an integrity failure.
+- The concrete cryptographic hash algorithm is inherited from the single global integrity contract or explicitly identified there; this decision does not select or redefine an algorithm.
 
 ### FC-DEC-07 — Atomic candidate commit and visibility
 
@@ -112,7 +118,7 @@ Recommendation: accept.
 
 ## 5. Proposed invariants
 
-FC-INV-009 to FC-INV-011 are approved as the direct invariants of FC-DEC-01. FC-INV-012 is approved as the direct invariant of FC-DEC-02. FC-INV-013, FC-INV-014, FC-INV-024 and FC-INV-025 are approved as the direct invariants of FC-DEC-03. FC-INV-015, FC-INV-016, FC-INV-017 and FC-INV-026 to FC-INV-028 are approved as the direct invariants of FC-DEC-04. FC-INV-018 is approved as the direct invariant of FC-DEC-05. FC-INV-019 to FC-INV-023 remain proposed and are not ratified until their respective owner decisions are accepted.
+FC-INV-009 to FC-INV-011 are approved as the direct invariants of FC-DEC-01. FC-INV-012 is approved as the direct invariant of FC-DEC-02. FC-INV-013, FC-INV-014, FC-INV-024 and FC-INV-025 are approved as the direct invariants of FC-DEC-03. FC-INV-015, FC-INV-016, FC-INV-017 and FC-INV-026 to FC-INV-028 are approved as the direct invariants of FC-DEC-04. FC-INV-018 is approved as the direct invariant of FC-DEC-05. FC-INV-019 and FC-INV-020 are approved as the direct invariants of FC-DEC-06. FC-INV-021 to FC-INV-023 remain proposed and are not ratified until their respective owner decisions are accepted.
 
 - **FC-INV-009 (APPROVED):** At most one canonical durable candidate exists per `FinalizationId`.
 - **FC-INV-010 (APPROVED):** A retry with the same finalization, snapshot and version envelope returns the same candidate identity and hash.
@@ -124,8 +130,8 @@ FC-INV-009 to FC-INV-011 are approved as the direct invariants of FC-DEC-01. FC-
 - **FC-INV-016 (APPROVED):** Missing or unknown outcome fields never receive implicit defaults that alter the result; missing required or incompatible fields block validation.
 - **FC-INV-017 (APPROVED):** `ABORTED` is never a candidate `OutcomeKind` and remains exclusively a lifecycle status.
 - **FC-INV-018 (APPROVED):** `ResultVersionCandidate` is fixed and immutable at `CandidateCommit`, is the exact proposed `CombatResult.ResultVersion`, and is copied unchanged by `FinalCommit`; recovery/retry cannot increment it, and no public result-version allocation or external side effect occurs before `FinalCommit`.
-- **FC-INV-019:** Candidate hash uses a deterministic canonical representation identified by `CanonicalizationVersion`.
-- **FC-INV-020:** Candidate hash verification succeeds before `FinalCommit` consumes the candidate.
+- **FC-INV-019 (APPROVED):** Candidate hash uses a deterministic canonical representation identified by the immutable, resolvable `CanonicalizationVersion`; the version is included in the hash preimage.
+- **FC-INV-020 (APPROVED):** Candidate hash verification succeeds before `FinalCommit` consumes the candidate; any mismatch blocks finalization as an integrity failure.
 - **FC-INV-021:** Candidate persistence and the CLF-006 step-4 finalization cursor are committed atomically.
 - **FC-INV-022:** A committed candidate is immutable and is never recalculated from post-snapshot runtime state.
 - **FC-INV-023:** Candidate existence alone cannot publish a result, terminal event, settlement, reward, progression update, or external side effect.
@@ -147,10 +153,10 @@ Before schema integration:
 ## 7. Status
 
 - Audit findings: documented.
-- FC-DEC-01 to FC-DEC-05: approved without reservation.
-- FC-DEC-06 to FC-DEC-07: proposed; owner arbitration pending.
-- FC-INV-009 to FC-INV-018 and FC-INV-024 to FC-INV-028: approved.
-- FC-INV-019 to FC-INV-023: proposed; not ratified.
+- FC-DEC-01 to FC-DEC-06: approved without reservation.
+- FC-DEC-07: proposed; owner arbitration pending.
+- FC-INV-009 to FC-INV-020 and FC-INV-024 to FC-INV-028: approved.
+- FC-INV-021 to FC-INV-023: proposed; not ratified.
 - Schema integration: partial; approved decisions FC-DEC-01 to FC-DEC-05 are reflected in the working schema draft; coherence review remains pending.
 - Coherence review: pending.
 - Implementation: not_started.
