@@ -1,16 +1,16 @@
 # SYS-002.D.13.7 — CLF-016
 ## Audit technique 02 — `CombatAbortRecord`
 
-**Version :** audit draft 0.2  
+**Version :** audit 0.3  
 **Date :** 16 décembre 2026  
-**Statut :** `draft_under_review`  
+**Statut :** `accepted_and_integrated_pending_coherence_review`  
 **Schéma audité :** `CombatAbortRecord` dans `SPECIFICATION_SYS-002.D.13.7_CLF-016_DATA_SCHEMAS_DRAFT.md`  
 **Implémentation :** `not_started`  
 **Tests :** `not_executed`
 
-> Cet audit formule des constats et recommandations. Aucun des arbitrages ABR-DEC ci-dessous n'est ratifié. Il préserve les décisions déjà approuvées sur le modèle B, la séparation `ABORTED` / `CombatOutcome`, les transactions TX-01 à TX-05 et les décisions CP-DEC-01 à CP-DEC-08.
+> Cet audit a été arbitré par le propriétaire le 16 décembre 2026 : les huit décisions ABR-DEC-01 à ABR-DEC-08 sont approuvées sans réserve. Les recommandations ABR-AUD-001 à ABR-AUD-008 sont acceptées et intégrées dans le schéma de données draft 0.3. La revue de cohérence post-intégration du schéma reste à effectuer. Les décisions déjà approuvées sur le modèle B, la séparation `ABORTED` / `CombatOutcome`, les transactions TX-01 à TX-05 et CP-DEC-01 à CP-DEC-08 sont préservées.
 >
-> **Révision 0.2 :** correction de cohérence après intégration de CP-DEC-08. Le `VersionEnvelope` commun du schéma de données draft 0.2 contient déjà `EventOrderingPolicyVersion`, et le schéma `CombatAbortRecord` draft 0.2 ne contient pas de champ distinct `RecordSchemaVersion`. ABR-AUD-007 est corrigé en conséquence ; les arbitrages restent tous en attente. La révision précise également les identités d'idempotence, la provenance des frontières vérifiées, la borne du flux de commandes rejoué et la preuve des évaluations.
+> **Révision 0.3 :** formalisation de l'arbitrage propriétaire ABR-DEC-01 à ABR-DEC-08, approbation des invariants ABR-INV-011 à ABR-INV-019 et ABR-INV-021 à ABR-INV-025, et intégration dans le schéma de données. ABR-INV-020 demeure hérité de CP-INV-023 approuvé. La révision ne clôt pas la revue de cohérence et n'autorise ni implémentation ni tests.
 
 ---
 
@@ -67,7 +67,7 @@ Aucune technologie de persistance, base de données, transaction distribuée, cr
 
 **Recommandation :** conserver `CombatId` comme clé de corrélation unique de l'instance et imposer au plus un `CombatAbortRecord` terminal par `CombatId`. La répétition d'un même `AbortCommitId` avec le même contenu canonique doit restituer le record existant ; le même `AbortCommitId` associé à un contenu canonique différent doit produire un conflit d'intégrité. `AbortCommitId` identifie l'opération idempotente ; `AbortRecordId` identifie le dossier durable. Ne pas introduire un `CombatInstanceId` alias. Cette séparation d'identités est détaillée dans ABR-AUD-002.
 
-**Statut :** `proposed_not_ratified`.
+**Statut :** `accepted_and_integrated`.
 
 ### ABR-AUD-002 — Atomicité logique entre `ABORTED` et le record
 
@@ -77,7 +77,7 @@ Aucune technologie de persistance, base de données, transaction distribuée, cr
 
 **Recommandation :** retenir par défaut un `AbortCommitId` stable, distinct de `AbortRecordId`. Le premier est la clé idempotente de l'opération terminale et reste identique lors des retries ; le second identifie le record immuable produit. Une identité unique peut jouer les deux rôles uniquement si le schéma et le protocole démontrent explicitement cette équivalence sans ambiguïté. Définir la frontière logique de commit et les garanties de lecture : aucun état `ABORTED` durable sans record durable correspondant, et aucun record terminal publié sans statut `ABORTED` correspondant. Les lecteurs ne doivent observer que l'état terminal cohérent publié par `AbortCommit`, jamais un état intermédiaire. Le choix du protocole physique de coordination reste hors périmètre.
 
-**Statut :** `proposed_not_ratified`.
+**Statut :** `accepted_and_integrated`.
 
 ### ABR-AUD-003 — Sémantique de `LastVerifiedDurablePoint`
 
@@ -114,7 +114,7 @@ Les noms reprennent ceux de `CombatCheckpoint.CaptureBoundary` afin de conserver
 
 `RecoveryBaseKind` décrit la provenance de la restauration ; il ne donne jamais à un checkpoint une autorité supérieure au journal de domaine. Le point vérifié décrit une frontière durable du journal, pas simplement la dernière opération que le worker a réussi à exécuter.
 
-**Statut :** `proposed_not_ratified`.
+**Statut :** `accepted_and_integrated`.
 
 ### ABR-AUD-004 — Preuve des évaluations de checkpoints
 
@@ -124,7 +124,7 @@ Les noms reprennent ceux de `CombatCheckpoint.CaptureBoundary` afin de conserver
 
 **Recommandation :** enrichir chaque évaluation avec un `EvaluationOrdinal`, le `RecoveryAttemptId` associé, la `ValidationPolicyVersion` et la preuve d'empreinte du contenu examiné. Pour distinguer un hash déclaré d'un hash recalculé, conserver `DeclaredContentHash` (optionnel si le manifeste est illisible) et `ComputedContentHash` (optionnel si le payload ne peut pas être lu ou haché). Une absence doit être expliquée par le `RejectionCode`, jamais interprétée comme une validation. Conserver `ValidationStatus = ACCEPTED | REJECTED` et rendre `RejectionCode` obligatoire pour tout rejet, absent pour une acceptation. La liste est ordonnée par `EvaluationOrdinal`, strictement croissant dans le dossier ; l'ordre constaté doit respecter la politique de fallback (séquence de checkpoint décroissante). Chaque évaluation appartient à une tentative `CHECKPOINT_RESTORE`, y compris si cette tentative échoue pendant la validation avant restauration. Les preuves détaillées peuvent être référencées séparément, sans être requises pour reconstruire le combat.
 
-**Statut :** `proposed_not_ratified`.
+**Statut :** `accepted_and_integrated`.
 
 ### ABR-AUD-005 — Identité et sémantique des tentatives de récupération
 
@@ -136,7 +136,7 @@ Les noms reprennent ceux de `CombatCheckpoint.CaptureBoundary` afin de conserver
 
 Les statuts `SUCCEEDED`, `FAILED` et `ABANDONED` restent possibles : `SUCCEEDED` signifie que cette voie a restauré un état cohérent ; `FAILED` qu'elle a échoué ; `ABANDONED` qu'elle a été interrompue avant conclusion au profit d'une autre voie ou par une décision terminale explicite. Si des tentatives existent, un `TerminalFailureAttemptId` doit désigner la dernière tentative `FAILED` qui établit l'absence de voie restante. Si aucune tentative ne peut être démarrée, l'impossibilité préliminaire doit être expliquée par `FailurePhase` et `AbortReasonCode`, sans fabriquer une tentative fictive.
 
-**Statut :** `proposed_not_ratified`.
+**Statut :** `accepted_and_integrated`.
 
 ### ABR-AUD-006 — Cause racine, phase de détection et échec de tentative
 
@@ -153,7 +153,7 @@ Les statuts `SUCCEEDED`, `FAILED` et `ABANDONED` restent possibles : `SUCCEEDED`
 
 Ne pas inférer un forfait, une déconnexion, un timeout ou un abandon volontaire à partir d'un code technique. Les catégories exactes et leur hiérarchie restent à valider.
 
-**Statut :** `proposed_not_ratified`.
+**Statut :** `accepted_and_integrated`.
 
 ### ABR-AUD-007 — Versionnement déterministe et intégrité du dossier
 
@@ -163,7 +163,7 @@ Ne pas inférer un forfait, une déconnexion, un timeout ou un abandon volontair
 
 **Recommandation :** réutiliser sans duplication `VersionEnvelope.EventOrderingPolicyVersion` et `VersionEnvelope.SchemaVersion`. Ajouter un manifeste `Integrity` avec `CanonicalizationVersion`, `ContentHash` et `PayloadReference` optionnel. Le hash couvre une représentation canonique versionnée de l'identité du record, du `CombatId`, des classifications d'abandon, du dernier point vérifié, des évaluations, des tentatives, du `VersionEnvelope` et des références ; il exclut son propre champ `ContentHash`. Si un payload externe est utilisé, sa référence et son contenu doivent être immuables et vérifiés avant que le record soit considéré durable. Le choix de l'algorithme cryptographique reste ouvert. Aucun champ `RecordSchemaVersion` supplémentaire ne doit être ajouté tant que `VersionEnvelope.SchemaVersion` remplit ce rôle.
 
-**Statut :** `proposed_not_ratified`.
+**Statut :** `accepted_and_integrated`.
 
 ### ABR-AUD-008 — Champs de diagnostic et timestamps techniques
 
@@ -178,7 +178,7 @@ Ne pas inférer un forfait, une déconnexion, un timeout ou un abandon volontair
 - remplacer le nom ambigu `OccurredAtUtc` par `IrrecoverabilityEstablishedAtUtc`, qui désigne l'instant technique où la procédure conclut qu'aucune voie de récupération ne subsiste ; `RecordedAtUtc` désigne l'instant où `AbortCommit` devient durable et publiable ;
 - les timestamps de tentative (`StartedAtUtc`, `FinishedAtUtc`) restent informatifs ; l'ordre des évaluations et tentatives repose exclusivement sur `EvaluationOrdinal` et `AttemptOrdinal`.
 
-**Statut :** `proposed_not_ratified`.
+**Statut :** `accepted_and_integrated`.
 
 ---
 
@@ -204,18 +204,22 @@ Ne pas inférer un forfait, une déconnexion, un timeout ou un abandon volontair
 
 ---
 
-## 6. Points à arbitrer par le propriétaire
+## 6. Arbitrage propriétaire — décisions approuvées
 
-Les huit recommandations ci-dessous sont proposées pour arbitrage. Elles ne sont pas ratifiées par la seule présence de ce document.
+Le propriétaire a explicitement accepté sans réserve les huit décisions le 16 décembre 2026. Leur formulation détaillée et leurs limites sont consignées dans `DECISION_SYS-002.D.13.7_CLF-016_COMBATABORTRECORD_ABR-DEC_APPROVED.md`.
 
-1. **ABR-DEC-01 — Identité et idempotence :** au plus un record terminal par `CombatId` ; retries du même `AbortCommitId` et du même contenu canonique restituent le record ; contenu différent sous le même `AbortCommitId` = conflit d'intégrité.
-2. **ABR-DEC-02 — Commit terminal :** distinguer `AbortCommitId` (identité idempotente de l'opération) et `AbortRecordId` (identité du dossier), sauf équivalence démontrée ; publier atomiquement l'état `ABORTED` et le record, sans état intermédiaire observable.
-3. **ABR-DEC-03 — Dernier point vérifié :** aligner exactement les frontières sur `CaptureBoundary` : `GENESIS` / `POST_COMMIT`, `EMPTY` / `EVENT_PREFIX`, `LastDurableTransactionId`, `CommitSequence` et `ExecutionOrdinal` distincts ; tracer `CHECKPOINT` / `FULL_REPLAY` / `NONE` et imposer les combinaisons de champs cohérentes.
-4. **ABR-DEC-04 — Évaluations :** ajouter `EvaluationOrdinal`, `RecoveryAttemptId`, `ValidationPolicyVersion`, hash déclaré et hash calculé lorsqu'ils sont disponibles ; `RejectionCode` obligatoire en cas de rejet.
-5. **ABR-DEC-05 — Tentatives :** remplacer les chemins relatifs par `CHECKPOINT_RESTORE` / `FULL_REPLAY`, avec `AttemptOrdinal`, checkpoint exact ou entrées initiales immuables, borne du flux de commandes rejoué, frontière cible et identification de la tentative terminale échouée.
-6. **ABR-DEC-06 — Taxonomie :** séparer `RootCauseCode`, `AbortReasonCode`, `FailurePhase` et `RecoveryFailureCode` ; ne pas inférer un résultat de mode depuis une cause technique.
-7. **ABR-DEC-07 — Intégrité et versions :** conserver le `VersionEnvelope` commun déjà conforme à CP-DEC-08 (`EventOrderingPolicyVersion` et `SchemaVersion`), sans champ redondant ; ajouter un manifeste d'intégrité propre au record.
-8. **ABR-DEC-08 — Diagnostics et temps :** maintenir timestamps, writer epoch et diagnostics comme métadonnées non autoritaires ; préciser la sémantique des timestamps et ordonner les évaluations/tentatives par ordinals.
+| Décision | Objet | Statut |
+|---|---|---|
+| `ABR-DEC-01` | Identité, unicité et idempotence | `approved` |
+| `ABR-DEC-02` | Atomicité logique de `AbortCommit` | `approved` |
+| `ABR-DEC-03` | Sémantique du dernier point durable vérifié | `approved` |
+| `ABR-DEC-04` | Preuve des évaluations de checkpoints | `approved` |
+| `ABR-DEC-05` | Identité et sémantique des tentatives de récupération | `approved` |
+| `ABR-DEC-06` | Séparation des causes, phases et échecs | `approved` |
+| `ABR-DEC-07` | Versionnement et intégrité | `approved` |
+| `ABR-DEC-08` | Diagnostics et timestamps | `approved` |
+
+Les invariants `ABR-INV-011` à `ABR-INV-019` et `ABR-INV-021` à `ABR-INV-025` sont approuvés. `ABR-INV-020` hérite de `CP-INV-023`, déjà approuvé. Les limites de l'approbation restent celles consignées dans le document de décision : les taxonomies exhaustives, la cryptographie, le stockage, la coordination physique, la confidentialité et la rétention ne sont pas décidés.
 
 ## 7. Statut après cet audit
 
@@ -223,9 +227,10 @@ Les huit recommandations ci-dessous sont proposées pour arbitrage. Elles ne son
 |---|---|
 | Principe `CombatAbortRecord` distinct du `DomainEventLog` | `approved` |
 | Séparation `ABORTED` / `CombatOutcome` | `approved` |
-| Schéma `CombatAbortRecord` dans le document de données draft 0.2 | `draft_under_review` |
-| Recommandations `ABR-AUD-001` à `ABR-AUD-008` | `proposed_not_ratified` |
-| Invariants `ABR-INV-011` à `ABR-INV-019` et `ABR-INV-021` à `ABR-INV-025` | `proposed_not_ratified` |
+| Schéma `CombatAbortRecord` dans le document de données draft 0.3 | `pending_coherence_review` |
+| Recommandations `ABR-AUD-001` à `ABR-AUD-008` | `accepted_and_integrated` |
+| Décisions `ABR-DEC-01` à `ABR-DEC-08` | `approved` |
+| Invariants `ABR-INV-011` à `ABR-INV-019` et `ABR-INV-021` à `ABR-INV-025` | `approved` |
 | `ABR-INV-020` | `inherited_approved_from_CP-INV-023` |
 | Schémas `TerminalStateSnapshot`, `FinalizationCandidate`, `CombatResult` | `pending_audit` |
 | Contrat global CLF-016 | `pending_validation` |
@@ -234,7 +239,8 @@ Les huit recommandations ci-dessous sont proposées pour arbitrage. Elles ne son
 
 ## 8. Sources documentaires
 
-- `SPECIFICATION_SYS-002.D.13.7_CLF-016_DATA_SCHEMAS_DRAFT.md`
+- `SPECIFICATION_SYS-002.D.13.7_CLF-016_DATA_SCHEMAS_DRAFT.md` (draft 0.3)
+- `DECISION_SYS-002.D.13.7_CLF-016_COMBATABORTRECORD_ABR-DEC_APPROVED.md`
 - `SPECIFICATION_SYS-002.D.13.7_CLF-016_RECOVERABLE_EXECUTION_DRAFT.md`
 - `DECISION_SYS-002.D.13.7_CLF-016_STRUCTURE_7_CLAUSES_APPROVED.md`
 - `DECISION_SYS-002.D.13.7_CLF-016_FRONTIERES_TRANSACTIONNELLES_APPROUVEES.md`
