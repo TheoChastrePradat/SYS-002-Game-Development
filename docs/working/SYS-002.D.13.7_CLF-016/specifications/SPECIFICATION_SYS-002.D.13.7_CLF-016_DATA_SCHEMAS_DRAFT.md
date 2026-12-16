@@ -6,7 +6,7 @@
 **Statut :** `draft_under_review`  
 **Structure contractuelle R01–R07 :** `approved`  
 **Schéma `CombatCheckpoint` :** `pending_coherence_review`  
-**Schéma `CombatAbortRecord` :** `accepted_and_integrated_pending_coherence_review`  
+**Schéma `CombatAbortRecord` :** `coherence_review_passed`  
 **Trois autres schémas :** `pending_audit`  
 **Contrat global CLF-016 :** `pending_validation`  
 **Implémentation :** `not_started`  
@@ -389,7 +389,7 @@ Les valeurs exhaustives de ces taxonomies, l'algorithme cryptographique concret,
 **Décisions ABR-DEC-01 à ABR-DEC-08 :** `approved`.  
 **Invariants ABR-INV-011 à ABR-INV-019 et ABR-INV-021 à ABR-INV-025 :** `approved`.  
 **ABR-INV-020 :** `inherited_approved_from_CP-INV-023`.  
-**Revue de cohérence post-intégration :** `pending`.
+**Revue de cohérence post-intégration :** `passed` (16 décembre 2026).
 
 ## 5. `TerminalStateSnapshot`
 
@@ -613,7 +613,7 @@ Ce brouillon ne décide pas :
 | Structure contractuelle `CLF-016-R01` à `R07` | `approved` |
 | Contenu détaillé des clauses R01 à R07 | `pending_detailed_validation` |
 | `CombatCheckpoint` draft 0.2 | `pending_coherence_review` |
-| `CombatAbortRecord` draft 0.4 | `pending_coherence_review` |
+| `CombatAbortRecord` draft 0.4 | `coherence_review_passed` |
 | Décisions ABR-DEC-01 à ABR-DEC-08 | `approved` |
 | Audit ABR-AUD-001 à ABR-AUD-008 | `accepted_and_integrated` |
 | ABR-INV-011 à ABR-INV-019 et ABR-INV-021 à ABR-INV-025 | `approved` |
