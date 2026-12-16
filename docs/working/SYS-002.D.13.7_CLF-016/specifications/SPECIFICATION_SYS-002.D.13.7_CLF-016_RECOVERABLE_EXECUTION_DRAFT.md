@@ -1,7 +1,7 @@
 # SYS-002.D.13.7 — CLF-016
 ## Recoverable Execution, cohérence transactionnelle et abandon technique
 
-**Version du document :** draft 0.4  
+**Version du document :** draft 0.5  
 **Date :** 16 décembre 2026  
 **Référentiel de travail :** SYS-002 GDD v1.3.0 + décisions complémentaires de staging  
 **Statut :** `draft_under_review` · structure R01–R07 approuvée  
@@ -571,7 +571,7 @@ Si le commit est durable mais que l'accusé de réception est perdu, la reprise 
 
 ### 11.2 Contrat de données de `CombatAbortRecord`
 
-Le schéma de données détaillé et ses contraintes normatives sont définis dans `SPECIFICATION_SYS-002.D.13.7_CLF-016_DATA_SCHEMAS_DRAFT.md`, section 4, révision 0.3. Cette section fonctionnelle ne définit pas un second schéma concurrent.
+Le schéma de données détaillé et ses contraintes normatives sont définis dans `SPECIFICATION_SYS-002.D.13.7_CLF-016_DATA_SCHEMAS_DRAFT.md`, section 4, révision 0.3. Cette section fonctionnelle ne définit pas un second schéma concurrent. La revue de cohérence post-intégration du schéma de données draft 0.4 a été passée le 16 décembre 2026.
 
 Le contrat comprend notamment :
 
@@ -715,7 +715,7 @@ Un événement de mode tel qu'un forfait, une déconnexion ou un timeout ne doit
 
 Les décisions propriétaires déjà approuvées ne sont pas rouvertes. Les éléments suivants nécessitent encore une spécification ou un arbitrage ciblé :
 
-1. **Schémas de données :** revue de cohérence finale de `CombatCheckpoint` draft 0.2 et `CombatAbortRecord` draft 0.4 ; puis audit de `TerminalStateSnapshot`, `FinalizationCandidate` et `CombatResult`.
+1. **Schémas de données :** la revue de cohérence de `CombatAbortRecord` draft 0.4 est passée ; poursuivre avec l'audit de `TerminalStateSnapshot`, puis `FinalizationCandidate` et `CombatResult`. La revue de cohérence de `CombatCheckpoint` draft 0.2 reste un point de validation distinct à fermer avant la validation globale.
 2. **Journal :** sérialisation canonique, calcul d'empreinte, chaîne de hachage, rétention et règles de vérification du suffixe.
 3. **Versions :** matrice de compatibilité entre `EngineVersion`, `SchemaVersion`, `RulesetVersion`, `ConfigurationVersion`, `EventOrderingPolicyVersion` et `RngAlgorithmVersion`, y compris migrations autorisées.
 4. **Persistance :** garantie transactionnelle concrète entre état de combat, journal, files et marqueurs de commit.
@@ -751,7 +751,7 @@ CLF-016 ne pourra être proposé à ratification complète que lorsque :
 | Structure des clauses `CLF-016-R01` à `CLF-016-R07` | `approved` |
 | Contenu normatif détaillé des clauses R01 à R07 | `pending_detailed_validation` |
 | `CombatCheckpoint` — CP-DEC-01 à CP-DEC-08 | `approved_and_integrated_pending_coherence_review` |
-| `CombatAbortRecord` — ABR-DEC-01 à ABR-DEC-08 | `approved_and_integrated_pending_coherence_review` |
+| `CombatAbortRecord` — ABR-DEC-01 à ABR-DEC-08 | `approved_and_integrated_coherence_review_passed` |
 | `TerminalStateSnapshot`, `FinalizationCandidate`, `CombatResult` | `pending_audit` |
 | Compatibilité des versions et sérialisation | `pending_specification` |
 | Tests T001–T046 | `proposed_not_ratified_not_executed` |
