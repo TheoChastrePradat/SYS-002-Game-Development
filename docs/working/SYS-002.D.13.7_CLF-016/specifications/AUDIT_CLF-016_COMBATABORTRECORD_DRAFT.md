@@ -1,9 +1,9 @@
 # SYS-002.D.13.7 — CLF-016
 ## Audit technique 02 — `CombatAbortRecord`
 
-**Version :** audit 0.4  
+**Version :** audit 0.5  
 **Date :** 16 décembre 2026  
-**Statut :** `accepted_and_integrated_pending_coherence_review`  
+**Statut :** `coherence_review_passed`  
 **Schéma audité :** `CombatAbortRecord` dans `SPECIFICATION_SYS-002.D.13.7_CLF-016_DATA_SCHEMAS_DRAFT.md`  
 **Implémentation :** `not_started`  
 **Tests :** `not_executed`
@@ -13,6 +13,8 @@
 > **Révision 0.3 :** formalisation de l'arbitrage propriétaire ABR-DEC-01 à ABR-DEC-08, approbation des invariants ABR-INV-011 à ABR-INV-019 et ABR-INV-021 à ABR-INV-025, et intégration dans le schéma de données. ABR-INV-020 demeure hérité de CP-INV-023 approuvé. La révision ne clôt pas la revue de cohérence et n'autorise ni implémentation ni tests.
 >
 > **Révision 0.4 :** clarification de cohérence de la provenance d'un point vérifié issu de `FULL_REPLAY` via `SourceRecoveryAttemptId`, et de la disponibilité conditionnelle de `TargetBoundary` lorsqu'une tentative échoue avant de pouvoir l'établir. Aucune décision propriétaire n'est rouverte ; ces précisions empêchent de fabriquer une frontière cible ou de perdre la provenance d'un rejeu partiel.
+>
+> **Révision 0.5 :** revue de cohérence post-intégration effectuée. Les champs, relations, invariants et frontières sont cohérents avec `CombatCheckpoint`, le `VersionEnvelope` commun, les décisions transactionnelles et les clauses R02/R03/R07. Le schéma `CombatAbortRecord` draft 0.4 passe cette revue ; cela ne vaut ni ratification globale de CLF-016, ni autorisation d'implémentation ou de tests.
 
 ---
 
@@ -229,7 +231,7 @@ Les invariants `ABR-INV-011` à `ABR-INV-019` et `ABR-INV-021` à `ABR-INV-025` 
 |---|---|
 | Principe `CombatAbortRecord` distinct du `DomainEventLog` | `approved` |
 | Séparation `ABORTED` / `CombatOutcome` | `approved` |
-| Schéma `CombatAbortRecord` dans le document de données draft 0.4 | `pending_coherence_review` |
+| Schéma `CombatAbortRecord` dans le document de données draft 0.4 | `coherence_review_passed` |
 | Recommandations `ABR-AUD-001` à `ABR-AUD-008` | `accepted_and_integrated` |
 | Décisions `ABR-DEC-01` à `ABR-DEC-08` | `approved` |
 | Invariants `ABR-INV-011` à `ABR-INV-019` et `ABR-INV-021` à `ABR-INV-025` | `approved` |
@@ -238,6 +240,28 @@ Les invariants `ABR-INV-011` à `ABR-INV-019` et `ABR-INV-021` à `ABR-INV-025` 
 | Contrat global CLF-016 | `pending_validation` |
 | Implémentation | `not_started` |
 | Tests | `not_executed` |
+
+### Revue de cohérence post-intégration — 16 décembre 2026
+
+**Verdict :** `coherence_review_passed` — aucun blocage structurel identifié dans le périmètre de `CombatAbortRecord`.
+
+| Contrôle | Résultat |
+|---|---|
+| Identités `CombatId`, `AbortCommitId`, `AbortRecordId`, unicité et idempotence | Conforme |
+| Atomicité logique `AbortCommit` et exclusivité `ABORTED` / `FINALIZED` | Conforme |
+| Frontières `GENESIS` / `POST_COMMIT`, `EMPTY` / `EVENT_PREFIX`, distinction `CommitSequence` / `ExecutionOrdinal` | Conforme |
+| Réutilisation des types `CaptureBoundary`, `JournalPosition`, `ImmutableInputReference`, `CommandOrdinal` de `CombatCheckpoint` | Conforme |
+| Provenance des points vérifiés et lien vers la tentative source | Conforme |
+| Séparation `CHECKPOINT_RESTORE` / `FULL_REPLAY`, bornes exactes et absence de références de checkpoint dans le rejeu complet | Conforme |
+| Ordonnancement des évaluations et tentatives ; preuve des hashes et codes de rejet | Conforme |
+| `VersionEnvelope`, `EventOrderingPolicyVersion`, `SchemaVersion` sans duplication et manifeste `Integrity` | Conforme |
+| Timestamps, writer epoch et diagnostics non autoritaires | Conforme |
+| Relations inter-structures, absence de `CombatResult` et de `COMBAT_FINALIZED` après abandon | Conforme |
+| Cohérence avec les clauses fonctionnelles R02, R03 et R07 | Conforme |
+
+**Limites maintenues ouvertes, sans bloquer cette revue :** valeurs exhaustives des taxonomies de codes, algorithme cryptographique et canonicalisation physique, protocole de stockage/coordination, confidentialité et rétention des diagnostics. Ces sujets n'ont pas été approuvés par ABR-DEC-01 à ABR-DEC-08 et ne sont pas inventés par la présente revue.
+
+**Portée du verdict :** le schéma de données `CombatAbortRecord` draft 0.4 est structurellement cohérent et ses décisions/invariants approuvés sont intégrés. Le document de données global reste `draft_under_review`, le contrat global CLF-016 reste `pending_validation`, l'implémentation reste `not_started` et les tests restent `not_executed`.
 
 ## 8. Sources documentaires
 
