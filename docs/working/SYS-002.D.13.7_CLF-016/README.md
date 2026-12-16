@@ -19,7 +19,7 @@ This directory contains **working drafts and audit records** for the Recoverable
 | ABR-INV-020 | inherited_approved_from_CP-INV-023 |
 | TerminalStateSnapshot decisions TSS-DEC-01 to TSS-DEC-07 | approved |
 | TerminalStateSnapshot schema draft 0.5 and audit 0.2 | coherence_review_passed |
-| FinalizationCandidate audit 0.5 and schema draft 0.8 | FC-DEC-01 to FC-DEC-04 approved; FC-INV-009 to FC-INV-017 and FC-INV-024 to FC-INV-028 approved; FC-DEC-05 to FC-DEC-07 pending arbitration |
+| FinalizationCandidate audit 0.6 and schema draft 0.9 | FC-DEC-01 to FC-DEC-05 approved; FC-INV-009 to FC-INV-018 and FC-INV-024 to FC-INV-028 approved; FC-DEC-06 to FC-DEC-07 pending arbitration |
 | CombatResult | pending_audit |
 | CLF-016 overall | pending_validation |
 
