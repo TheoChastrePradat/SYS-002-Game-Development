@@ -1,9 +1,9 @@
 # SYS-002 — Family Brawl
-## Functional research audit — draft 0.4
+## Functional research audit — draft 0.5
 
 **Reference date:** 16 December 2026  
 **Product scope:** V1 — included  
-**Approved decisions:** FB-DEC-01, FB-DEC-02, FB-DEC-03, FB-DEC-04  
+**Approved decisions:** FB-DEC-01, FB-DEC-02, FB-DEC-03, FB-DEC-04, FB-DEC-05  
 **Audit status:** under_audit  
 **Implementation:** not_started  
 **Tests:** not_executed
@@ -198,7 +198,7 @@ Evidence:
 |---|---|---|---|
 | FB-AUD-001 | Lane scheduling / survivor re-entry | Owner approved two ordered family queues: next eligible participants are paired; loser is removed; winner returns to the tail of their own queue. Exact scheduler cadence, queue-head selection semantics, temporarily unavailable participants and cross-lane interleaving remain open | conceptual_model_approved; scheduler_details_open |
 | FB-AUD-002 | HP persistence | FB-DEC-03 approves carry-over of the winner's remaining HP into their next duel in the same lane; two 2024 Japanese guides corroborate the historical rule; current Global/European-client applicability remains to be verified | approved_with_version_verification_caveat |
-| FB-AUD-003 | Win-streak debuff | FB-DEC-04 mechanism approved. Historical in-game hint confirms 3/5/7/10+ = 30/50/80/99% ATK/DEF; AppMedia reports 90% at 10; community wiki has different thresholds; official Japanese 2.0.34 notes remove Pal-damage reduction from debuffs in Family Brawl; 2.0.42 optimizes rule text. Current Global/European numeric table and explicit daily reset remain unverified | mechanism_approved; historical_numeric_table_confirmed; current_version_calibration_pending; daily_reset_unverified |
+| FB-AUD-003 | Win-streak debuff | FB-DEC-04 mechanism and FB-DEC-05 V1 calibration/reset approved: 3–4 wins = 15%, 5–6 = 25%, 7–9 = 50%, 10+ = 80% ATK/DEF; highest tier replaces prior tier; counter/debuff reset at the beginning of each daily confrontation. Legend of Mushroom's current Global/European calibration remains unknown; exact calculation-stage integration remains open | owner_calibration_approved; daily_reset_approved; calculation_stage_open |
 | FB-AUD-004 | Other combat resources | Shield, energy, cooldown, summon, temporary-effect and modifier persistence/reset are undocumented | open |
 | FB-AUD-005 | Tie / timeout | No reliable Family Brawl-specific rule found for a duel timeout or tie | open |
 | FB-AUD-006 | Empty lane / empty roster | Default lane loss is implied by strategy advice but not established as a formal rule; both-empty behavior unknown | open |
@@ -316,39 +316,39 @@ Altema's Family Brawl guide, updated 1 September 2026, continues to state that a
 
 The current US/Global App Store listing identifies the application as version 2.0.89 in December 2026. Its publicly available release-note extract does not establish the Family Brawl streak table or reset boundary.
 
-### 8.3 Reset scope: evidence and interpretation
+### 8.3 Legend of Mushroom reset evidence versus SYS-002 V1 rule
 
-The documented Family Brawl event structure contains three separate daily battles:
-- Wednesday, 20:00–22:00;
-- Thursday, 20:00–22:00;
-- Friday, 20:00–22:00.
+The reviewed Legend of Mushroom sources describe three separate daily battles (Wednesday, Thursday, Friday), each with its own settlement, and AppMedia describes the debuff as operating during a match. However, none of the reviewed public sources explicitly proves whether the source game's streak counter resets between daily confrontations. The current Global/European client's reset behavior therefore remains unknown.
 
-Each daily battle has its own post-battle settlement. AppMedia describes the debuff as applying to players who achieve consecutive wins "during the match". The 2024 battle-flow guide describes successive duels within a lane's active battle run, with winners returning to fight again.
+This source-game evidence uncertainty does not affect the SYS-002 V1 rule. The owner has explicitly approved a reset at the beginning of each new daily Family Brawl confrontation in FB-DEC-05. For SYS-002, this is a normative product rule, not a hypothesis.
 
-These sources make a per-daily-match counter the most plausible interpretation. However, none of the reviewed sources explicitly states that the counter is reset at the end of Wednesday's match or at the start of Thursday's match. There is also no direct evidence for persistence across daily matches.
+### 8.4 SYS-002 V1 approved calibration and daily scope
 
-**Evidence conclusion:** a reset at each daily confrontation is a reasonable working hypothesis, not a verified game rule. It must remain unapproved until confirmed in the current Global/European client or by an authoritative rule text / controlled observation.
+FB-DEC-05 explicitly approves the following V1 calibration:
 
-### 8.4 Recommended candidate scope for owner review (not approved)
+| Consecutive wins in the current daily confrontation | ATK reduction | DEF reduction |
+|---:|---:|---:|
+| 0–2 | 0% | 0% |
+| 3–4 | 15% | 15% |
+| 5–6 | 25% | 25% |
+| 7–9 | 50% | 50% |
+| 10+ | 80% | 80% |
 
-If current-client verification supports the per-match interpretation, model the counter and debuff as scoped to one daily lane run:
-1. Initialize the participant's streak counter to zero when a new daily Family Brawl lane battle begins.
-2. Increment it on each duel victory within that same lane run.
-3. Apply the active threshold tier to subsequent duels in that run.
-4. End the streak state when that daily lane run terminates.
-5. Do not carry the counter into the next day's separate Family Brawl confrontation unless direct evidence demonstrates persistence.
+The tier is exclusive: the highest tier reached replaces the previous tier; reductions are not added together. The tier reached after a victory affects subsequent CombatInstances, not the duel that triggered it.
 
-This scope is compatible with FB-DEC-02's lane-sequence model and AppMedia's "during the match" wording, but remains a candidate only.
+The counter and active debuff are scoped to one daily confrontation. At the beginning of each new daily confrontation, each participant's counter is initialized to zero and any prior daily Family Brawl streak debuff is cleared. Wednesday, Thursday and Friday are independent daily scopes. Within a daily confrontation, the participant-scoped counter continues across successive duels in the same lane sequence under FB-DEC-02 and FB-DEC-04.
 
-### 8.5 Remaining verification requirements
+These are approved SYS-002 V1 design rules. They are intentionally distinct from the unverified current Legend of Mushroom Global/European behavior and from the historical Japanese table.
 
-- Obtain a current Global/European in-game hint screenshot or battle report showing the numerical tier table.
-- Observe or obtain evidence for the debuff at 3, 5, 7 and 10+ wins in a single daily match.
-- Verify whether the 10+ tier is still 99% or has changed.
-- Verify the start-of-day behavior by observing a participant who ended the previous day's battle with an active debuff and wins on the next day.
-- Verify whether lane reassignment before a daily battle creates a fresh streak scope.
-- Verify that Companion/PAL damage is no longer reduced by this debuff in the target client.
-- Verify the exact stat-calculation stage and whether the reduction is applied to base ATK/DEF or to effective post-aggregation values.
+### 8.5 Remaining technical audit requirements
+
+The following are no longer owner-decision blockers for the V1 calibration or daily reset; they are retained only as source-game research questions where explicitly stated:
+- Current Legend of Mushroom Global/European numeric thresholds and reset behavior remain unverified and must not be used to override FB-DEC-05.
+- The exact Modifier & Snapshot Engine calculation stage for the approved SYS-002 ATK/DEF reductions remains open.
+- Whether the reductions apply to base attributes or post-aggregation effective attributes remains open.
+- Modifier group, priority, snapshot timing, and interaction with other mode modifiers remain open.
+- The technical state representation and reset transition at the beginning of a new daily confrontation remain to be specified in the relevant implementation/contract audit.
+- Companion/PAL damage reduction was removed by Japanese client update 2.0.34 according to the official release notes; SYS-002 V1 continues to affect ATK and DEF only, as already constrained by FB-DEC-04/05.
 
 ### 8.6 Source register
 
@@ -362,4 +362,8 @@ This scope is compatible with FB-DEC-02's lane-sequence model and AppMedia's "du
 - Global/US App Store listing (version history): https://apps.apple.com/us/app/legend-of-mushroom/id6475333787
 - Guides by Grace, Family Brawl schedule: https://guidesbygrace.uk/family-brawl
 
-No additional owner decision is created by this research update. FB-DEC-04 remains the only approved functional mechanism decision; numeric calibration and daily reset remain open.
+### 8.7 Owner decision — FB-DEC-05
+
+The owner approved FB-DEC-05 on 16 December 2026. The decision formalizes the SYS-002 V1 thresholds (3–4: 15%; 5–6: 25%; 7–9: 50%; 10+: 80%, affecting both ATK and DEF), exclusive highest-tier replacement semantics, application to subsequent duels, and reset of both counter and active debuff at the beginning of every daily confrontation. Wednesday, Thursday and Friday are independent daily scopes.
+
+FB-DEC-05 resolves the owner calibration and daily-reset questions for SYS-002 V1. It does not claim that the source game Legend of Mushroom currently uses the same values or reset behavior. Implementation remains not_started and tests remain not_executed. The exact calculation-stage and state-transition contracts remain open for technical audit.
