@@ -33,7 +33,7 @@ Under approved CLF-006, the outcome is determined at step 4 exclusively from the
 | FC-AUD-002 | Snapshot reference is by ID only | Candidate may not independently prove which immutable snapshot content it consumed |
 | FC-AUD-003 | Semantic policy versions are incomplete/ambiguous | Same snapshot may be evaluated under different outcome semantics |
 | FC-AUD-004 | OutcomePayload discriminator and schema constraints are underspecified | Ambiguous payload interpretation or implicit defaults |
-| FC-AUD-005 | `ResultVersionCandidate` semantics are not fully defined | Version allocation drift between candidate and final result |
+| FC-AUD-005 | `ResultVersionCandidate` semantics are not fully defined | Version allocation drift between candidate and final result; **resolved by approved FC-DEC-05 / FC-INV-018** |
 | FC-AUD-006 | Candidate hash canonicalization and coverage are underspecified | Inconsistent integrity verification |
 | FC-AUD-007 | Candidate persistence and finalization cursor need one atomic boundary | Crash can repeat or skip outcome determination |
 
@@ -138,7 +138,7 @@ FC-INV-009 to FC-INV-011 are approved as the direct invariants of FC-DEC-01. FC-
 ## 6. Open coherence checks
 
 Before schema integration:
-1. Confirm the exact meaning of `ResultVersionCandidate` against the existing `CombatResult` schema.
+1. Verify structural consistency between `FinalizationCandidate.ResultVersionCandidate`, `CombatResult.ResultVersion`, and the `FinalCommit` copy contract; FC-DEC-05 has approved the semantic meaning, while cross-schema coherence remains to be checked.
 2. Verify whether `OutcomePayload` fields are already defined by any approved mode contracts; do not invent mode-specific fields.
 3. Confirm that `CalculationProfileVersion` identifies deterministic calculation semantics and can be resolved immutably.
 4. Confirm the candidate commit boundary is compatible with CLF-006 step 4 and `CLF-016-R06` recovery.
