@@ -1,7 +1,7 @@
 # SYS-002.D.13.7 — CLF-016
 ## Audit technique 02 — `CombatAbortRecord`
 
-**Version :** audit 0.3  
+**Version :** audit 0.4  
 **Date :** 16 décembre 2026  
 **Statut :** `accepted_and_integrated_pending_coherence_review`  
 **Schéma audité :** `CombatAbortRecord` dans `SPECIFICATION_SYS-002.D.13.7_CLF-016_DATA_SCHEMAS_DRAFT.md`  
@@ -11,6 +11,8 @@
 > Cet audit a été arbitré par le propriétaire le 16 décembre 2026 : les huit décisions ABR-DEC-01 à ABR-DEC-08 sont approuvées sans réserve. Les recommandations ABR-AUD-001 à ABR-AUD-008 sont acceptées et intégrées dans le schéma de données draft 0.3. La revue de cohérence post-intégration du schéma reste à effectuer. Les décisions déjà approuvées sur le modèle B, la séparation `ABORTED` / `CombatOutcome`, les transactions TX-01 à TX-05 et CP-DEC-01 à CP-DEC-08 sont préservées.
 >
 > **Révision 0.3 :** formalisation de l'arbitrage propriétaire ABR-DEC-01 à ABR-DEC-08, approbation des invariants ABR-INV-011 à ABR-INV-019 et ABR-INV-021 à ABR-INV-025, et intégration dans le schéma de données. ABR-INV-020 demeure hérité de CP-INV-023 approuvé. La révision ne clôt pas la revue de cohérence et n'autorise ni implémentation ni tests.
+>
+> **Révision 0.4 :** clarification de cohérence de la provenance d'un point vérifié issu de `FULL_REPLAY` via `SourceRecoveryAttemptId`, et de la disponibilité conditionnelle de `TargetBoundary` lorsqu'une tentative échoue avant de pouvoir l'établir. Aucune décision propriétaire n'est rouverte ; ces précisions empêchent de fabriquer une frontière cible ou de perdre la provenance d'un rejeu partiel.
 
 ---
 
@@ -132,7 +134,7 @@ Les noms reprennent ceux de `CombatCheckpoint.CaptureBoundary` afin de conserver
 
 **Risque :** une tentative historique pourrait être interprétée différemment après coup. L'ordre des tentatives pourrait aussi être inféré depuis `StartedAtUtc`, alors que l'heure système ne garantit pas l'ordre logique.
 
-**Recommandation :** utiliser des chemins stables `CHECKPOINT_RESTORE` et `FULL_REPLAY`, avec `AttemptOrdinal` strictement croissant et `AttemptId` stable. Pour `CHECKPOINT_RESTORE`, `SourceCheckpointId` et `CheckpointSequence` sont obligatoires ; la tentative couvre la restauration de ce checkpoint puis, si nécessaire, le rejeu du suffixe durable jusqu'à une `TargetBoundary` explicitement identifiée. Pour `FULL_REPLAY`, la tentative référence l'`ImmutableInputReference` du checkpoint (ou son équivalent canonique), part de `GENESIS` et fige la borne du `CommandStreamId` rejoué : `LastAcceptedCommandOrdinal` et les identifiants/hash correspondants. Cela empêche qu'un flux append-only soit interprété différemment après coup.
+**Recommandation :** utiliser des chemins stables `CHECKPOINT_RESTORE` et `FULL_REPLAY`, avec `AttemptOrdinal` strictement croissant et `AttemptId` stable. Pour `CHECKPOINT_RESTORE`, `SourceCheckpointId` et `CheckpointSequence` sont obligatoires ; la tentative couvre la restauration de ce checkpoint puis, si nécessaire, le rejeu du suffixe durable jusqu'à une `TargetBoundary` explicitement identifiée. Cette frontière est obligatoire dès que la restauration ou le rejeu de suffixe commence ; elle peut rester absente si l'échec intervient avant qu'elle puisse être déterminée, avec un `RecoveryFailureCode` explicatif. Pour `FULL_REPLAY`, la tentative référence l'`ImmutableInputReference` du checkpoint (ou son équivalent canonique), part de `GENESIS` et fige la borne du `CommandStreamId` rejoué : `LastAcceptedCommandOrdinal` et les identifiants/hash correspondants. Lorsque ce rejeu établit le dernier point vérifié, `LastVerifiedDurablePoint.SourceRecoveryAttemptId` désigne exactement cette tentative. Cela empêche qu'un flux append-only soit interprété différemment après coup.
 
 Les statuts `SUCCEEDED`, `FAILED` et `ABANDONED` restent possibles : `SUCCEEDED` signifie que cette voie a restauré un état cohérent ; `FAILED` qu'elle a échoué ; `ABANDONED` qu'elle a été interrompue avant conclusion au profit d'une autre voie ou par une décision terminale explicite. Si des tentatives existent, un `TerminalFailureAttemptId` doit désigner la dernière tentative `FAILED` qui établit l'absence de voie restante. Si aucune tentative ne peut être démarrée, l'impossibilité préliminaire doit être expliquée par `FailurePhase` et `AbortReasonCode`, sans fabriquer une tentative fictive.
 
@@ -227,7 +229,7 @@ Les invariants `ABR-INV-011` à `ABR-INV-019` et `ABR-INV-021` à `ABR-INV-025` 
 |---|---|
 | Principe `CombatAbortRecord` distinct du `DomainEventLog` | `approved` |
 | Séparation `ABORTED` / `CombatOutcome` | `approved` |
-| Schéma `CombatAbortRecord` dans le document de données draft 0.3 | `pending_coherence_review` |
+| Schéma `CombatAbortRecord` dans le document de données draft 0.4 | `pending_coherence_review` |
 | Recommandations `ABR-AUD-001` à `ABR-AUD-008` | `accepted_and_integrated` |
 | Décisions `ABR-DEC-01` à `ABR-DEC-08` | `approved` |
 | Invariants `ABR-INV-011` à `ABR-INV-019` et `ABR-INV-021` à `ABR-INV-025` | `approved` |
@@ -239,7 +241,7 @@ Les invariants `ABR-INV-011` à `ABR-INV-019` et `ABR-INV-021` à `ABR-INV-025` 
 
 ## 8. Sources documentaires
 
-- `SPECIFICATION_SYS-002.D.13.7_CLF-016_DATA_SCHEMAS_DRAFT.md` (draft 0.3)
+- `SPECIFICATION_SYS-002.D.13.7_CLF-016_DATA_SCHEMAS_DRAFT.md` (draft 0.4)
 - `DECISION_SYS-002.D.13.7_CLF-016_COMBATABORTRECORD_ABR-DEC_APPROVED.md`
 - `SPECIFICATION_SYS-002.D.13.7_CLF-016_RECOVERABLE_EXECUTION_DRAFT.md`
 - `DECISION_SYS-002.D.13.7_CLF-016_STRUCTURE_7_CLAUSES_APPROVED.md`
