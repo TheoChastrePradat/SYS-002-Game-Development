@@ -337,7 +337,7 @@ CombatAbortRecord
 - `VersionEnvelope.SchemaVersion` est l'unique version du schéma du record ; `VersionEnvelope.EventOrderingPolicyVersion` est obligatoire conformément à `CP-INV-023`. Aucun `RecordSchemaVersion` ou champ concurrent n'est ajouté.
 - `Integrity.ContentHash` couvre la représentation canonique versionnée de l'identité, du `CombatId`, des classifications, du dernier point vérifié, des évaluations, des tentatives, du `VersionEnvelope` et des références ; le champ `ContentHash` lui-même est exclu.
 - L'absence de `PayloadReference` signifie que le payload logique est embarqué (`INLINE`) ; sa présence signifie que le payload est externe (`EXTERNAL`). Aucune copie concurrente ne fait autorité et le payload externe doit être immuable, durable et vérifié avant publication.
-- `WriterEpochAtFailure`, `DiagnosticReference`, `StartedAtUtc`, `FinishedAtUtc`, `IrrecoverabilityEstablishedAtUtc` et `RecordedAtUtc` sont des métadonnées d'audit. Aucun timestamp ne définit l'ordre logique et l'epoch ne restaure aucune autorité d'écriture.
+- `WriterEpochAtFailure`, `DiagnosticReference`, `StartedAtUtc`, `FinishedAtUtc`, `IrrecoverabilityEstablishedAtUtc` et `RecordedAtUtc` sont des métadonnées d'audit. `DiagnosticReference` est facultatif, soumis aux règles de confidentialité/rétention, jamais requis pour restaurer ou rejouer et jamais autoritaire pour le domaine. Aucun timestamp ne définit l'ordre logique et l'epoch ne restaure aucune autorité d'écriture.
 - `IrrecoverabilityEstablishedAtUtc` indique le constat technique d'irrécupérabilité ; `RecordedAtUtc` indique le premier commit durable de `AbortCommit` et reste stable lors des retries.
 
 ### 4.4 Invariants
@@ -364,7 +364,7 @@ CombatAbortRecord
 | `ABR-INV-018` | `CHECKPOINT_RESTORE` référence un checkpoint exact et sa frontière cible dès qu'elle peut être établie ; `FULL_REPLAY` référence les entrées immuables et commence à `GENESIS`. |
 | `ABR-INV-019` | Cause racine, motif terminal, phase d'établissement et échec d'une tentative sont des dimensions distinctes. |
 | `ABR-INV-020` | Hérite de `CP-INV-023` approuvé : `VersionEnvelope.EventOrderingPolicyVersion` est obligatoire ; aucun champ concurrent n'est ajouté. |
-| `ABR-INV-021` | Le dossier durable possède une preuve d'intégrité propre ; les diagnostics ne sont jamais une autorité de domaine. |
+| `ABR-INV-021` | Le dossier durable possède une preuve d'intégrité propre ; les diagnostics sont facultatifs, non requis pour restaurer/rejouer et ne sont jamais une autorité de domaine. |
 | `ABR-INV-022` | Les timestamps UTC et `WriterEpochAtFailure` sont des métadonnées d'audit, jamais des clés d'ordre ou des autorisations de reprise. |
 | `ABR-INV-023` | Toute tentative `FULL_REPLAY` référence un ensemble d'entrées immuable et une borne exacte du préfixe `CommandStreamId` rejoué ; le dernier point vérifié issu du rejeu référence cette tentative par `SourceRecoveryAttemptId`. |
 | `ABR-INV-024` | Toute évaluation conserve politique, ordre, tentative et empreintes disponibles ; un rejet possède un code explicite et explique toute preuve absente. |
