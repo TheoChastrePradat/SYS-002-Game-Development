@@ -1,8 +1,8 @@
 # SYS-002.D.13.7 — CLF-016
 ## Audit 04 — FinalizationCandidate
-**Audit version:** 0.5  
+**Audit version:** 0.6  
 **Status:** owner_arbitration_in_progress  
-**Owner arbitration:** FC-DEC-01 to FC-DEC-04 approved; FC-DEC-05 to FC-DEC-07 pending  
+**Owner arbitration:** FC-DEC-01 to FC-DEC-05 approved; FC-DEC-06 to FC-DEC-07 pending  
 **Implementation:** not_started  
 **Tests:** not_executed
 
@@ -89,9 +89,14 @@ Approved:
 
 ### FC-DEC-05 — ResultVersionCandidate semantics
 
-Define `ResultVersionCandidate` as the exact `ResultVersion` value proposed for the eventual `CombatResult`, not as the candidate schema version or a count of recalculation attempts. It is fixed when the canonical candidate is committed and must be copied unchanged into `CombatResult` during `FinalCommit`. No public version allocation or side effect occurs before final commit.
+**Decision: APPROVED without reservation.** Owner confirmation received. The following requirements are accepted as normative within this audit scope.
 
-Recommendation: accept.
+Approved:
+- `ResultVersionCandidate` is the exact `ResultVersion` value proposed for the eventual `CombatResult`; it is neither the `FinalizationCandidate` schema version nor a calculation/recovery attempt counter.
+- The value is fixed and immutable when the canonical candidate is committed by `CandidateCommit`.
+- `FinalCommit` copies the value unchanged into `CombatResult.ResultVersion`.
+- Recovery, retry, or repeated processing cannot increment or otherwise alter the value.
+- No public result-version allocation, publication, or external side effect occurs before `FinalCommit`.
 
 ### FC-DEC-06 — Canonical integrity
 
@@ -107,7 +112,7 @@ Recommendation: accept.
 
 ## 5. Proposed invariants
 
-FC-INV-009 to FC-INV-011 are approved as the direct invariants of FC-DEC-01. FC-INV-012 is approved as the direct invariant of FC-DEC-02. FC-INV-013, FC-INV-014, FC-INV-024 and FC-INV-025 are approved as the direct invariants of FC-DEC-03. FC-INV-015, FC-INV-016, FC-INV-017 and FC-INV-026 to FC-INV-028 are approved as the direct invariants of FC-DEC-04. FC-INV-018 to FC-INV-023 remain proposed and are not ratified until their respective owner decisions are accepted.
+FC-INV-009 to FC-INV-011 are approved as the direct invariants of FC-DEC-01. FC-INV-012 is approved as the direct invariant of FC-DEC-02. FC-INV-013, FC-INV-014, FC-INV-024 and FC-INV-025 are approved as the direct invariants of FC-DEC-03. FC-INV-015, FC-INV-016, FC-INV-017 and FC-INV-026 to FC-INV-028 are approved as the direct invariants of FC-DEC-04. FC-INV-018 is approved as the direct invariant of FC-DEC-05. FC-INV-019 to FC-INV-023 remain proposed and are not ratified until their respective owner decisions are accepted.
 
 - **FC-INV-009 (APPROVED):** At most one canonical durable candidate exists per `FinalizationId`.
 - **FC-INV-010 (APPROVED):** A retry with the same finalization, snapshot and version envelope returns the same candidate identity and hash.
@@ -118,7 +123,7 @@ FC-INV-009 to FC-INV-011 are approved as the direct invariants of FC-DEC-01. FC-
 - **FC-INV-015 (APPROVED):** Outcome payload discriminator, schema and body conform exactly to the selected mode and outcome kind and applicable policy versions.
 - **FC-INV-016 (APPROVED):** Missing or unknown outcome fields never receive implicit defaults that alter the result; missing required or incompatible fields block validation.
 - **FC-INV-017 (APPROVED):** `ABORTED` is never a candidate `OutcomeKind` and remains exclusively a lifecycle status.
-- **FC-INV-018:** `ResultVersionCandidate` is fixed at candidate commit and copied unchanged into `CombatResult` by `FinalCommit`.
+- **FC-INV-018 (APPROVED):** `ResultVersionCandidate` is fixed and immutable at `CandidateCommit`, is the exact proposed `CombatResult.ResultVersion`, and is copied unchanged by `FinalCommit`; recovery/retry cannot increment it, and no public result-version allocation or external side effect occurs before `FinalCommit`.
 - **FC-INV-019:** Candidate hash uses a deterministic canonical representation identified by `CanonicalizationVersion`.
 - **FC-INV-020:** Candidate hash verification succeeds before `FinalCommit` consumes the candidate.
 - **FC-INV-021:** Candidate persistence and the CLF-006 step-4 finalization cursor are committed atomically.
@@ -142,11 +147,11 @@ Before schema integration:
 ## 7. Status
 
 - Audit findings: documented.
-- FC-DEC-01 to FC-DEC-04: approved without reservation.
-- FC-DEC-05 to FC-DEC-07: proposed; owner arbitration pending.
-- FC-INV-009 to FC-INV-017 and FC-INV-024 to FC-INV-028: approved.
-- FC-INV-018 to FC-INV-023: proposed; not ratified.
-- Schema integration: not performed.
+- FC-DEC-01 to FC-DEC-05: approved without reservation.
+- FC-DEC-06 to FC-DEC-07: proposed; owner arbitration pending.
+- FC-INV-009 to FC-INV-018 and FC-INV-024 to FC-INV-028: approved.
+- FC-INV-019 to FC-INV-023: proposed; not ratified.
+- Schema integration: partial; approved decisions FC-DEC-01 to FC-DEC-05 are reflected in the working schema draft; coherence review remains pending.
 - Coherence review: pending.
 - Implementation: not_started.
 - Tests: not_executed.
