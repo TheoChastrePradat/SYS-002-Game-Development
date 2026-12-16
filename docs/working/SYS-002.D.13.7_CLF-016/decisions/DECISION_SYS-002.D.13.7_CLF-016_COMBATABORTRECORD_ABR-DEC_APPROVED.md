@@ -131,7 +131,7 @@ Cette décision n'approuve pas :
 | ABR-INV-011 à ABR-INV-019 et ABR-INV-021 à ABR-INV-025 | `approved` |
 | ABR-INV-020 | `inherited_approved_from_CP-INV-023` |
 | Audit `CombatAbortRecord` | `accepted_and_integrated` |
-| Schéma `CombatAbortRecord` | `pending_coherence_review` |
+| Schéma `CombatAbortRecord` draft 0.4 | `coherence_review_passed` |
 | Implémentation | `not_started` |
 | Tests | `not_executed` |
 
