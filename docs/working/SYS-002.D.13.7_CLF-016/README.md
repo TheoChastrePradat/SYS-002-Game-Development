@@ -30,8 +30,8 @@ This directory contains **working drafts and audit records** for the Recoverable
 | Family Brawl MOD-FB-001 | approved independent multiplicative ATK/DEF debuff groups; basis-point magnitudes; no base-stat mutation |
 | Family Brawl MOD-FB-002 | approved player-action ATK scope, Pal offensive exclusion, player-target DEF scope and snapshot boundary |
 | Family Brawl MOD-FB-003 | approved `StatResolutionContext`, three resolution purposes, eligibility-by-context and effective-stat cache isolation |
-| Family Brawl MOD-FB-004 proposal | proposed participant daily-state records, daily initialization gate and idempotent lane-result application; pending owner approval |
-| Family Brawl research audit draft 0.8 | FB-DEC-01/02/03/04/05 and MOD-FB-001/002/003 approved; MOD-FB-004 proposed but not approved; FB-AUD-001 partially resolved; FB-AUD-002 current-version verification pending; D.7 snapshot integration, participant identity mapping, lane reassignment and no-winner edge cases remain open |
+| Family Brawl MOD-FB-004 | approved participant daily-state contracts, daily initialization/reset gate, derived tier and exactly-once atomic lane-result application |
+| Family Brawl research audit draft 0.9 | FB-DEC-01/02/03/04/05 and MOD-FB-001/002/003/004 approved; FB-AUD-001 partially resolved; FB-AUD-002 current-version verification pending; D.7 snapshot integration, immutable input-reference placement, participant identity mapping, lane reassignment and no-winner edge cases remain open |
 | CombatResult | pending_audit |
 | CLF-016 overall | pending_validation |
 
