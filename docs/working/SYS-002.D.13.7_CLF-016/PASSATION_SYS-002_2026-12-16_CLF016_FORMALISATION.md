@@ -1,5 +1,5 @@
 # Passation — SYS-002 / Mush
-## État après approbation des décisions `CombatCheckpoint` et lancement de l'audit `CombatAbortRecord`
+## État après approbation de `CombatCheckpoint` et révision de l'audit `CombatAbortRecord`
 
 **Date :** 16 décembre 2026  
 **Dépôt :** https://github.com/TheoChastrePradat/SYS-002-Game-Development  
@@ -26,7 +26,7 @@
 - `specifications/SPECIFICATION_SYS-002.D.13.7_CLF-016_RECOVERABLE_EXECUTION_DRAFT.md` — draft 0.3 ; schéma fonctionnel checkpoint aligné.
 - `specifications/AUDIT_CLF-016_COMBATCHECKPOINT_DRAFT.md` — audit 0.2 ; CP-AUD-001 à CP-AUD-009 acceptés et intégrés ; CP-INV-013 à CP-INV-025 approuvés.
 - `decisions/DECISION_SYS-002.D.13.7_CLF-016_COMBATCHECKPOINT_CP-DEC_APPROVED.md` — décision propriétaire formalisée.
-- `specifications/AUDIT_CLF-016_COMBATABORTRECORD_DRAFT.md` — audit 0.1 ; ABR-AUD-001 à ABR-AUD-008 et ABR-INV-011 à ABR-INV-022 proposés, non ratifiés.
+- `specifications/AUDIT_CLF-016_COMBATABORTRECORD_DRAFT.md` — audit 0.2 ; ABR-AUD-001 à ABR-AUD-008 et ABR-INV-011 à ABR-INV-019 / ABR-INV-021 à ABR-INV-025 proposés ; ABR-INV-020 hérite de CP-INV-023 approuvé. ABR-DEC-01 à ABR-DEC-08 attendent l’arbitrage propriétaire.
 
 ## 3. État de validation
 
@@ -42,20 +42,23 @@
 | Décisions CP-DEC-01 à CP-DEC-08 | `approved` |
 | Invariants CP-INV-013 à CP-INV-025 | `approved` |
 | Schéma `CombatCheckpoint` draft 0.2 | `pending_coherence_review` |
-| Schéma `CombatAbortRecord` draft 0.1 | `draft_under_review` |
+| Schéma `CombatAbortRecord` dans les données draft 0.2 | `draft_under_review` |
 | Recommandations ABR-AUD-001 à ABR-AUD-008 | `proposed_not_ratified` |
-| Invariants ABR-INV-011 à ABR-INV-022 | `proposed_not_ratified` |
+| ABR-INV-011 à ABR-INV-019 et ABR-INV-021 à ABR-INV-025 | `proposed_not_ratified` |
+| ABR-INV-020 | `inherited_approved_from_CP-INV-023` |
+
 | Trois autres schémas | `pending_audit` |
 | Tests T001–T046 | `proposed_not_ratified_not_executed` |
 | Contrat global CLF-016 | `pending_validation` |
 | Implémentation | `not_started` |
 | Tests exécutés | `not_executed` |
-| Publication GitHub | Non effectuée |
+| Publication canonique GitHub | Non effectuée ; `main` intacte |
+| Documents de travail GitHub | Commit/push sur branche dédiée |
 
 ## 4. Prochaine action exacte
 
-Arbitrage `CombatCheckpoint` terminé : les huit décisions sont approuvées. Le schéma draft 0.2 a été mis à jour et doit encore passer une revue de cohérence. L'audit suivant, `CombatAbortRecord`, est ouvert ; ses huit recommandations ABR-DEC-01 à ABR-DEC-08 attendent l'arbitrage du propriétaire.
+Arbitrage `CombatCheckpoint` terminé : les huit décisions sont approuvées. Le schéma draft 0.2 a été mis à jour et doit encore passer une revue de cohérence. L'audit `CombatAbortRecord` a été révisé en audit 0.2 pour corriger l'héritage de CP-DEC-08 et préciser les preuves de reprise. Les huit décisions ABR-DEC-01 à ABR-DEC-08 attendent l'arbitrage du propriétaire.
 
 ## 5. Continuité et publication
 
-La v1.3.0 reste immuable. Le dépôt `TheoChastrePradat/SYS-002-Game-Development` a été vérifié via le connecteur GitHub : branche par défaut `main`, commit `11c3aefa39bafa45cd9b28b403e5756ca1ad95e8`, droits `push` et `admin`. Les artefacts de travail restent dans le staging de la Library ; aucune publication GitHub n'a encore été effectuée. La publication éventuelle des drafts doit se faire sur une branche de travail distincte, sans modifier `main` ni prétendre à une nouvelle version canonique du GDD. Ne pas demander au propriétaire de répéter les décisions déjà consignées.
+La v1.3.0 reste immuable. Le dépôt `TheoChastrePradat/SYS-002-Game-Development` a été vérifié via le connecteur GitHub : branche par défaut `main`, commit `11c3aefa39bafa45cd9b28b403e5756ca1ad95e8`, droits `push` et `admin`. Les artefacts de travail sont conservés dans le staging de la Library et dans la branche GitHub `docs/clf-016-recovery-drafts-2026-12-16`. Les documents de travail ont été commit/push sur cette branche ; `main` et la version canonique v1.3.0 restent inchangées. Aucun pull request ni nouvelle version canonique n'a été créé. Le dernier commit de la branche sera reporté après vérification finale. Ne pas demander au propriétaire de répéter les décisions déjà consignées.
