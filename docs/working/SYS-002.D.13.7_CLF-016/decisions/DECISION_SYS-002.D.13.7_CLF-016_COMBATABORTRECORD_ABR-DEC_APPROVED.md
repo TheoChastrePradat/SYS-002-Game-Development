@@ -40,6 +40,7 @@ Cette approbation autorise leur intégration dans le schéma de données de trav
 - `VerificationStatus = VERIFIED | NO_VERIFIED_POINT` ;
 - `RecoveryBaseKind = CHECKPOINT | FULL_REPLAY | NONE` ;
 - la référence exacte du checkpoint, si la base est un checkpoint ;
+- `SourceRecoveryAttemptId`, qui rattache le point vérifié à l'unique tentative l'ayant établi ;
 - la frontière `GENESIS | POST_COMMIT` ;
 - la transaction et la séquence de commit, distinctes de l'ordinal d'événement ;
 - la position de journal `EMPTY | EVENT_PREFIX`, avec ordinal et hash présents ensemble pour `EVENT_PREFIX`.
