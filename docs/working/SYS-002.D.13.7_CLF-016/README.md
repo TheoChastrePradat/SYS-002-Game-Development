@@ -5,7 +5,7 @@ This directory contains **working drafts and audit records** for the Recoverable
 - The canonical GDD release remains v1.3.0 on `main`.
 - Nothing in this directory is a new canonical GDD release.
 - Approved owner decisions are identified explicitly in decision records.
-- Draft schemas and audit recommendations remain pending until their own review and explicit owner approval.
+- Draft schemas remain subject to coherence review; audit recommendations are integrated only after explicit owner approval.
 - Implementation remains `not_started`; tests remain `not_executed`.
 
 ## Current state
