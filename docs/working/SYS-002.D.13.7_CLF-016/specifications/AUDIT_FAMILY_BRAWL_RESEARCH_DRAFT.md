@@ -1,9 +1,9 @@
 # SYS-002 — Family Brawl
-## Functional research audit — draft 0.6
+## Functional research audit — draft 0.7
 
 **Reference date:** 16 December 2026  
 **Product scope:** V1 — included  
-**Approved decisions:** FB-DEC-01, FB-DEC-02, FB-DEC-03, FB-DEC-04, FB-DEC-05, MOD-FB-001, MOD-FB-002  
+**Approved decisions:** FB-DEC-01, FB-DEC-02, FB-DEC-03, FB-DEC-04, FB-DEC-05, MOD-FB-001, MOD-FB-002, MOD-FB-003  
 **Audit status:** under_audit  
 **Implementation:** not_started  
 **Tests:** not_executed
@@ -198,7 +198,7 @@ Evidence:
 |---|---|---|---|
 | FB-AUD-001 | Lane scheduling / survivor re-entry | Owner approved two ordered family queues: next eligible participants are paired; loser is removed; winner returns to the tail of their own queue. Exact scheduler cadence, queue-head selection semantics, temporarily unavailable participants and cross-lane interleaving remain open | conceptual_model_approved; scheduler_details_open |
 | FB-AUD-002 | HP persistence | FB-DEC-03 approves carry-over of the winner's remaining HP into their next duel in the same lane; two 2024 Japanese guides corroborate the historical rule; current Global/European-client applicability remains to be verified | approved_with_version_verification_caveat |
-| FB-AUD-003 | Win-streak debuff | FB-DEC-04 mechanism and FB-DEC-05 V1 calibration/reset approved: 3–4 wins = 15%, 5–6 = 25%, 7–9 = 50%, 10+ = 80% ATK/DEF; highest tier replaces prior tier; counter/debuff reset at the beginning of each daily confrontation. Legend of Mushroom's current Global/European calibration remains unknown; exact calculation-stage integration remains open | owner_calibration_approved; daily_reset_approved; calculation_stage_open |
+| FB-AUD-003 | Win-streak debuff | FB-DEC-04/05 establish the V1 counter, tiers and daily reset; MOD-FB-001/002/003 establish independent groups, actor/target eligibility, Pal exclusion, contextual stat resolution and snapshot/cache isolation. The persistent participant daily-state schema, reset transaction ordering, D.7 integration verification and indirect-source edge cases remain open | owner_calibration_approved; daily_reset_approved; MOD-FB-001_002_003_approved; daily_state_schema_open; integration_and_edge_case_audit_open |
 | FB-AUD-004 | Other combat resources | Shield, energy, cooldown, summon, temporary-effect and modifier persistence/reset are undocumented | open |
 | FB-AUD-005 | Tie / timeout | No reliable Family Brawl-specific rule found for a duel timeout or tie | open |
 | FB-AUD-006 | Empty lane / empty roster | Default lane loss is implied by strategy advice but not established as a formal rule; both-empty behavior unknown | open |
@@ -216,7 +216,7 @@ Evidence:
 - FB-DEC-02 establishes two ordered per-family queues: pair the next eligible participant from each queue, remove the loser, and append the winner to the tail of their own queue. This is a functional rule, not a prescribed data structure or execution cadence.
 - FB-DEC-03 approves carrying the winner's remaining HP into their next CombatInstance in the same lane sequence; the lane orchestrator must preserve this HP state across that transition.
 - This decision concerns HP only and does not imply persistence or reset behavior for any other combat resource.
-- FB-DEC-04/05 establish the participant-scoped consecutive-win counter, exclusive tier replacement, next-duel application and daily reset for SYS-002 V1. MOD-FB-001/002 establish the independent multiplicative groups, player-action ATK scope, player-target DEF scope, Pal offensive exclusion and snapshot timing. The remaining work is to specify the concrete stat-resolution context/projection and persistent mode-state schema, then verify edge cases and contracts.
+- FB-DEC-04/05 establish the participant-scoped consecutive-win counter, exclusive tier replacement, next-duel application and daily reset for SYS-002 V1. MOD-FB-001/002/003 establish the independent multiplicative groups, player-action ATK scope, player-target DEF scope, Pal offensive exclusion, explicit stat-resolution contexts and snapshot/cache isolation. The remaining work is to define the persistent mode-state schema and reset transaction ordering, verify the context contract against the D.7 owner-ATK dependency, and audit indirect-source edge cases.
 - Under FB-DEC-02, a defeated participant leaves the lane sequence and cannot continue a streak in that same lane run. FB-DEC-05 separately and normatively defines the daily reset for SYS-002 V1; this is not inferred from queue removal.
 - Personal points, family battle points, daily match victory and weekly ranking are separate result/settlement layers. They must not be collapsed into the individual CombatResult payload.
 - FB-DEC-01's conceptual levels remain: CombatResult → lane-level result → MatchResult → weekly event result. Concrete identifiers and schemas remain unapproved.
@@ -346,8 +346,8 @@ These are approved SYS-002 V1 design rules. They are intentionally distinct from
 The following are no longer owner-decision blockers for the V1 calibration or daily reset; they are retained only as source-game research questions where explicitly stated:
 - Current Legend of Mushroom Global/European numeric thresholds and reset behavior remain unverified and must not be used to override FB-DEC-05.
 - MOD-FB-001 and MOD-FB-002 resolve the functional calculation stage, independent group semantics, actor/target eligibility and snapshot boundary.
-- The concrete stat-resolution context/projection for the owner's ATK as consumed by Pal damage calculations remains to be specified and checked against the existing single-`final_attack` dependency.
-- The technical schema for participant-scoped daily state and its reset transition must be specified, including ordering before the first daily CombatInstance is created.
+- MOD-FB-003 approves the `StatResolutionContext` contract and the `PAL_OWNER_ATTACK_REFERENCE` projection. Its integration with the existing D.7 owner-`final_attack` dependency, and the concrete cache-key/isolation implementation, still require contract-level verification before implementation.
+- The technical schema for participant-scoped daily state and its reset transition must be specified, including atomic ordering before the first daily `CombatInstance` is created.
 - Edge-case source attribution for reflected damage and detached/triggered components remains to be audited.
 - Companion/PAL damage reduction was removed by Japanese client update 2.0.34 according to the official release notes; SYS-002 V1 continues to affect ATK and DEF only, as already constrained by FB-DEC-04/05.
 
@@ -388,10 +388,41 @@ The owner approved MOD-FB-001 and MOD-FB-002 on 16 December 2026. These are norm
 - Player offensive snapshots capture the debuffed ATK at the existing engagement boundary. Pal offensive snapshots use the owner ATK reference without the Family Brawl group. Target DEF remains dynamic at impact. Existing snapshots remain immutable.
 - Daily counter/tier state is owned by Family Brawl outside a completed `CombatInstance`. The current tier is compiled into temporary contributions when a duel is created; duel contributions are cleaned at finalization; the daily mode state survives until the next daily reset. A threshold-reaching victory affects only the next duel.
 
-### 8.9 Remaining technical audit after MOD-FB-001/002
+### 8.9 Remaining technical audit after MOD-FB-001/002/003
 
-The decisions close the functional questions of modifier grouping, actor/target scope and snapshot timing. They do not yet define concrete schema fields or implementation.
+MOD-FB-003 closes the functional stat-resolution-context decision. It does not approve the persistent participant-state schema or an implementation. The remaining integration work is narrower and must preserve the approved context semantics.
 
-The main integration risk is the existing D.7 dependency in which Pal damage calculations consume the owner's `final_attack`. If the Character Stats Engine exposes only one universally resolved owner ATK value, the implementation must not pass a Family-Brawl-debuffed value to Pal calculations. A context-specific stat projection or an equivalent explicit eligibility mechanism must preserve ordinary owner contributions while excluding only the Family Brawl ATK group. This requires a contract-level audit before schema approval.
+- Verify the `PAL_OWNER_ATTACK_REFERENCE` context against the existing D.7 owner-`final_attack` dependency and the D.13.6 Pal damage formula. The owner ATK input must retain ordinary eligible owner contributions while excluding only `FAMILY_BRAWL_ATTACK_DEBUFF`.
+- Verify that the effective-stat cache identity isolates contexts whenever their eligible contribution sets differ. A `PLAYER_OFFENSE` result must not leak into `PAL_OWNER_ATTACK_REFERENCE`, and cache recomputation must not mutate an existing `OffensiveSnapshot`.
+- Specify the persistent participant-scoped daily-state schema and atomic reset/initialization ordering before the first daily `CombatInstance` is created.
+- Audit causal source attribution for reflected damage and detached/triggered components, preserving the actual `ActionSourceActorId` separately from its owner.
 
-Also unresolved are the concrete participant daily-state schema, atomic reset/initialization ordering, and causal source attribution for reflected or detached triggered damage. Implementation remains `not_started`; tests remain `not_executed`.
+Implementation remains `not_started`; tests remain `not_executed`.
+
+
+### 8.10 Owner technical decision — MOD-FB-003
+
+The owner approved MOD-FB-003 on 16 December 2026. This is a normative SYS-002 V1 decision and does not claim to reproduce undocumented or version-dependent Legend of Mushroom behavior.
+
+**Context contract**
+
+The Modifier Engine receives an explicit runtime `StatResolutionContext`:
+
+```text
+StatResolutionContext
+├── StatSubjectActorId
+├── ActionSourceActorId
+├── ActionOwnerActorId
+├── ActionKind
+└── ResolutionPurpose
+```
+
+The approved `ResolutionPurpose` values are `PLAYER_OFFENSE`, `PAL_OWNER_ATTACK_REFERENCE` and `TARGET_DEFENSE_AT_IMPACT`. `ActionKind` reuses the existing canonical action-kind catalog; MOD-FB-003 creates no new action kinds.
+
+- `PLAYER_OFFENSE`: the subject and actual source are the participating player character. `FAMILY_BRAWL_ATTACK_DEBUFF` is eligible. The resulting ATK is captured at the existing player-action engagement/snapshot boundary.
+- `PAL_OWNER_ATTACK_REFERENCE`: the subject is the Pal owner, the actual source is the Pal, and the action owner is the Pal owner. Ordinary eligible owner ATK contributions remain; `FAMILY_BRAWL_ATTACK_DEBUFF` is excluded. This context resolves the owner-ATK dependency consumed by Pal damage calculations; it does not replace the Pal's own offensive statistics or its own `OffensiveSnapshot`.
+- `TARGET_DEFENSE_AT_IMPACT`: the subject is the actual target, and the source remains the actual incoming action source. The participant's `FAMILY_BRAWL_DEFENSE_DEBUFF` is eligible when that participant is the target, including when the incoming source is an opposing Pal. Target DEF remains dynamic at impact.
+
+Eligibility is evaluated against the complete context, not ownership alone. `ActionSourceActorId` and `ActionOwnerActorId` remain distinct. Effective-stat caches must be isolated by the resolution purpose and all context dimensions that can change the eligible contribution set. Cache recomputation must never mutate an existing snapshot.
+
+MOD-FB-003 approves this functional context contract only. It does not approve a persistent context schema, concrete cache implementation, database changes, new result/payload types, implementation or executed tests.
