@@ -26,7 +26,7 @@
 - `specifications/SPECIFICATION_SYS-002.D.13.7_CLF-016_RECOVERABLE_EXECUTION_DRAFT.md` — draft 0.4 ; schéma fonctionnel checkpoint aligné.
 - `specifications/AUDIT_CLF-016_COMBATCHECKPOINT_DRAFT.md` — audit 0.2 ; CP-AUD-001 à CP-AUD-009 acceptés et intégrés ; CP-INV-013 à CP-INV-025 approuvés.
 - `decisions/DECISION_SYS-002.D.13.7_CLF-016_COMBATCHECKPOINT_CP-DEC_APPROVED.md` — décision propriétaire formalisée.
-- `specifications/AUDIT_CLF-016_COMBATABORTRECORD_DRAFT.md` — audit 0.4 ; ABR-DEC-01 à ABR-DEC-08 approuvées sans réserve ; ABR-AUD-001 à ABR-AUD-008 acceptés et intégrés ; ABR-INV-011 à ABR-INV-019 / ABR-INV-021 à ABR-INV-025 approuvés ; ABR-INV-020 hérite de CP-INV-023 approuvé. Revue de cohérence post-intégration encore requise.
+- `specifications/AUDIT_CLF-016_COMBATABORTRECORD_DRAFT.md` — audit 0.5 ; ABR-DEC-01 à ABR-DEC-08 approuvées sans réserve ; ABR-AUD-001 à ABR-AUD-008 acceptés et intégrés ; ABR-INV-011 à ABR-INV-019 / ABR-INV-021 à ABR-INV-025 approuvés ; ABR-INV-020 hérite de CP-INV-023 approuvé. Revue de cohérence post-intégration passée le 16 décembre 2026.
 - `decisions/DECISION_SYS-002.D.13.7_CLF-016_COMBATABORTRECORD_ABR-DEC_APPROVED.md` — décision propriétaire formalisée.
 
 ## 3. État de validation
@@ -47,7 +47,7 @@
 | Audit ABR-AUD-001 à ABR-AUD-008 | `accepted_and_integrated` |
 | Invariants ABR-INV-011 à ABR-INV-019 et ABR-INV-021 à ABR-INV-025 | `approved` |
 | ABR-INV-020 | `inherited_approved_from_CP-INV-023` |
-| Schéma `CombatAbortRecord` dans les données draft 0.4 | `pending_coherence_review` |
+| Schéma `CombatAbortRecord` dans les données draft 0.4 | `coherence_review_passed` |
 
 | Trois autres schémas | `pending_audit` |
 | Tests T001–T046 | `proposed_not_ratified_not_executed` |
@@ -59,7 +59,7 @@
 
 ## 4. Prochaine action exacte
 
-Arbitrage `CombatCheckpoint` terminé : les huit décisions sont approuvées ; le schéma draft 0.2 reste en revue de cohérence. Arbitrage `CombatAbortRecord` terminé : ABR-DEC-01 à ABR-DEC-08 sont approuvées sans réserve, l'audit 0.4 et le schéma de données draft 0.4 intègrent les décisions et invariants approuvés. La prochaine action est la revue de cohérence post-intégration de `CombatAbortRecord`. Après sa clôture, poursuivre avec l'audit de `TerminalStateSnapshot`.
+Arbitrage `CombatCheckpoint` terminé : les huit décisions sont approuvées ; le schéma draft 0.2 reste en revue de cohérence. Arbitrage `CombatAbortRecord` terminé : ABR-DEC-01 à ABR-DEC-08 sont approuvées sans réserve, l'audit 0.5 et le schéma de données draft 0.4 intègrent les décisions et invariants approuvés ; la revue de cohérence post-intégration est passée. Prochaine action : audit de `TerminalStateSnapshot`. La revue de cohérence de `CombatCheckpoint` reste un point distinct à fermer avant validation globale.
 
 ## 5. Continuité et publication
 
