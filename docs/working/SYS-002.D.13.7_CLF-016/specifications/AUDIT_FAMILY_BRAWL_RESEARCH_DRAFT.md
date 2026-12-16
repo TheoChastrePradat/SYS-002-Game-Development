@@ -1,5 +1,5 @@
 # SYS-002 — Family Brawl
-## Functional research audit — draft 1.0
+## Functional research audit — draft 1.1
 
 **Reference date:** 16 December 2026  
 **Product scope:** V1 — included  
@@ -198,7 +198,7 @@ Evidence:
 |---|---|---|---|
 | FB-AUD-001 | Lane scheduling / survivor re-entry | Owner approved two ordered family queues: next eligible participants are paired; loser is removed; winner returns to the tail of their own queue. Exact scheduler cadence, queue-head selection semantics, temporarily unavailable participants and cross-lane interleaving remain open | conceptual_model_approved; scheduler_details_open |
 | FB-AUD-002 | HP persistence | FB-DEC-03 approves carry-over of the winner's remaining HP into their next duel in the same lane; two 2024 Japanese guides corroborate the historical rule; current Global/European-client applicability remains to be verified | approved_with_version_verification_caveat |
-| FB-AUD-003 | Win-streak debuff | FB-DEC-04/05 and MOD-FB-001/002/003/004 approved. MOD-FB-004 closes the participant daily-state aggregate, initialization gate, daily reset scope and idempotent lane-result application. D.7 snapshot integration, participant identity mapping, lane reassignment and no-winner edge cases remain open | owner_calibration_approved; daily_reset_approved; MOD-FB-001_002_003_004_approved; daily_state_contract_approved; integration_and_edge_case_audit_open |
+| FB-AUD-003 | Win-streak debuff | FB-DEC-04/05 and MOD-FB-001/002/003/004 approved. MOD-FB-004 closes the daily-state lifecycle and exactly-once lane-result application. MOD-FB-005 proposes the versioned per-duel initialization payload and ParticipantId-to-ActorId binding; owner approval and CLF-016 compatibility review are pending. D.7 snapshot integration, lane identity/lifecycle semantics, lane reassignment and no-winner edge cases remain open | owner_calibration_approved; daily_reset_approved; MOD-FB-001_002_003_004_approved; MOD-FB-005_proposed_not_approved; initialization_and_cross_contract_review_open |
 | FB-AUD-004 | Other combat resources | Shield, energy, cooldown, summon, temporary-effect and modifier persistence/reset are undocumented | open |
 | FB-AUD-005 | Tie / timeout | No reliable Family Brawl-specific rule found for a duel timeout or tie | open |
 | FB-AUD-006 | Empty lane / empty roster | Default lane loss is implied by strategy advice but not established as a formal rule; both-empty behavior unknown | open |
@@ -502,6 +502,41 @@ The Family Brawl roster/initialization contract must provide a deterministic map
 
 MOD-FB-004 is coherent with the CLF-016 ownership boundary: daily streak state is owned by the Family Brawl event/lane orchestrator, while checkpoints and results remain scoped to individual `CombatInstance` instances. The approved exactly-once lane transition consumes only a committed `CombatResult` and does not mutate that result.
 
-The daily-state logical contract is approved. The cross-system integration is not yet complete. Before implementation, the next technical contracts must resolve (1) the versioned Family Brawl combat-initialization payload and its participant/actor binding, and (2) the immutable owner-ATK snapshot bridge required by D.7 and MOD-FB-003. Lane reassignment, no-winner handling and indirect causal source attribution must also be closed or explicitly scoped out of V1.
+The daily-state logical contract is approved. MOD-FB-005 now proposes the versioned Family Brawl initialization payload and explicit participant/actor binding, but it remains non-normative pending owner approval and CLF-016 compatibility review. The immutable owner-ATK snapshot bridge required by D.7 and MOD-FB-003 remains a separate integration contract. Lane identity/lifecycle semantics, reassignment, no-winner handling and indirect causal source attribution also remain open or must be explicitly scoped out of V1.
+
+Implementation remains `not_started`; tests remain `not_executed`.
+
+
+### 8.13 Proposed technical contract — MOD-FB-005 (pending owner approval)
+
+**Proposal:** `specifications/PROPOSAL_SYS-002.D.13.7_CLF-016_MOD_FB-005_FAMILY_BRAWL_COMBAT_INITIALIZATION_CONTRACT.md`  
+**Status:** `proposed_for_owner_review`  
+**Implementation:** `not_started`  
+**Tests:** `not_executed`
+
+MOD-FB-005 proposes to place a versioned `FamilyBrawlCombatInitializationPayload` inside the immutable `InputSet` already referenced by CLF-016 `DeterministicInputReference`. The proposal does not add fields to `CombatCheckpoint` or change the approved reference shape.
+
+The proposed payload pins:
+
+- `DailyConfrontationId` and `LaneSequenceId`;
+- the exact `ParticipantRosterSnapshotRef` pinned by the daily confrontation;
+- exactly two active duel participants;
+- for each participant, the stable `ParticipantId`, combat-scoped primary `ActorId`, `TeamId`, exact participant `StateRevision`, `ConsecutiveWins` and derived tier.
+
+The proposal distinguishes `InputSetSchemaVersion`, the nested payload schema version and `VersionEnvelope.ModePolicyVersion`. The full payload and generic initial actor states are covered by `InputSetHash`. Recovery reuses these captured values and does not query the mutable daily streak store.
+
+Actor validation requires each participant binding to resolve to exactly one `PRIMARY_COMBATANT` actor in the same `CombatId`; the two actors must be on opposing teams. Pal actors remain separate and reference the mapped player actor through `OwnerActorId`.
+
+The proposal explicitly leaves the following questions open:
+
+1. whether both opposing family queues share one `LaneSequenceId), or whether MOD-FB-004's single sequence field requires reconciliation;
+2. the `READY` to `IN_PROGRESS` lifecycle transition for later duels;
+3. pairing ordinals and scheduler semantics under FB-AUD-001;
+4. lane reassignment and no-winner outcomes;
+5. provenance of HP carry-over pending FB-AUD-002 / `CombatResult`;
+6. pre-`RUNNING` input-validation failure semantics in CLF-016;
+7. the separate D.7 Pal owner-ATK snapshot bridge.
+
+MOD-FB-005 is not approved by its inclusion in this audit. Its payload placement, field names and invariants remain proposed until explicit owner approval and the required CLF-016 compatibility review.
 
 Implementation remains `not_started`; tests remain `not_executed`.
