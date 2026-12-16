@@ -20,6 +20,7 @@ This directory contains **working drafts and audit records** for the Recoverable
 | TerminalStateSnapshot decisions TSS-DEC-01 to TSS-DEC-07 | approved |
 | TerminalStateSnapshot schema draft 0.5 and audit 0.2 | coherence_review_passed |
 | FinalizationCandidate audit 1.0 and schema draft 1.2 | FC-DEC-01 to FC-DEC-09 and FC-INV-009 to FC-INV-030 approved; FC-AUD-008 and FC-AUD-009 resolved; FC-AUD-010 open for mode-specific output payload traceability |
+| Molten Ruins / Blazing Cave scope clarification | approved as distinct gameplay references; per-mode result contracts remain pending |
 | CombatResult | pending_audit |
 | CLF-016 overall | pending_validation |
 
