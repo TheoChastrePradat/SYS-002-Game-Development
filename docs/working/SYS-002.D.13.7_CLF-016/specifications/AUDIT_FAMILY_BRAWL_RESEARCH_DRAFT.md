@@ -1,5 +1,5 @@
 # SYS-002 — Family Brawl
-## Functional research audit — draft 0.8
+## Functional research audit — draft 0.9
 
 **Reference date:** 16 December 2026  
 **Product scope:** V1 — included  
@@ -198,7 +198,7 @@ Evidence:
 |---|---|---|---|
 | FB-AUD-001 | Lane scheduling / survivor re-entry | Owner approved two ordered family queues: next eligible participants are paired; loser is removed; winner returns to the tail of their own queue. Exact scheduler cadence, queue-head selection semantics, temporarily unavailable participants and cross-lane interleaving remain open | conceptual_model_approved; scheduler_details_open |
 | FB-AUD-002 | HP persistence | FB-DEC-03 approves carry-over of the winner's remaining HP into their next duel in the same lane; two 2024 Japanese guides corroborate the historical rule; current Global/European-client applicability remains to be verified | approved_with_version_verification_caveat |
-| FB-AUD-003 | Win-streak debuff | FB-DEC-04/05 and MOD-FB-001/002/003 approved; MOD-FB-004 proposes the participant daily-state aggregate, daily initialization gate and idempotent lane-result application, pending owner approval. D.7 snapshot integration, participant identity mapping, lane reassignment and no-winner edge cases remain open | owner_calibration_approved; daily_reset_approved; MOD-FB-001_002_003_approved; MOD-FB-004_proposed_not_approved; integration_and_edge_case_audit_open |
+| FB-AUD-003 | Win-streak debuff | FB-DEC-04/05 and MOD-FB-001/002/003/004 approved. MOD-FB-004 closes the participant daily-state aggregate, initialization gate, daily reset scope and idempotent lane-result application. D.7 snapshot integration, participant identity mapping, lane reassignment and no-winner edge cases remain open | owner_calibration_approved; daily_reset_approved; MOD-FB-001_002_003_004_approved; daily_state_contract_approved; integration_and_edge_case_audit_open |
 | FB-AUD-004 | Other combat resources | Shield, energy, cooldown, summon, temporary-effect and modifier persistence/reset are undocumented | open |
 | FB-AUD-005 | Tie / timeout | No reliable Family Brawl-specific rule found for a duel timeout or tie | open |
 | FB-AUD-006 | Empty lane / empty roster | Default lane loss is implied by strategy advice but not established as a formal rule; both-empty behavior unknown | open |
@@ -216,7 +216,7 @@ Evidence:
 - FB-DEC-02 establishes two ordered per-family queues: pair the next eligible participant from each queue, remove the loser, and append the winner to the tail of their own queue. This is a functional rule, not a prescribed data structure or execution cadence.
 - FB-DEC-03 approves carrying the winner's remaining HP into their next CombatInstance in the same lane sequence; the lane orchestrator must preserve this HP state across that transition.
 - This decision concerns HP only and does not imply persistence or reset behavior for any other combat resource.
-- FB-DEC-04/05 and MOD-FB-001/002/003 establish the counter/tier behavior, independent modifier groups, actor/target eligibility, Pal exclusion, contextual stat resolution and snapshot/cache isolation. MOD-FB-004 now proposes the event-level daily-state records and idempotent lane-result transition; it remains pending owner approval. The remaining audit includes the D.7 owner-snapshot integration, stable participant identity mapping, lane-reassignment/no-winner edge cases and indirect-source attribution.
+- FB-DEC-04/05 and MOD-FB-001/002/003 establish the counter/tier behavior, independent modifier groups, actor/target eligibility, Pal exclusion, contextual stat resolution and snapshot/cache isolation. MOD-FB-004 approves the event-level daily-state records, daily initialization gate and idempotent lane-result transition. The remaining audit includes the D.7 owner-snapshot integration, stable participant identity mapping, lane-reassignment/no-winner edge cases and indirect-source attribution.
 - Under FB-DEC-02, a defeated participant leaves the lane sequence and cannot continue a streak in that same lane run. FB-DEC-05 separately and normatively defines the daily reset for SYS-002 V1; this is not inferred from queue removal.
 - Personal points, family battle points, daily match victory and weekly ranking are separate result/settlement layers. They must not be collapsed into the individual CombatResult payload.
 - FB-DEC-01's conceptual levels remain: CombatResult → lane-level result → MatchResult → weekly event result. Concrete identifiers and schemas remain unapproved.
@@ -347,7 +347,7 @@ The following are no longer owner-decision blockers for the V1 calibration or da
 - Current Legend of Mushroom Global/European numeric thresholds and reset behavior remain unverified and must not be used to override FB-DEC-05.
 - MOD-FB-001/002/003 resolve the functional calculation order, independent group semantics, actor/target eligibility, contextual stat-resolution purposes and snapshot/cache invariants.
 - MOD-FB-003 approves the `StatResolutionContext` contract and the `PAL_OWNER_ATTACK_REFERENCE` projection. Its integration with the existing D.7 owner-`final_attack` dependency, and the concrete cache-key/isolation implementation, still require contract-level verification before implementation.
-- MOD-FB-004 proposes the participant-scoped daily-state schema and an initialization gate that prevents the first daily `CombatInstance` from being created until every eligible participant state is initialized. The proposal is not normative until owner approval.
+- MOD-FB-004 approves the participant-scoped daily-state logical contracts and an initialization gate that prevents the first daily `CombatInstance` from being created until every eligible participant state is durable and verified. The exact immutable per-combat input-reference placement for the pinned daily state revision/counter/tier remains subject to contract-level audit against `DeterministicInputReference`.
 - Edge-case source attribution for reflected damage and detached/triggered components remains to be audited.
 - Companion/PAL damage reduction was removed by Japanese client update 2.0.34 according to the official release notes; SYS-002 V1 continues to affect ATK and DEF only, as already constrained by FB-DEC-04/05.
 
@@ -367,7 +367,7 @@ The following are no longer owner-decision blockers for the V1 calibration or da
 
 The owner approved FB-DEC-05 on 16 December 2026. The decision formalizes the SYS-002 V1 thresholds (3–4: 15%; 5–6: 25%; 7–9: 50%; 10+: 80%, affecting both ATK and DEF), exclusive highest-tier replacement semantics, application to subsequent duels, and reset of both counter and active debuff at the beginning of every daily confrontation. Wednesday, Thursday and Friday are independent daily scopes.
 
-FB-DEC-05 resolves the owner calibration and daily-reset questions for SYS-002 V1. It does not claim that the source game Legend of Mushroom currently uses the same values or reset behavior. MOD-FB-001/002/003 subsequently resolve the functional calculation order, modifier grouping, actor/target eligibility, contextual stat resolution and snapshot/cache invariants. The persistent participant-state schema, atomic reset transition and D.7 snapshot integration remain open for technical audit. Implementation remains not_started and tests remain not_executed.
+FB-DEC-05 resolves the owner calibration and daily-reset questions for SYS-002 V1. It does not claim that the source game Legend of Mushroom currently uses the same values or reset behavior. MOD-FB-001/002/003/004 subsequently resolve the functional calculation order, modifier grouping, actor/target eligibility, contextual stat resolution, snapshot/cache invariants, participant daily-state contracts and atomic reset/initialization gate. The D.7 snapshot integration and explicit edge cases remain open for technical audit. Implementation remains not_started and tests remain not_executed.
 
 
 ### 8.8 Owner technical decision — MOD-FB-001 and MOD-FB-002
@@ -388,13 +388,13 @@ The owner approved MOD-FB-001 and MOD-FB-002 on 16 December 2026. These are norm
 - Player offensive snapshots capture the debuffed ATK at the existing engagement boundary. Pal actions retain their own Pal offensive statistics and snapshots under D.13.6; the owner-ATK dependency consumed by the Pal damage calculator is resolved without the Family Brawl group. D.7 currently specifies that the Pal damage calculator consumes character snapshots, so the exact representation of this context-specific owner-ATK reference in the snapshot/reference consumed by the calculator remains an integration item. Target DEF remains dynamic at impact. Existing snapshots remain immutable.
 - Daily counter/tier state is owned by Family Brawl outside a completed `CombatInstance`. The current tier is compiled into temporary contributions when a duel is created; duel contributions are cleaned at finalization; the daily mode state survives until the next daily reset. A threshold-reaching victory affects only the next duel.
 
-### 8.9 Remaining technical audit after MOD-FB-001/002/003
+### 8.9 Remaining technical audit after MOD-FB-001/002/003/004
 
-MOD-FB-003 closes the functional stat-resolution-context decision. It does not approve the persistent participant-state schema or an implementation. The remaining integration work is narrower and must preserve the approved context semantics.
+MOD-FB-003 closes the functional stat-resolution-context decision, and MOD-FB-004 closes the participant daily-state logical contracts and initialization/reset gate. These approvals do not authorize implementation. The remaining integration work must preserve the approved context and daily-state semantics.
 
 - Verify the `PAL_OWNER_ATTACK_REFERENCE` context against the D.7 owner-`final_attack` dependency and D.13.6 Pal damage formula. D.7 states that the Pal damage calculator consumes character snapshots; determine how the context-specific owner-ATK reference is captured or exposed in the immutable snapshot/reference consumed by that calculator. It must retain ordinary eligible owner contributions while excluding only `FAMILY_BRAWL_ATTACK_DEBUFF`.
 - Verify that the effective-stat cache identity isolates contexts whenever their eligible contribution sets differ. A `PLAYER_OFFENSE` result must not leak into `PAL_OWNER_ATTACK_REFERENCE`, and cache recomputation must not mutate an existing `OffensiveSnapshot`.
-- Review and, if accepted, approve MOD-FB-004's participant-scoped daily-state schema and atomic reset/initialization gate. The exact immutable per-combat reference to the daily-state revision/tier remains to be placed after checking the existing `DeterministicInputReference` contract.
+- MOD-FB-004 approves the participant-scoped daily-state schema and atomic reset/initialization gate. Determine the exact immutable per-combat reference placement for `DailyConfrontationId`, participant `StateRevision`, `ConsecutiveWins` and derived tier by auditing the existing `DeterministicInputReference` and mode-input contracts. Do not add a CLF-016 field without a separate approved contract change.
 - Audit causal source attribution for reflected damage and detached/triggered components, preserving the actual `ActionSourceActorId` separately from its owner.
 
 Implementation remains `not_started`; tests remain `not_executed`.
@@ -428,9 +428,13 @@ Eligibility is evaluated against the complete context, not ownership alone. `Act
 MOD-FB-003 approves this functional context contract only. It does not approve a persistent context schema, concrete cache implementation, database changes, new result/payload types, implementation or executed tests.
 
 
-### 8.11 Proposed technical decision — MOD-FB-004 (not approved)
+### 8.11 Owner technical decision — MOD-FB-004
 
-The owner has not yet approved MOD-FB-004. The proposal is recorded separately at:
+The owner approved MOD-FB-004 on 16 December 2026. This is a normative SYS-002 V1 decision. The complete decision record is:
+
+`decisions/DECISION_SYS-002.D.13.7_CLF-016_MOD_FB-004_PARTICIPANT_DAILY_STATE_AND_IDEMPOTENT_LANE_TRANSITIONS_APPROVED.md`
+
+The original source proposal is retained at:
 
 `specifications/PROPOSAL_SYS-002.D.13.7_CLF-016_MOD_FB-004_PARTICIPANT_DAILY_STATE_AND_IDEMPOTENT_LANE_TRANSITIONS.md`
 
@@ -444,4 +448,4 @@ The proposed logical records are:
 
 The proposal requires the lane orchestrator to apply a committed duel result exactly once, atomically updating the approved survivor queues, incrementing the winner's counter and appending the idempotency marker. A new `DailyConfrontationId` creates a fresh zeroed state scope; prior daily records are retained unchanged. A threshold reached by a winner affects only the next duel.
 
-The proposal does not yet resolve the exact immutable input-reference location for the participant state revision/tier used to create a duel, lane reassignment after daily initialization, stable `ParticipantId` to runtime `ActorId` mapping, or no-winner outcomes. It introduces no physical database schema and no changes to CLF-016 records. It remains `proposed_for_owner_review`; none of its proposed fields or invariants is normative until approved.
+The approval establishes the participant daily-state logical records, atomic initialization/reset gate and exactly-once result-application transition as normative. It does not approve the exact immutable input-reference location for the participant state revision/tier used to create a duel, lane reassignment after daily initialization, stable `ParticipantId` to runtime `ActorId` mapping, no-winner outcomes, physical database schema, changes to CLF-016 records, implementation or executed tests. Those remain explicit follow-up audit items.
