@@ -268,7 +268,7 @@ The following identities must remain distinct:
 - `DecisionOrdinal`: distinguishes logical decisions within the decision-key contract.
 - `DecisionLedgerOrdinal`: orders committed records in the durable ledger.
 
-The mapping and uniqueness constraints must be explicit before the RNG ledger schema is approved.
+The mapping and uniqueness constraints must be explicit before the RNG ledger schema is approved. In particular, one logical decision key must map idempotently to one durable DecisionId/result; a conflicting result under the same key is an integrity conflict. The allocation scope of DecisionOrdinal must be deterministic and independent of diagnostics, callback order and Unity iteration. A global mutable draw index must not become an alternative source of decision identity.
 
 ## 5. Recommended architecture
 
