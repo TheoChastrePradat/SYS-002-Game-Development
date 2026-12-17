@@ -80,7 +80,6 @@
 | InputSet audit 0.6 | `under_audit; partial_owner_approval` |
 | InputSet proposal 0.6 | `proposed_for_owner_review; partial_owner_approval` |
 | IS-INV-018 à IS-INV-020 | `approved` |
-|---|---|
 | `SYS-002.D.13.1` à `D.13.6` | `functionally_specified` |
 | `SYS-002.D.13.7` | `under_audit` |
 | Modèle B | `approved` |
