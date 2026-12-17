@@ -5,8 +5,8 @@
 **Base commit at branch creation:** `11c3aefa39bafa45cd9b28b403e5756ca1ad95e8`  
 **Main advancement since branch creation:** PR #2 and PR #3 merged; `main` is 2 commits ahead of this branch. The intervening changes are confined to repository workflow files; this branch's seven existing files are under `docs/working/` and do not overlap. Final PR mergeability will be checked before integration.  
 **Audit status:** `under_audit`  
-**Audit version:** `1.0`  
-**Observation protocol:** `FB-PAL-ATK-TEST-001 v0.8` (documentary research only; regional provenance enforced)  
+**Audit version:** `1.1`  
+**Observation protocol:** `FB-PAL-ATK-TEST-001 v0.9` (documentary research only; regional provenance enforced)  
 **Current target client:** Android Europe `3.0.103.12637` (owner-reported 17 December 2026)  
 **Owner approval for this audit:** `none`  
 **Implementation:** `not_started`  
@@ -53,7 +53,7 @@ Their original owner-approval dates and status fields are preserved. This migrat
 ## Chinese first-party historical findings
 
 The owner has approved three historical research conclusions, recorded in the audit as:
-- `CHN-FB-001`: the 17 November 2023 Chinese official update states that in-combat companion damage is affected by the consecutive-win battle debuff.
+- `CHN-FB-001`: the 17 November 2023 Chinese official update states that in-combat companion damage is affected by the consecutive-win battle debuff. The bullet does not name Family Brawl or another specific mode; mode-specific scope is not established by this record alone.
 - `CHN-FB-002`: a 22 November 2024 Chinese official update explicitly states that companion damage is affected by changes in the protagonist's ATK. The 10 January 2025 announcement retrospectively confirms a previous ATK-linkage adjustment but does not explicitly identify the November update as that exact adjustment.
 - `CHN-FB-003`: the same announcement states that the separate debuff-caused reduction of companion damage in Mushroom Parking and Clan Brawl was removed, effective after the 3 January 2025 hot update.
 
