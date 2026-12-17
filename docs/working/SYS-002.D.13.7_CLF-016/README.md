@@ -48,6 +48,19 @@ Latest continuation point: [PASSATION_SYS-002_2026-12-18_CLF016_INPUTSET_INITIAL
 
 This is the operational continuity rule for the working dossier. A previous conversation title (for example, “Mush part5”) is a useful historical hint, but is not the source of truth.
 
+### Proactive checkpointing — default operating rule
+
+Because a conversation instance may end or become unavailable without advance notice, checkpointing is **always enabled by default**. It is not conditional on the owner announcing that the session is ending.
+
+1. Keep the project recoverable throughout the work. After each coherent unit of progress (owner-approved decision, completed audit finding, material specification update or milestone), synchronize the affected working artifacts and commit them to the appropriate working branch.
+2. Refresh the latest passation whenever an approved decision, next task, material status or branch state changes. The passation must describe the last durable repository state, not uncommitted conversational context.
+3. Before a potentially disruptive operation (branch switch, merge, rebase, migration, deletion or bulk rewrite), record the current branch and HEAD, define the intended scope and preserve a recoverable checkpoint. Do not perform destructive or ambiguous operations without explicit owner approval.
+4. At every explicit interruption, pause or natural stopping point, run the full close procedure: inspect the working tree and changed files, synchronize the README and latest passation, commit the coherent state, verify the remote branch HEAD and report the exact commit and continuation pointer.
+5. If synchronization or commit fails, state precisely what remains uncommitted and where the work stands. Never describe an unverified or failed write as saved.
+6. Never merge into `main` automatically. Integration continues to require the repository PR/review workflow.
+
+This rule reduces the amount of work that can be lost if an instance disappears unexpectedly. It cannot guarantee a final checkpoint after a truly abrupt termination; therefore durable checkpoints must be made during the work, not deferred until the end.
+
 ### At the beginning of every new instance
 
 1. Read the latest dated passation linked above.
