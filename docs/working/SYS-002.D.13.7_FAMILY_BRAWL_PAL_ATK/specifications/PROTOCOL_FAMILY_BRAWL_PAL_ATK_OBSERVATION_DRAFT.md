@@ -1,35 +1,41 @@
 # SYS-002.D.13.7 — Family Brawl Pal ATK Observation Protocol
 
-## Replay-based experimental protocol
+## Replay observability assessment and alternative evidence route
 
 **Protocol ID:** FB-PAL-ATK-TEST-001  
-**Version:** 0.1  
+**Version:** 0.2  
 **Reference date:** 17 December 2026  
 **Target client:** Legend of Mushroom — Android, Europe, `3.0.103.12637` (owner-reported)  
 **Mode label observed:** `Bataille de clans` (French client; owner identifies this as Family Brawl)  
-**Status:** `proposed`  
-**Owner approval:** pending  
-**Execution status:** `not_started`  
-**Results:** none
+**Status:** `replay_only_quantitative_method_infeasible`  
+**Owner confirmation:** replay attribution limitation confirmed; one-Pal reduction does not resolve it  
+**Execution status:** `no quantitative replay test executed`  
+**Results:** no source-attributed Pal damage samples
 
 ---
 
 ## 1. Purpose
 
-Define a reproducible method to investigate whether the Family Brawl consecutive-win ATK debuff affects Pal-originated damage through:
+Record the practical observability limit of Family Brawl replays and define what evidence can and cannot be extracted from them when investigating whether the consecutive-win ATK debuff affects Pal-originated damage.
 
-1. the owner's in-content ATK dependency;
+The research question remains whether the debuff affects:
+1. the owner's in-content ATK dependency used by Pal damage;
 2. a distinct Pal/companion final-damage coefficient;
 3. both pathways; or
 4. neither pathway.
 
-This protocol is designed around the actual replay limitation reported by the owner: damage numbers are visible, but their source actor is not explicitly identified and multiple events overlap.
+This document is an evidence-handling protocol. It does not approve or amend MOD-FB-001, MOD-FB-002, MOD-FB-003, FB-DEC-04 or FB-DEC-05.
 
-This protocol does not authorize any change to MOD-FB-001, MOD-FB-002, MOD-FB-003, FB-DEC-04 or FB-DEC-05.
+## 2. Owner-confirmed interface constraints
 
-## 2. Confirmed interface constraint
+The owner confirms:
 
-The owner confirms that Family Brawl replays allow individual duels to be reviewed and display numeric combat events. Red numbers represent damage and green numbers represent regeneration, according to the owner.
+- Family Brawl replays allow completed duels to be reviewed.
+- Numeric combat events are displayed.
+- Red numbers represent damage and green numbers represent regeneration.
+- Damage values overlap heavily with other combat indicators and cannot reliably be assigned to the player or a Pal.
+- It is possible to unequip Pals and leave only one Pal active.
+- **Even with only one Pal active, too many numeric indicators remain on screen to identify the Pal's damage values reliably.**
 
 Two screenshots supplied on 17 December 2026 show:
 - the French mode label `Bataille de clans`;
@@ -37,193 +43,95 @@ Two screenshots supplied on 17 December 2026 show:
 - dense, overlapping numeric events;
 - concurrent combat/status labels such as Combo, Évasion and Blocage.
 
-The owner reports that the overlap makes it difficult to distinguish player damage from Pal damage. The supplied screenshots do not show a source-specific actor label.
+The screenshots do not display a source-specific actor label or legend.
 
-**Consequence:** red versus green distinguishes damage from regeneration, not player versus Pal. A damage number must never be attributed to a Pal solely because it appears near a Pal animation or has a particular color, magnitude or screen position.
+### Evidence identifiers
 
-The screenshots are direct evidence of the UI presentation and its observability limitation. They are not evidence of any internal damage formula or modifier behavior.
-
-## 3. Evidence and attribution rules
-
-Every candidate damage event must be assigned one of these source-attribution states:
-
-| State | Required evidence | Permitted use |
+| ID | Observation | Supported conclusion |
 |---|---|---|
-| `confirmed` | Distinct Pal attack animation, a temporally coherent impact, one non-overlapping damage event, and no competing player/Pal/skill hit in the attribution window | Quantitative Pal-hit sample |
-| `probable` | Pal animation is temporally associated with the number, but another source or overlap cannot be excluded | Qualitative note only; excluded from primary calculations |
-| `unassigned` | Multiple simultaneous events, unclear animation, unreadable/overlapping numbers, or no defensible source link | Aggregate UI observation only |
+| `OBS-FB-UI-001` | Dense overlapping damage and regeneration indicators in the supplied replays | The replay UI does not reliably attribute individual numbers to player versus Pal. |
+| `OBS-FB-UI-002` | Owner confirms that one-Pal loadout still leaves too many numeric indicators for attribution | Reducing the Pal count to one does not make replay-only quantitative hit attribution feasible. |
 
-Additional rules:
+These observations concern interface presentation and practical observability only. They are not evidence of the internal damage formula or modifier behavior.
 
-- Record hit type as `non_critical`, `critical` or `unknown`. Do not mix unknown/critical hits into a non-critical comparison.
-- Record damage and regeneration separately. Regeneration is never a damage sample.
-- Do not infer source from text such as Combo, Évasion, Blocage or Perforation d'armure; these labels describe combat events/statuses, not necessarily the source of a nearby number.
-- Preserve the exact displayed number and suffix. Do not round or silently convert abbreviated values.
-- If the replay cannot provide a non-overlapping event window, mark the event `unassigned`. Do not force attribution.
+## 3. Methodological disposition
 
-## 4. Phase 0 — Feasibility pilot
+**Replay-only quantitative Pal-hit measurement is rejected as infeasible under the described current interface conditions.**
 
-**Objective:** establish whether the current client can produce any defensibly attributable Pal damage events.
+The proposed one-Pal feasibility pilot is withdrawn. The owner should not be asked to spend time collecting repeated replay samples that cannot be attributed reliably.
 
-1. Record a continuous, unedited screen capture of one replay, beginning before the selected Pal's action and continuing through several attack cycles.
-2. Use the highest stable native recording frame rate and resolution available. Do not use frame interpolation or edited slow motion as primary evidence.
-3. Select one Pal whose active attack animation is visually discrete and distinguishable, if the available roster permits.
-4. Reduce competing damage sources as far as the game legitimately allows:
-   - use only one active Pal if the game permits;
-   - avoid or disable other offensive Pal effects where possible;
-   - avoid high-frequency multi-hit or area-of-effect skills where possible;
-   - preserve the player's basic attack and other unavoidable sources as explicit confounders.
-5. Do not change the player's loadout during the capture.
-6. Review the original recording frame by frame and annotate candidate Pal attack and impact windows.
-7. Classify each displayed damage number using Section 3.
+The following are explicitly disallowed as quantitative evidence:
+- assigning a number to a Pal solely because it appears near a Pal animation;
+- assigning a number based on color, size, magnitude or screen position;
+- treating a single-Pal loadout as sufficient proof of source attribution;
+- estimating Pal damage by visually selecting overlapping numbers;
+- deriving Pal damage from aggregate duel damage without an independently validated decomposition.
 
-**Feasibility gate:** proceed to quantitative comparison only if the recording yields repeatable `confirmed` Pal-hit events. If it yields only `probable` or `unassigned` events, report that replay-only source attribution is not feasible under that setup. Do not use aggregate damage to claim a Pal-specific result.
+A replay may still be used for qualitative observations of:
+- whether a Pal action appears to occur;
+- approximate action cadence and animation sequence;
+- visible status/effect timing;
+- broad combat-flow behavior.
 
-## 5. Phase 1 — Lock and record the combat configuration
+Such observations must not be reported as source-attributed damage values.
 
-For every replay, record:
+## 4. External evidence about the Battle Report screen
 
-### Player
-- player identifier (pseudonym is sufficient);
-- visible in-combat ATK, if available;
-- equipment, talents, artifacts and active buffs relevant to ATK or damage;
-- active skills and their order;
-- any temporary stat effects.
+A Japanese community guide dated 9 March 2024 documents that completed Clan Brawl battles can be replayed and labels separate overall battle, detailed battle and Battle Report screens. The text does not describe a per-source player-versus-Pal damage breakdown.
 
-### Pal
-- Pal identity;
-- level, rank, awakening and relevant upgrades;
-- active/passive effect descriptions;
-- Pal damage bonuses;
-- whether other Pals are active;
-- the attack animation selected for attribution.
+Source:
+- `[Legend of Mushroom] Guide for Clan Leaders: How to Fight in Clan Brawl`
+- https://note.com/ichiro2077/n/n8f3583268378?hl=en
 
-### Opponent and mode
-- opponent identity or stable pseudonym;
-- opponent level and DEF, if visible;
-- any known damage reduction, shield or resistance;
-- Family Brawl win-streak count and debuff tier;
-- exact combat/replay context;
-- client region and version.
+**Disposition:** the separate Battle Report screen is an unverified interface lead. Its existence must not be treated as evidence that it exposes Pal-specific damage statistics.
 
-If a field is not visible or cannot be established, record `unknown`; do not infer it.
+## 5. Remaining interface verification
 
-## 6. Phase 2 — Paired streak-debuff comparison
+Before designing another in-game measurement, inspect the post-battle **Battle Report** screen available in the owner's European Android client.
 
-**Objective:** determine whether an active Family Brawl streak debuff is associated with a change in attributable Pal damage.
+The only question to resolve is whether it exposes:
+- damage totals separated by source actor (player versus Pal); or
+- only outcome, participants, combat power, lane results or other aggregate information.
 
-Compare:
+If a per-source damage breakdown is present, preserve a screenshot and record the exact labels and definitions before using it. If it is absent, mark the current game UI as lacking an accessible source-specific damage report for this purpose.
 
-- **Condition A:** no consecutive-win ATK debuff;
-- **Condition B:** a documented active consecutive-win ATK debuff.
+No additional replay-based hit sampling should be attempted unless a new UI feature or independent source-attribution mechanism is identified.
 
-Hold constant, as far as the game permits:
-- player build and visible stats;
-- Pal identity and progression;
-- Pal-specific damage bonuses;
-- active skills and passive effects;
-- target identity and DEF;
-- combat timing and hit type.
+## 6. Alternative evidence routes — constraints
 
-Prefer the same opponent/target. If the target differs, record the difference and do not treat raw damage values as directly comparable unless equivalent DEF and mitigation are independently established.
+Potential alternatives must be assessed before use:
 
-Target sample: at least 10 `confirmed`, non-critical Pal hits per condition, collected across at least 3 replays per condition. This is a proposed minimum for an exploratory comparison, not a claim of statistical sufficiency. If the target cannot be reached, report the actual sample size and downgrade the result.
+1. **Official or regional update notes:** can establish documented rule changes, but only when the wording explicitly covers the relevant region, version and mode.
+2. **Controlled community research:** may support a mechanism if the author documents the setup, variables and measurement method. Unqualified claims are not treated as proof.
+3. **Other game modes with aggregate damage statistics:** may help study general Pal scaling, but aggregate player damage does not isolate Pal damage and cannot by itself establish Family Brawl debuff behavior.
+4. **Pal equipped versus unequipped comparison:** not sufficient on its own. Removing Pals may also remove passive stat bonuses or other owner modifiers; aggregate damage differences cannot be attributed to the Pal damage channel unless these effects are independently controlled.
+5. **Combat replay visual estimation:** rejected for quantitative source attribution under the current interface.
 
-Where player-originated hits can also be attributed, collect a matched player-hit sample. This can help determine whether the change is shared, but it does not by itself identify the internal calculation term.
+No alternative quantitative method is currently validated.
 
-## 7. Phase 3 — Separate owner-ATK and Pal-coefficient pathways
+## 7. Evidence and decision gate
 
-A paired streak comparison alone cannot conclusively distinguish owner-ATK inheritance from a Pal-specific coefficient change.
+The audit may proceed using documentary evidence or a newly discovered source-specific report. Any proposed experiment must specify:
+- the measured variable;
+- how Pal-originated damage is identified independently of player damage;
+- how owner ATK and Pal-specific coefficients are controlled separately;
+- target DEF and mitigation controls;
+- region, client version and mode;
+- uncertainty and exclusion rules.
 
-To distinguish them, independent variation is required:
-
-### Test A — Owner-ATK variation
-Change an owner-ATK input while keeping Pal-specific damage bonuses fixed. Observe whether confirmed Pal hits change in a consistent direction and proportion.
-
-### Test B — Pal-coefficient variation
-Change a Pal-specific damage coefficient or bonus while keeping owner ATK fixed. Observe whether confirmed Pal hits change independently.
-
-Only execute a test if the game exposes a legitimate, independently controllable variable and the other relevant inputs can be held constant. If the two variables cannot be varied independently, record the mechanism as unresolved.
-
-Do not assume that a visible owner ATK stat is the exact internal snapshot value consumed by Pal damage.
-
-## 8. Snapshot timing test
-
-If the game permits a stat or buff change between Pal action initiation and impact:
-
-1. identify a Pal action with a visible initiation and delayed impact;
-2. capture an owner-ATK or Pal-coefficient change between those events;
-3. compare repeated actions under the same setup;
-4. record whether the impact follows the pre-change or post-change value.
-
-A temporal observation is only suggestive unless the relevant values and impact event can be isolated. No snapshot boundary is inferred from animation timing alone.
-
-## 9. Data sheet
-
-Record one row per candidate event:
-
-| Field | Description |
-|---|---|
-| `replay_id` | Unique replay reference |
-| `client_version` | Exact installed build |
-| `region` | Europe |
-| `condition` | A / B / owner-ATK variation / Pal-coefficient variation |
-| `streak_count` | Visible or otherwise confirmed streak count |
-| `debuff_tier` | Exact tier/value or `unknown` |
-| `player_build_id` | Reference to locked player configuration |
-| `pal_id` | Pal identity |
-| `opponent_id` | Opponent/target reference |
-| `replay_timestamp` | Replay timer at event |
-| `animation_id` | Observed Pal animation/action |
-| `displayed_value` | Exact displayed damage value |
-| `event_type` | Damage / regeneration |
-| `hit_type` | Non-critical / critical / unknown |
-| `source_attribution` | Confirmed / probable / unassigned |
-| `overlap` | None / possible / definite |
-| `confounders` | Concurrent skills, hits, shields or unknowns |
-| `evidence_ref` | Video timestamp or screenshot reference |
-| `notes` | Additional observations |
-
-## 10. Analysis and interpretation
-
-For matched, confirmed, non-critical Pal hits only, calculate the median damage for each condition:
-
-`R_Pal = median(Pal damage | Condition B) / median(Pal damage | Condition A)`
-
-If matched player hits are also confirmed, calculate the equivalent player ratio:
-
-`R_Player = median(Player damage | Condition B) / median(Player damage | Condition A)`
-
-Report sample size, median, spread, target comparability and all exclusions. Do not interpret a ratio when conditions are materially mismatched.
-
-Interpretation constraints:
-
-- Similar Pal and player ratios are consistent with a shared dependency, but do not prove that the owner-ATK term is the exact path.
-- A Pal-only change is consistent with a Pal-specific coefficient effect, but does not prove it without independent coefficient variation.
-- A change in aggregate duel damage without source-attributed hits cannot distinguish the two pathways.
-- A single replay, a single hit, or an uncontrolled comparison is exploratory only.
-- No conclusion may claim both pathways are active unless each is independently evidenced.
-
-## 11. Stop conditions and decision gate
-
-Stop and mark the replay-only experiment `inconclusive` if:
-- no Pal hit can be classified as `confirmed`;
-- the relevant Pal animation cannot be isolated from player/skill effects;
-- the opponent/target or mitigation cannot be controlled sufficiently for comparison;
-- owner ATK and Pal coefficient cannot be varied independently where pathway discrimination is required;
-- the client does not expose the relevant stat, debuff tier or timing information.
-
-An inconclusive replay test is a valid research outcome. It must not be converted into a design assumption.
+If source attribution cannot be independently established, the result must remain inconclusive. Aggregate damage, win/loss outcome or combat duration must not be presented as a direct Pal damage measurement.
 
 No approved SYS-002 decision is amended until the owner reviews the evidence and explicitly approves a separate decision record.
 
-## 12. Current execution status
+## 8. Current status
 
-- Replay UI limitation: **observed and owner-confirmed**.
-- Feasibility pilot: `not_started`.
-- Quantitative comparison: `not_started`.
-- Owner-ATK pathway test: `not_started`.
-- Pal-coefficient pathway test: `not_started`.
-- Snapshot timing test: `not_started`.
+- Replay UI limitation: **owner-confirmed**.
+- One-Pal replay isolation: **owner-confirmed insufficient**.
+- Replay-only quantitative Pal-hit test: **rejected as infeasible**.
+- Battle Report screen source-specific breakdown: **not yet verified**.
+- Documentary research: **in progress**.
+- Owner-ATK pathway: **unresolved**.
+- Pal-coefficient pathway: **unresolved**.
+- Snapshot timing: **unresolved**.
 - Implementation: `not_started`.
 - Tests: `not_executed`.
