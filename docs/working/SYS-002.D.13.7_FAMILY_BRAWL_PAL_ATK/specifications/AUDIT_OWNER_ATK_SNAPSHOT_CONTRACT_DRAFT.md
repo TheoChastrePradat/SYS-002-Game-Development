@@ -2,8 +2,8 @@
 ## Cross-document audit of inherited owner ATK, Pal offensive snapshots and stat-cache isolation
 
 **Audit ID:** FB-PAL-ATK-AUD-002  
-**Version:** 0.3.0  
-**Reference date:** 17 December 2026  
+**Version:** 0.3.1  
+**Reference date:** 18 December 2026  
 **Target product scope:** SYS-002 V1 — Family Brawl / Pal damage  
 **Canonical baseline:** SYS-002 GDD v1.3.0 on `main`  
 **Related owner decisions:** MOD-FB-004, MOD-FB-005 and MOD-FB-006 — approved 17 December 2026  
@@ -294,7 +294,7 @@ The approved field names and semantic relationships are normative under MOD-FB-0
 
 ## 6. Approved schema and integration contract
 
-The semantic data schema and reference shape are approved by MOD-FB-006. The full approved field meanings are recorded in [FB-PAL-ATK-TECH-001 v0.4.0](TECHNICAL_SPECIFICATION_PAL_OWNER_ATK_SNAPSHOT_REFERENCE_DRAFT.md).
+The semantic data schema and reference shape are approved by MOD-FB-006. The full approved field meanings are recorded in [FB-PAL-ATK-TECH-001 v0.5.0](TECHNICAL_SPECIFICATION_PAL_OWNER_ATK_SNAPSHOT_REFERENCE_DRAFT.md).
 
 ### 6.1 Generic immutable StatSnapshot
 
@@ -336,7 +336,7 @@ Every impact of that action uses the same reference. A child action captures its
 
 ### 6.4 Remaining cache and lifecycle contract
 
-MOD-FB-003 and MOD-FB-005 require contextual cache isolation and forward-looking invalidation. The exact serialized cache key, revision ownership/increment semantics, action-activation input mapping, hash composition, retention/garbage-collection policy and unavailable-reference failure policy remain implementation-level questions. They are tracked in FB-PAL-ATK-TECH-001 and are not silently inferred by this audit.
+MOD-FB-003 and MOD-FB-005 require contextual cache isolation and forward-looking invalidation. Revision ownership and semantic invalidation are proposed, but not owner-approved, in [FB-PAL-ATK-TECH-002 v0.1.0](TECHNICAL_SPECIFICATION_REVISION_OWNERSHIP_CACHE_INVALIDATION_DRAFT.md). Exact cache-key serialization, action-activation input encoding, hash composition, retention/garbage-collection policy and unavailable-reference failure policy remain open in the companion technical specifications; they are not silently inferred by this audit.
 
 ## 7. Required acceptance scenarios
 
@@ -393,7 +393,7 @@ These questions must be resolved before implementation and canonical GDD integra
 
 The owner approved **Option B — reference an immutable owner-stat snapshot/result** from the Pal `OffensiveSnapshot`, with contextual cache isolation and explicit owner-stat revision provenance. The approval is recorded in [MOD-FB-005](../decisions/DECISION_SYS-002.D.13.7_FAMILY_BRAWL_MOD-FB-005_IMMUTABLE_OWNER_STAT_SNAPSHOT_REFERENCE_APPROVED.md).
 
-The approved semantic schema is recorded in [MOD-FB-006](../decisions/DECISION_SYS-002.D.13.7_FAMILY_BRAWL_MOD-FB-006_STAT_SNAPSHOT_SCHEMA_AND_PAL_REFERENCE_APPROVED.md) and [FB-PAL-ATK-TECH-001 v0.4.0](TECHNICAL_SPECIFICATION_PAL_OWNER_ATK_SNAPSHOT_REFERENCE_DRAFT.md). Revision ownership, concrete types/serialization, cache encoding, hash composition, failure policy and retention lifecycle remain pending.
+The approved semantic schema is recorded in [MOD-FB-006](../decisions/DECISION_SYS-002.D.13.7_FAMILY_BRAWL_MOD-FB-006_STAT_SNAPSHOT_SCHEMA_AND_PAL_REFERENCE_APPROVED.md) and [FB-PAL-ATK-TECH-001 v0.5.0](TECHNICAL_SPECIFICATION_PAL_OWNER_ATK_SNAPSHOT_REFERENCE_DRAFT.md). Revision ownership/cache invalidation is proposed but not owner-approved in [FB-PAL-ATK-TECH-002 v0.1.0](TECHNICAL_SPECIFICATION_REVISION_OWNERSHIP_CACHE_INVALIDATION_DRAFT.md); concrete types/serialization, cache encoding, hash composition, failure policy and retention lifecycle remain pending.
 
 ### Status
 
@@ -401,8 +401,8 @@ The approved semantic schema is recorded in [MOD-FB-006](../decisions/DECISION_S
 - Capture timing: constrained by existing D.13.5/D.13.6 engagement snapshot contracts.
 - Immutable owner-stat dependency-reference architecture: `approved` by MOD-FB-005.
 - Generic StatSnapshot semantic schema and dedicated OwnerStatSnapshotId field: `approved` by MOD-FB-006.
-- Concrete types/serialization and revision ownership: `technical_specification_pending`.
-- Cache-key encoding, hash, failure policy and retention details: `technical_specification_pending`.
+- Revision ownership and semantic cache invalidation: `draft_not_owner_approved` in FB-PAL-ATK-TECH-002 v0.1.0.
+- Concrete types/serialization, cache-key encoding, hash, failure policy and retention details: `technical_specification_pending`.
 - Canonical GDD v1.3.0: unchanged.
 - Implementation: `not_started`.
 - Tests: `not_executed`.
@@ -424,7 +424,8 @@ The approved semantic schema is recorded in [MOD-FB-006](../decisions/DECISION_S
 6. [MOD-FB-004 — Pal owner-ATK debuff inheritance](../decisions/DECISION_SYS-002.D.13.7_FAMILY_BRAWL_MOD-FB-004_PAL_OWNER_ATK_DEBUFF_INHERITANCE_APPROVED.md).
 7. [MOD-FB-005 — Immutable owner-stat snapshot dependency](../decisions/DECISION_SYS-002.D.13.7_FAMILY_BRAWL_MOD-FB-005_IMMUTABLE_OWNER_STAT_SNAPSHOT_REFERENCE_APPROVED.md).
 8. [MOD-FB-006 — StatSnapshot schema and dedicated Pal reference](../decisions/DECISION_SYS-002.D.13.7_FAMILY_BRAWL_MOD-FB-006_STAT_SNAPSHOT_SCHEMA_AND_PAL_REFERENCE_APPROVED.md).
-9. [FB-PAL-ATK-TECH-001 — Technical specification draft](TECHNICAL_SPECIFICATION_PAL_OWNER_ATK_SNAPSHOT_REFERENCE_DRAFT.md).
-10. [Family Brawl Pal ATK interaction audit](AUDIT_FAMILY_BRAWL_PAL_ATK_INTERACTION_DRAFT.md).
+9. [FB-PAL-ATK-TECH-001 v0.5.0 — Technical specification](TECHNICAL_SPECIFICATION_PAL_OWNER_ATK_SNAPSHOT_REFERENCE_DRAFT.md).
+10. [FB-PAL-ATK-TECH-002 v0.1.0 — Revision/cache proposal (not owner-approved)](TECHNICAL_SPECIFICATION_REVISION_OWNERSHIP_CACHE_INVALIDATION_DRAFT.md).
+11. [Family Brawl Pal ATK interaction audit](AUDIT_FAMILY_BRAWL_PAL_ATK_INTERACTION_DRAFT.md).
 
 All canonical references above remain on `main`; working decisions, audits and the technical specification remain on `docs/sys-002-family-brawl-pal-atk`.
