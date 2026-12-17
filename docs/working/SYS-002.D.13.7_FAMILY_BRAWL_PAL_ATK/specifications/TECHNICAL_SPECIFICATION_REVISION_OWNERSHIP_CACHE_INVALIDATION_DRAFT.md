@@ -127,7 +127,7 @@ Its scope is:
 
 **CombatId + StatResolutionContext + canonical requested statistic set**
 
-It versions the effective eligible contribution set, including the contribution identities and the semantically relevant payload used by the resolver:
+It versions the effective eligible contribution set, including the semantic contribution identities and payload used by the resolver. An identity field is relevant when it affects eligibility, stacking, aggregation, provenance or the resolved result; an incidental runtime identifier is not automatically a cache distinction:
 
 - active/eligible membership;
 - source, owner and target identity;
@@ -238,6 +238,8 @@ The five context dimensions, requested statistic set and revision values must be
 Applicable action-activation effects are installed before stat resolution under D.13.5 and MOD-FB-005.
 
 Any action-specific activation input capable of changing the requested statistic must be represented in the effective eligible modifier-set revision or in an equivalent cache-isolation input.
+
+A unique ModifierInstanceId or OriginActionId does not automatically prevent reuse if it is incidental and the canonical contribution semantics, eligibility, provenance requirements and resolved result are equivalent. If either identifier affects eligibility, stacking, aggregation or required provenance, that difference must be represented in the cache identity.
 
 No additional persisted StatSnapshot field is proposed here.
 
