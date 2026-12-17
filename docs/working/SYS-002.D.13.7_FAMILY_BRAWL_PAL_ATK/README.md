@@ -5,8 +5,8 @@
 **Base commit at branch creation:** `11c3aefa39bafa45cd9b28b403e5756ca1ad95e8`  
 **Main advancement since branch creation:** PR #2 and PR #3 merged; `main` is 2 commits ahead of this branch. The intervening changes are confined to repository workflow files; this branch's work-package documents are under `docs/working/` and do not overlap. Final PR mergeability will be checked before integration.  
 **Audit status:** `under_audit`  
-**Audit version:** `1.9`  
-**Observation protocol:** `FB-PAL-ATK-TEST-001 v1.6` (documentary research only; regional provenance enforced)  
+**Audit version:** `1.10`  
+**Observation protocol:** `FB-PAL-ATK-TEST-001 v1.7` (documentary research only; regional provenance enforced)  
 **Current target client:** Android Europe `3.0.103.12637` (owner-reported 17 December 2026)  
 **Owner approval:** `EVID-FB-001 and MOD-FB-004/005/006 approved; StatSnapshot schema approved; implementation-level integration details pending`  
 **Implementation:** `not_started`  
