@@ -12,7 +12,7 @@
 
 ## 1. Objective
 
-Define the deterministic boundary between the Family Brawl daily/lane orchestrator and the creation of one duel-scoped `CombatInstance`.
+Define the deterministic boundary between the Family Brawl daily/lane orchestrator and the creation of one duel-scoped `CombatInstance`, preserving the identity of the complete lane sequence and the family queue from which each participant was selected.
 
 The contract must preserve, in the immutable initial inputs of each duel:
 
@@ -135,21 +135,23 @@ FamilyBrawlCombatInitializationPayload
 Constraints:
 
 1. `DailyConfrontationId` MUST identify the exact daily scope whose state is being consumed.
-2. `LaneSequenceId` MUST identify the lane sequence under which both participants were selected and their daily state is keyed.
-3. `ParticipantRosterSnapshotRef` MUST be byte-for-byte / canonically identical to the immutable roster reference pinned by `FamilyBrawlDailyConfrontation`; it must not point to a refreshed or silently substituted roster.
+2. `LaneSequenceId` MUST identify one complete lane sequence containing both opposing family queues. Both participants in a duel share this `LaneSequenceId`; it is not a family-queue identifier.
+3. `ParticipantRosterSnapshotRef` MUST be byte-for-byte / canonically identical to the immutable roster reference pinned by `FamilyBrawlDailyConfrontation`; it must not point to a refreshed or silently substituted roster. That snapshot MUST unambiguously resolve each participant's lane and family-queue membership.
 4. `ActiveDuelParticipants` MUST contain exactly two entries for the approved 1v1 model.
-5. The two entries MUST have distinct `ParticipantId` values and distinct `ActorId` values.
-6. Both participants MUST belong to the referenced daily confrontation and the same proposed `LaneSequenceId`.
-7. The two mapped player actors MUST belong to opposing `TeamId` values in the generic initial actor registry.
-8. The ordered collection MUST use the canonical ordering rule defined by `PayloadSchemaVersion`. Ordering is for deterministic representation only; it does not choose the winner or change team assignment.
+5. The two entries MUST have distinct `ParticipantId` values, distinct `ActorId` values and distinct `FamilyQueueId` values.
+6. Both participants MUST belong to the referenced daily confrontation and the same `LaneSequenceId`.
+7. Their two `FamilyQueueId` values MUST resolve to the two opposing family queues contained in that lane sequence; each participant MUST be selected from their own queue.
+8. The two mapped player actors MUST belong to opposing `TeamId` values in the generic initial actor registry.
+9. The ordered collection MUST use the canonical ordering rule defined by `PayloadSchemaVersion`. Ordering is for deterministic representation only; it does not choose the winner or change team assignment.
 
-**Lane-sequence interpretation requiring owner confirmation:** this proposal provisionally treats `LaneSequenceId` as the paired duel sequence that owns the two opposing family queues. If the approved model instead assigns a distinct `LaneSequenceId` to each family's queue, the singular `LaneSequenceId` in `FamilyBrawlLaneResultApplication` and the uniqueness key in MOD-FB-004 need a separate reconciliation before MOD-FB-005 can be approved. This proposal does not silently choose between those interpretations.
+**Approved lane identity:** FB-DEC-06 establishes that `LaneSequenceId` identifies the complete lane and is shared by its two opposing queues. Each queue has its own distinct `FamilyQueueId`. The exact physical representation of queue membership in the pinned roster remains a schema detail; this proposal captures the resolved queue identity on each participant binding. FB-DEC-06 does not approve MOD-FB-005 in its entirety.
 
 ### 5.2 `FamilyBrawlParticipantCombatBinding`
 
 ```text
 FamilyBrawlParticipantCombatBinding
 ├── ParticipantId: OpaqueId
+├── FamilyQueueId: OpaqueId
 ├── ActorId: OpaqueId
 ├── TeamId: OpaqueId
 ├── ParticipantStateRevision: PositiveInteger
@@ -162,13 +164,14 @@ Field semantics:
 | Field | Meaning |
 |---|---|
 | `ParticipantId` | Stable Family Brawl participant identity across duels |
+| `FamilyQueueId` | Identity of the participant's own family queue within this `DailyConfrontationId` / `LaneSequenceId`; must resolve through the pinned roster snapshot |
 | `ActorId` | Runtime primary-combatant identity in this one `CombatId` |
 | `TeamId` | Combat team assigned to the mapped actor; must match the actor registry |
 | `ParticipantStateRevision` | Exact `FamilyBrawlParticipantDailyState.StateRevision` read for this duel |
 | `ConsecutiveWins` | Exact counter value read from the same participant-state record |
 | `DerivedTier` | Immutable assertion of the tier derived from the counter and pinned mode policy |
 
-The payload deliberately does not contain a second mutable copy of the daily state. The daily orchestrator remains authoritative; this binding records the exact values consumed by one combat.
+The payload deliberately does not contain a second mutable copy of the daily state. The daily orchestrator remains authoritative; this binding records the exact values consumed by one combat. The two active bindings MUST carry distinct `FamilyQueueId` values that resolve to the two opposing queues in the shared `LaneSequenceId`. `FamilyQueueId` does not replace `LaneSequenceId` in the MOD-FB-004 daily-state key or result-application scope.
 
 ### 5.3 Tier derivation
 
@@ -228,12 +231,12 @@ The lane orchestrator and combat-creation boundary MUST perform the following lo
 1. **Validate daily scope.** Confirm that the `FamilyBrawlDailyConfrontation` passed the approved initialization gate. The first duel requires `LifecycleStatus = READY`. The exact lifecycle transition and admissible status for later duels remain subject to the open `IN_PROGRESS` semantics in MOD-FB-004.
 2. **Resolve pinned roster.** Load and verify the exact `ParticipantRosterSnapshotRef` already pinned by the daily scope.
 3. **Resolve current pairing.** Confirm that the selected two participants are eligible under the approved lane policy and are present in the pinned roster. Queue selection and scheduler ordering remain governed by FB-AUD-001, not this proposal.
-4. **Read daily states consistently.** Read both participants' `FamilyBrawlParticipantDailyState` records from the same `DailyConfrontationId` and `LaneSequenceId` under one logically consistent read boundary. Do not combine values from opposite sides of a committed lane transition.
+4. **Read daily states consistently.** Read both participants' `FamilyBrawlParticipantDailyState` records from the same `DailyConfrontationId` and shared `LaneSequenceId` under one logically consistent read boundary. Their distinct `FamilyQueueId` values are resolved from the pinned roster snapshot; queue identity does not alter the participant-state key. Do not combine values from opposite sides of a committed lane transition.
 5. **Validate revisions.** Capture each record's `StateRevision` and `ConsecutiveWins`. Before publishing the combat inputs, verify that both revisions still match the records from which the payload was built. If either changed, discard the uncommitted candidate and rebuild from the current state.
 6. **Derive tiers.** Derive each participant's `DerivedTier` using the daily scope's pinned `ModePolicyVersion`. Do not read or infer a tier from a previously compiled `CombatInstance`.
 7. **Build actor registry.** Construct the two primary combatant actors and assign their combat-scoped `ActorId` values. Construct any deployed Pal actors separately, with `OwnerActorId` pointing to the appropriate primary actor.
 8. **Build generic initial state.** Capture the exact initial state of every actor, including the actual starting HP and all other initial resources, in the generic immutable `InputSet`. This proposal does not define persistence rules for resources other than the already approved HP carry-over rule.
-9. **Build mode payload.** Create `FamilyBrawlCombatInitializationPayload` with the exact daily scope, roster reference, lane sequence and two participant bindings.
+9. **Build mode payload.** Create `FamilyBrawlCombatInitializationPayload` with the exact daily scope, roster reference, shared lane sequence and two participant bindings, each carrying its own `FamilyQueueId`.
 10. **Canonicalize and hash.** Canonicalize the complete `InputSet` under its declared schema/canonicalization rules and compute `InputSetHash`. No mode payload field or actor-state field may be excluded from this hash.
 11. **Publish genesis reference.** Persist the immutable `InputSet` and create/publish the initial `CombatCheckpoint` at `CaptureBoundary = GENESIS`, with `JournalPosition = EMPTY` and `DeterministicInputReference` referencing the exact `InputSetId`, `InputSetHash`, `InputSetSchemaVersion` and `CommandStreamId`.
 12. **Admit combat.** Only after the input set and genesis reference are durable and verified may the combat proceed to execution under the applicable CLF-016 lifecycle contract.
@@ -270,6 +273,7 @@ The immutable input payload is therefore the evidence of what the duel was initi
 | `FB-INIT-INV-012` | Pal actors remain distinct actors and reference their participant owner through `OwnerActorId`; they are not participant bindings. |
 | `FB-INIT-INV-013` | Initialization does not mutate daily streak state or lane queues. |
 | `FB-INIT-INV-014` | Conflicting content under the same `CombatId` / immutable input identity is an integrity error, not a silent replacement. |
+| `FB-INIT-INV-015` | The two participant bindings share one `LaneSequenceId` and carry distinct `FamilyQueueId` values resolving to the two opposing queues in the pinned roster. |
 
 ## 10. Acceptance scenarios (not executed)
 
@@ -288,27 +292,28 @@ The immutable input payload is therefore the evidence of what the duel was initi
 | `FB-INIT-T-011` | Winner HP carry-over | The new combat's generic initial actor state contains the carried HP value; source provenance remains pending FB-AUD-002 / CombatResult audit. |
 | `FB-INIT-T-012` | Same `CombatId` retried with identical input | The existing immutable input identity is reused idempotently. |
 | `FB-INIT-T-013` | Same `CombatId` supplied with conflicting participant/tier/actor mapping | Integrity conflict; no silent replacement or replay with changed inputs. |
+| `FB-INIT-T-014` | Participants selected from different family queues in one lane | Both bindings share the same `LaneSequenceId`, carry distinct `FamilyQueueId` values and resolve to the two opposing queues in the pinned roster; a same-queue or cross-lane pairing is rejected. |
 
 These are acceptance criteria only. No tests have been implemented or executed.
 
 ## 11. Open questions and explicit approval boundaries
 
-The following points remain unresolved and MUST NOT be inferred from this proposal:
+FB-DEC-06 resolves the lane/queue identity question: one `LaneSequenceId` identifies the complete lane and its two opposing queues, each with a distinct `FamilyQueueId`. This point is no longer open. The following points remain unresolved and MUST NOT be inferred from this proposal:
 
-1. **LaneSequenceId semantics.** Confirm whether the two opposing family queues share one `LaneSequenceId`. If each queue has its own ID, reconcile the singular `LaneSequenceId` in `FamilyBrawlLaneResultApplication` and the participant-state uniqueness key before approval.
-2. **Daily lifecycle.** Define the transition from `READY` to `IN_PROGRESS`, and the conditions under which later duels may be created. MOD-FB-004 currently defines the vocabulary but not these transition semantics.
-3. **Pairing ordinal / scheduler.** FB-AUD-001 has not closed cadence, queue-head selection, temporary unavailability, batching or interleaving. This proposal does not add a duel ordinal.
-4. **Lane reassignment.** Determine whether a participant can change lane after daily initialization and, if so, whether state is preserved, reset or migrated.
-5. **No-winner outcomes.** Ties, timeouts, disconnects, cancellations and invalid results remain under FB-AUD-005.
-6. **HP carry-over provenance.** The initial HP value is captured in generic initial actor state, but the source reference and validation chain from the prior committed duel remain pending the FB-AUD-002 / `CombatResult` audit.
-7. **Pre-RUNNING validation failure.** CLF-016 has not yet finalized the lifecycle disposition for a combat-input validation failure before execution enters `RUNNING`. This proposal does not assign an `ABORTED` result by inference.
-8. **InputSet schema ownership.** The generic `InputSet` schema and the proposed `ModeInitializationInputs` extension require explicit CLF-016 contract-level review. The nested payload schema version must not be confused with `InputSetSchemaVersion` or `ModePolicyVersion`.
-9. **D.7 Pal owner-ATK bridge.** This proposal binds Pal ownership to the mapped primary actor but does not define how `PAL_OWNER_ATTACK_REFERENCE` consumes the character snapshot required by D.7.
-10. **Physical persistence and retention.** No database, storage, serialization, payload-size or retention policy is selected.
+1. **Daily lifecycle.** Define the transition from `READY` to `IN_PROGRESS`, and the conditions under which later duels may be created. MOD-FB-004 currently defines the vocabulary but not these transition semantics.
+2. **Pairing ordinal / scheduler.** FB-AUD-001 has not closed cadence, queue-head selection, temporary unavailability, batching or interleaving. This proposal does not add a duel ordinal.
+3. **Lane reassignment.** Determine whether a participant can change lane after daily initialization and, if so, whether state is preserved, reset or migrated.
+4. **No-winner outcomes.** Ties, timeouts, disconnects, cancellations and invalid results remain under FB-AUD-005.
+5. **HP carry-over provenance.** The initial HP value is captured in generic initial actor state, but the source reference and validation chain from the prior committed duel remain pending the FB-AUD-002 / `CombatResult` audit.
+6. **Pre-RUNNING validation failure.** CLF-016 has not yet finalized the lifecycle disposition for a combat-input validation failure before execution enters `RUNNING`. This proposal does not assign an `ABORTED` result by inference.
+7. **InputSet schema ownership.** The generic `InputSet` schema and the proposed `ModeInitializationInputs` extension require explicit CLF-016 contract-level review. The nested payload schema version must not be confused with `InputSetSchemaVersion` or `ModePolicyVersion`.
+8. **D.7 Pal owner-ATK bridge.** This proposal binds Pal ownership to the mapped primary actor but does not define how `PAL_OWNER_ATTACK_REFERENCE` consumes the character snapshot required by D.7.
+9. **Physical persistence and retention.** No database, storage, serialization, payload-size or retention policy is selected.
 
 ## 12. Traceability
 
 - FB-DEC-02: two ordered family queues, 1v1 pairing, loser removal and winner re-enqueue.
+- FB-DEC-06: one shared `LaneSequenceId` per complete lane and two distinct `FamilyQueueId` identities; lane-scoped daily state and result application are preserved.
 - FB-DEC-03: winner remaining-HP carry-over into the next duel in the same lane sequence.
 - FB-DEC-04 / FB-DEC-05: participant streak counter, derived tier, threshold replacement and daily reset.
 - MOD-FB-001 / MOD-FB-002 / MOD-FB-003: modifier groups, actor/target eligibility, Pal offensive exclusion, stat-resolution context and snapshot/cache invariants.
