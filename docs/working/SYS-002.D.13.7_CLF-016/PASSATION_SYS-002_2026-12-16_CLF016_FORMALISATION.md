@@ -1,7 +1,7 @@
 # Passation — SYS-002 / Mush
-## État après approbation de `FinalizationCandidate`
+## État après approbation de `FinalizationCandidate` et FB-DEC-07
 
-**Date :** 16 décembre 2026  
+**Date de dernière mise à jour :** 17 décembre 2026  
 **Dépôt :** https://github.com/TheoChastrePradat/SYS-002-Game-Development  
 **Branche principale :** `main`  
 **Dernière version publiée vérifiée :** `v1.3.0`  
@@ -94,16 +94,17 @@
 | Family Brawl FB-DEC-01 — structure fonctionnelle | `approved` |
 | Family Brawl FB-DEC-02 — Lane Survivor Queue | `approved` |
 | Family Brawl FB-DEC-06 — Lane Sequence and Family Queue Identity | `approved_without_reservation` |
+| Family Brawl FB-DEC-07 — Daily Confrontation Lifecycle | `approved_without_reservation` |
 | FB-AUD-001 — detailed scheduler semantics | `partially_resolved; details_open` |
 | FB-AUD-002 — winner HP carry-over | `approved_with_version_verification_caveat; current_version_unverified` |
-| FB-AUD-003 — consecutive-win debuff | `owner_calibration_approved; daily_reset_approved; MOD-FB-001_002_003_004_approved; MOD-FB-005_proposed_not_approved; initialization_and_cross_contract_review_open` |
+| FB-AUD-003 — consecutive-win debuff | `owner_calibration_approved; daily_reset_approved; FB-DEC-07_lifecycle_admission_approved; MOD-FB-001_002_003_004_approved; MOD-FB-005_proposed_not_approved; initialization_and_cross_contract_review_open` |
 | MOD-FB-001 — independent Family Brawl modifier groups | `approved` |
 | MOD-FB-002 — actor/target scope, Pal exclusion and snapshots | `approved` |
 | MOD-FB-003 — contextual stat resolution and cache isolation | `approved` |
-| MOD-FB-004 — participant daily-state schema and idempotent lane transitions | `approved` |
+| MOD-FB-004 — participant daily-state schema and idempotent lane transitions | `approved; lifecycle extended by FB-DEC-07` |
 | MOD-FB-005 — Family Brawl combat initialization payload and participant/actor binding | `proposed_for_owner_review; not_approved; lane_queue_identity_resolved_by_FB-DEC-06` |
 | Audit détaillé Family Brawl | `under_audit` |
-| Family Brawl research audit draft 1.2 | `working_draft; FB-DEC-01_to_FB-DEC-06_approved; MOD-FB-001_002_003_004_approved; MOD-FB-005_proposed_not_approved; lane_queue_identity_resolved; lifecycle_semantics_open; HP_carry_over_provenance_open; D.7_owner_snapshot_bridge_open` |
+| Family Brawl research audit draft 1.3 | `working_draft; FB-DEC-01_to_FB-DEC-07_approved; MOD-FB-001_002_003_004_approved; MOD-FB-005_proposed_not_approved; lane_queue_identity_resolved; lifecycle_admission_semantics_approved; completion_predicate_open; HP_carry_over_provenance_open; D.7_owner_snapshot_bridge_open` |
 | FC-INV-009 à FC-INV-030 | `approved` |
 | `FinalizationCandidate` draft 1.2 | `owner_decisions_approved; snapshot_hash_mapping_integrated; candidate_commit_identity_integrated; mode_payload_traceability_pending; coherence_review_pending` |
 | `CombatResult` | `pending_audit` |
@@ -121,3 +122,9 @@ Arbitrage `CombatCheckpoint` terminé : les huit décisions sont approuvées ; l
 ## 5. Continuité et publication
 
 La v1.3.0 reste immuable. Le dépôt `TheoChastrePradat/SYS-002-Game-Development` a été vérifié via le connecteur GitHub : branche par défaut `main`, commit `11c3aefa39bafa45cd9b28b403e5756ca1ad95e8`, droits `push` et `admin`. Les artefacts de travail sont conservés dans le staging de la Library et dans la branche GitHub `docs/clf-016-recovery-drafts-2026-12-16`. Les documents de travail ont été commit/push sur cette branche ; `main` et la version canonique v1.3.0 restent inchangées. Aucun pull request ni nouvelle version canonique n'a été créé. Le tip courant est consultable sur la branche de travail ; le SHA n'est pas figé dans cette passation afin d'éviter une référence rapidement périmée. Ne pas demander au propriétaire de répéter les décisions déjà consignées.
+
+## 6. Reprise du 17 décembre 2026 — FB-DEC-07
+
+Le propriétaire a approuvé FB-DEC-07 sans réserve. La décision fixe `READY` comme état avant toute admission, puis impose que l'admission durable du premier duel — avec `InputSet` immuable, `InputSetHash` vérifié et checkpoint `GENESIS` utilisable — et la transition `READY → IN_PROGRESS` forment une frontière logique atomique et idempotente. En cas d'échec avant admission, le statut reste `READY`, sans mutation des files ni des séries. En `IN_PROGRESS`, des duels éligibles peuvent être admis dans les trois lanes, sans ordre global imposé ; dans une lane, le duel suivant utilise l'état de file résultant du dernier résultat committé et appliqué. Un incident après admission ne ramène pas la confrontation à `READY`. `COMPLETED` interdit les nouvelles admissions, mais son prédicat de terminaison et l'agrégation du résultat quotidien restent ouverts.
+
+La décision FB-DEC-07 a été créée dans `decisions/DECISION_SYS-002.D.13.7_CLF-016_FAMILY_BRAWL_FB-DEC-07_DAILY_CONFRONTATION_LIFECYCLE_APPROVED.md`. MOD-FB-004, sa décision et sa proposition source ont été alignées ; MOD-FB-005 reste une proposition non approuvée et sa revue de compatibilité CLF-016 reste à conduire. L'audit Family Brawl passe en draft 1.3. Implémentation `not_started`, tests `not_executed`, GDD canonique v1.3.0 et branche `main` inchangés.
