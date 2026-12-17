@@ -2,7 +2,7 @@
 ## Audit of owner ATK inheritance, Family Brawl debuff eligibility and Pal snapshots
 
 **Audit ID:** FB-PAL-ATK-AUD-001  
-**Version:** 0.1  
+**Version:** 0.2  
 **Reference date:** 17 December 2026  
 **Target product scope:** SYS-002 V1 — Family Brawl  
 **Source-game scope:** Legend of Mushroom, with region/version qualifiers  
@@ -50,9 +50,14 @@ Unless evidence makes them necessary to resolve the above questions, this audit 
 
 ## 2.3 Current target client
 
-The owner reports that the currently installed European Android client is **version `3.0.103.12637`** (17 December 2026). The owner also reports that Asian releases are ahead of European releases.
+The owner reports that the currently installed client is **Android, Europe, version `3.0.103.12637`** (17 December 2026). The owner also reports that Asian releases are ahead of European releases.
 
-This is the target build for any current-client observation in this audit. It is an owner-reported app version; the exact build identifier and its Family Brawl/Pals behavior have not been independently corroborated by public release notes.
+Public metadata provides partial corroboration, but not the complete build string:
+- The official Google Play listing identifies the Android application package `com.mxdzzus.google`; the accessible English listing reports an update on 27 November 2026. The listing does not expose the installed version/build string in the page text.
+- A third-party Android package index lists Legend of Mushroom `v3.0.103 (424)`, dated 10 October 2026. It corroborates the public `3.0.103` version family but not the owner's `.12637` suffix.
+- The French Google Play page snapshot available during this review reports an older update date (31 July 2026), demonstrating that localized store snapshots can be stale or inconsistent.
+
+Accordingly, `3.0.103.12637` is the authoritative **owner-reported target build** for our observations; the public sources do not independently verify the complete suffix. The Android target must not be conflated with the different version numbering displayed by the iOS App Store.
 
 Consequences for evidence handling:
 - Japanese 2025 observations remain historical, region-qualified evidence.
@@ -192,17 +197,17 @@ Source: [Japanese App Store — Legend of Mushroom version history](https://apps
 
 ### 4.3 Community damage-formula research
 
-KinokoPost's damage-formula research, initially published 20 January 2025 and updated 2 July 2025, describes a common damage model with attack/defense and attack-type coefficients, including the Pal/companion damage channel. The article explicitly notes that some Pal critical/extra-attack behavior was not investigated.
+KinokoPost's damage-formula research, initially published 20 January 2025 and updated 2 July 2025, describes a common damage model whose base term depends on the attack/defense difference and whose attack-final coefficients include separate channels for basic attack, combo, counterattack, skill and companion ("Pal") damage. It explicitly states that these attack-final coefficients can be changed by in-combat buffs. The article also says that some companion critical-hit and combo behavior was not investigated.
 
-This supports treating Pal damage as a distinct damage channel within the broader damage calculation. It does not establish the exact Family Brawl owner-ATK snapshot bridge.
+This introduces an important distinction for the present audit: the source game may expose a Pal damage path through (a) the owner's in-combat ATK term, (b) a separate Pal/companion final attack coefficient, or (c) both. The article establishes a separate Pal damage coefficient channel but does not identify which internal term the Family Brawl streak debuff modifies. It does not establish the exact owner-ATK snapshot bridge.
 
 Source: [KinokoPost — Legend of Mushroom damage formula](https://kinoko-wiki.com/post/2025/01/20/1963/).
 
 ### 4.4 In-combat ATK formula research
 
-KinokoPost's in-combat ATK formula article, updated 15 January 2025, describes percentage buffs/debuffs as affecting in-combat ATK and includes consecutive-battle debuffs among those effects. It says the behavior was observed in Mushroom Parking and was *probably* the same in Family Brawl, while explicitly leaving that mode equivalence uncertain.
+KinokoPost's in-combat ATK formula article (published 11 January 2025; updated 15 January and 10 May 2025) describes percentage buffs/debuffs as being aggregated into the in-combat attack calculation and explicitly includes consecutive-battle debuffs among those effects. Its author says this was verified in Mushroom Parking and was *probably* the same in Family Brawl, while explicitly leaving that mode equivalence uncertain.
 
-This is supporting context, not conclusive proof of the exact current Family Brawl calculation.
+The article also distinguishes these percentage buffs/debuffs from separate additive attack adjustments. It is supporting evidence for the existence and calculation layer of an in-content ATK debuff, not proof that the same modifier is applied to the Pal's owner-ATK dependency or Pal damage coefficient in Family Brawl.
 
 Source: [KinokoPost — in-combat ATK formula](https://kinoko-wiki.com/post/2025/01/11/1865/).
 
@@ -218,44 +223,47 @@ Source: [Theria Games — update/leak compilation](https://theriagames.com/legen
 The target client for this work package is now identified as Android Europe `3.0.103.12637`, reported by the owner on 17 December 2026. This narrows the observational target but does not itself resolve the interaction. The regional version gap is a reason to keep Japanese source evidence separate, not a basis for inferring what the European build does.
 
 
-The evidence above is Japanese-client evidence from 2025. No reliable source located in this audit establishes that the same Pal owner-ATK interaction and debuff-removal behavior remains identical in the current Global/European client in December 2026.
+The evidence above is Japanese-client evidence from 2025. No reliable source located in this audit establishes that the same Pal owner-ATK interaction and debuff-removal behavior remains identical in the current Global/European Android client `3.0.103.12637`.
 
-The Global-facing guides found during this review do not provide a controlled Family Brawl test that isolates:
+The official Android store listing confirms the product and current distribution channel but does not publish a readable version-specific Family Brawl rule changelog. The accessible Global-facing guides found during this review do not provide a controlled Family Brawl test that isolates:
 - owner ATK before/after the streak debuff;
+- Pal/companion final damage coefficient before/after the streak debuff;
 - Pal damage before/after the streak debuff;
 - a separate Pal-damage reduction effect;
-- the snapshot timing of the owner-ATK dependency.
+- the snapshot timing of the owner-ATK dependency and Pal damage coefficient.
 
-**Disposition:** historical Japanese behavior is supported; current Global/European equivalence remains unverified.
+**Disposition:** historical Japanese behavior is supported at the level of update-note wording; the exact calculation path and current Global/European Android equivalence remain unverified.
 
 ## 5. Semantic interpretation of the source-game change
 
-The most plausible reading of the Japanese update note is that two separate effects existed or could coexist:
+The Japanese update note establishes two externally described facts, but not the internal calculation path:
 
-1. **Indirect owner-ATK path:** Pal attacks respond to the character's in-content ATK changes.
-2. **Separate Pal-damage debuff path:** the mode debuff also reduced Pal damage through an additional Pal-specific reduction effect.
+1. A previous battle-balance adjustment had made companion attacks respond to the character's in-content ATK changes.
+2. The 23 January maintenance removed a separate debuff-caused companion-damage reduction effect in Mushroom Parking and Family Brawl.
 
-The update removed the second path in Family Brawl and Mushroom Parking after Pal attacks had become affected by the first path.
+KinokoPost's damage-formula research independently describes a distinct Pal/companion final attack coefficient that can be affected by in-combat buffs. Consequently, at least two candidate pathways remain plausible:
+- **Owner-ATK dependency:** the in-content ATK change modifies the owner's attack term consumed by Pal damage.
+- **Pal/companion coefficient:** the in-content modifier changes the separate Pal damage coefficient, without changing the owner-ATK reference itself.
 
-Under this reading, Pal damage can remain indirectly affected by the owner's in-content ATK change without receiving a second, separate Pal-specific damage reduction.
+The sources do not establish which path was used, whether both were used, or whether the behavior differs by Pal action type. The removal of the separate Pal-damage reduction is evidence against modelling an additional Pal-specific debuff on top of the inherited in-content effect; it does not identify the inherited effect's exact calculation term.
 
-This is a reasoned interpretation of the update wording, not a verified reconstruction of the game's internal implementation.
+This is a bounded semantic interpretation of two Japanese research/update sources, not a verified reconstruction of the game's internal implementation.
 
 ## 6. Identified SYS-002 divergence
 
-The current SYS-002 decisions do more than exclude the Family Brawl modifier from the Pal's direct action-source eligibility.
+The current SYS-002 decisions explicitly:
+- exclude `FAMILY_BRAWL_ATTACK_DEBUFF` from direct Pal-originated action-source eligibility; and
+- exclude `FAMILY_BRAWL_ATTACK_DEBUFF` from `PAL_OWNER_ATTACK_REFERENCE`.
 
-They also explicitly exclude `FAMILY_BRAWL_ATTACK_DEBUFF` from `PAL_OWNER_ATTACK_REFERENCE`.
+However, the approved records do not yet establish a separate, explicit eligibility rule for a Pal/companion final damage coefficient analogous to the source-game coefficient described by KinokoPost.
 
-Consequently, under the approved SYS-002 rule:
+Therefore the exact SYS-002 behavior is:
 - the player character's own eligible attacks receive the Family Brawl ATK reduction;
 - Pal-originated attacks do not receive the modifier directly;
-- the owner-ATK dependency consumed by Pal damage also excludes the Family Brawl ATK reduction;
-- Pal damage therefore does not inherit this particular reduction through the owner-ATK path.
+- the owner-ATK dependency consumed by Pal damage excludes the Family Brawl ATK reduction;
+- whether a distinct Pal/companion final damage coefficient should also be affected is not explicitly resolved by the current audit baseline.
 
-This differs from the likely historical Japanese source-game interpretation, in which Pal attacks respond to the character's in-content ATK changes while the separate Pal-damage reduction was removed.
-
-The divergence is explicit and bounded. It is not evidence that the existing SYS-002 decision is invalid; SYS-002 may intentionally choose different combat balance.
+The Japanese update note suggests that the source game made companion attacks respond to character in-content ATK changes, but does not identify whether this was through the owner-ATK term or the Pal/companion coefficient. A source-game divergence is therefore **potential**, not yet fully proven at the calculation-term level. The missing SYS-002 integration rule must be resolved without assuming that owner-ATK inheritance and Pal damage coefficient eligibility are the same mechanism.
 
 ## 7. Snapshot and temporal integration questions
 
@@ -275,35 +283,46 @@ A candidate source-faithful model would resolve the owner-ATK dependency at each
 
 No option is selected in this draft.
 
-### Option A — Preserve the current SYS-002 divergence
+### Option A — Preserve current exclusions and explicitly exclude the Pal coefficient
 
-Keep `FAMILY_BRAWL_ATTACK_DEBUFF` ineligible for `PAL_OWNER_ATTACK_REFERENCE`.
+Keep the existing owner-reference exclusion and define that the Family Brawl ATK group is also ineligible for any separate Pal/companion final damage coefficient.
 
 - Player-originated attacks receive the debuff.
 - Pal-originated attacks remain excluded.
 - Pal damage uses ordinary owner ATK without the Family Brawl ATK group.
+- Any separate Pal/companion damage coefficient also excludes the group.
 - No separate Pal-damage penalty is introduced.
 
-**Advantages:** preserves MOD-FB-002/003 exactly and makes the Pal exclusion unambiguous.  
-**Trade-off:** differs from the likely historical Japanese source-game behavior.
+**Advantages:** preserves the current owner-reference rule and closes the currently underspecified coefficient eligibility.  
+**Trade-off:** may differ from the historical Japanese source-game behavior.
 
-### Option B — Source-faithful indirect owner-ATK application
+### Option B — Source-faithful owner-ATK application
 
 Amend MOD-FB-002/003 so that:
 - the Family Brawl ATK group remains ineligible as a direct Pal-source modifier;
 - the group becomes eligible in the owner's ATK dependency consumed by Pal damage;
 - the separate Pal-specific damage-reduction effect remains absent;
-- the owner-ATK value is resolved and captured at a formally specified Pal action snapshot boundary.
+- the owner-ATK value is resolved and captured at a formally specified Pal action snapshot boundary;
+- the separate Pal/companion coefficient is not independently debuffed by the same group unless separately evidenced.
 
-**Advantages:** matches the likely historical Japanese source-game interpretation without applying the same debuff twice.  
-**Trade-off:** requires explicit amendment and a precise snapshot/cache contract; current Global/European behavior is not yet verified.
+**Advantages:** matches one plausible interpretation of the Japanese update wording without applying the same debuff twice.  
+**Trade-off:** requires explicit amendment and a precise snapshot/cache contract; the source calculation path and current Global/European behavior remain unverified.
 
-### Option C — Explicitly versioned mode policy
+### Option C — Source-faithful Pal/companion coefficient application
 
-Represent the owner-ATK eligibility rule as a mode-policy choice, allowing source-faithful and SYS-002-balance profiles.
+Keep `FAMILY_BRAWL_ATTACK_DEBUFF` ineligible for `PAL_OWNER_ATTACK_REFERENCE`, but make it eligible for the Pal/companion final damage coefficient at the defined Pal action snapshot boundary.
+
+**Advantages:** represents the separate companion damage coefficient described by KinokoPost without changing the owner-ATK dependency.  
+**Trade-off:** the source evidence does not prove that the Family Brawl streak debuff acts on this coefficient; requires an explicit new eligibility rule and anti-duplication contract.
+
+### Option D — Explicitly versioned mode policy
+
+Represent owner-ATK and Pal/companion-coefficient eligibility as explicit mode-policy choices, allowing source-faithful and SYS-002-balance profiles.
 
 **Advantages:** makes divergence configurable and explicit.  
-**Trade-off:** introduces additional policy/versioning complexity and is unjustified unless the product genuinely requires multiple balance profiles.
+**Trade-off:** introduces policy/versioning complexity and is unjustified unless the product genuinely requires multiple balance profiles.
+
+**Anti-duplication constraint:** do not apply the same Family Brawl debuff through both owner ATK and the Pal/companion coefficient, or through either path plus a separate Pal-damage penalty, unless controlled evidence demonstrates that the source game intentionally stacks distinct effects.
 
 ## 9. Proposed observational protocol
 
@@ -311,13 +330,14 @@ The following are proposed research observations, not ratified tests and not exe
 
 | Observation | Controlled comparison | Question answered |
 |---|---|---|
-| PAL-ATK-OBS-001 | Same owner and Pal before/after a Family Brawl streak tier becomes active | Does Pal damage change with the participant's ATK tier? |
-| PAL-ATK-OBS-002 | Change an owner ATK buff while holding Pal and target constant | Do Pal attacks respond to in-content owner ATK changes? |
-| PAL-ATK-OBS-003 | Compare a Pal action engaged before a stat change but impacting after it | Is the owner-ATK dependency captured at engagement? |
-| PAL-ATK-OBS-004 | Isolate any separate Pal-damage reduction effect from the owner ATK change | Is there one indirect path or an additional direct Pal penalty? |
-| PAL-ATK-OBS-005 | Repeat the same observations on the current Global/European client | Does the Japanese 2025 behavior apply to the target region/version? |
+| PAL-ATK-OBS-001 | Compare the same owner/Pal build at 0–2 wins and at an active streak tier, using matched targets and non-critical Pal hits | Does Pal damage change with the streak tier? |
+| PAL-ATK-OBS-002 | Record the player's in-combat ATK value and player-originated hit alongside Pal damage before/after the tier change | Does Pal damage track the owner's in-content ATK change proportionally? |
+| PAL-ATK-OBS-003 | Isolate an owner ATK buff that changes the character's in-content ATK while keeping Pal, target and Pal-damage bonuses fixed | Does the Pal's owner-ATK dependency follow the changed owner ATK? |
+| PAL-ATK-OBS-004 | Isolate a Pal/companion damage-coefficient buff while owner ATK remains unchanged | Can the Pal coefficient change independently of owner ATK? |
+| PAL-ATK-OBS-005 | Compare an already-engaged Pal action whose impact occurs after an owner-stat or coefficient change | Which values are captured at engagement versus read at impact? |
+| PAL-ATK-OBS-006 | Repeat the controlled observations on Android Europe `3.0.103.12637` in Family Brawl | Does the Japanese 2025 behavior apply to the target client? |
 
-For each observation, the owner/Pal/target setup, in-content buffs, streak count, target defenses, combat mode, client region/version and damage log must be recorded. A single uncontrolled damage comparison is insufficient.
+For each observation, record the owner/Pal/target setup, in-content buffs, streak count, visible owner ATK, Pal-damage bonuses, target DEF, combat mode, client region/version, hit type (critical/non-critical) and damage log. Prefer matched non-critical hits against the same target or targets with verified identical DEF. A single uncontrolled damage comparison is insufficient.
 
 ## 10. Findings and open questions
 
@@ -327,17 +347,20 @@ For each observation, the owner/Pal/target setup, in-content buffs, streak count
 - D.13.5 requires offensive snapshots to be immutable after action engagement.
 - D.13.6 gives Pal actions their own offensive snapshots and preserves the distinction between Pal source and owner.
 - MOD-FB-002/003 explicitly exclude the Family Brawl ATK group from the owner-ATK reference used by Pal damage.
-- A January 2025 Japanese update summary states that Pal attacks had become affected by character in-content ATK changes and that the separate debuff-caused Pal-damage reduction was removed in Family Brawl and Mushroom Parking.
-- Japanese App Store version 2.0.34 independently confirms the removal of the separate Pal-damage reduction effect.
+- A January 2025 Japanese update summary states that companion attacks had become affected by character in-content ATK changes and that the separate debuff-caused companion-damage reduction was removed in Family Brawl and Mushroom Parking.
+- Japanese App Store version 2.0.34 independently confirms the removal of the separate companion-damage reduction effect.
+- KinokoPost's damage-formula research describes a separate Pal/companion final attack coefficient affected by in-combat buffs, so owner-ATK inheritance and Pal-coefficient modification must be treated as distinct candidate mechanisms.
+- KinokoPost's in-combat ATK research includes consecutive-battle debuffs in the percentage attack-buff layer, but qualifies Family Brawl equivalence as probable rather than verified.
+- The current Android Europe target is owner-reported as `3.0.103.12637`; public metadata corroborates the `3.0.103` version family but not the complete build suffix.
 
 ### 10.2 Open questions
 
-- Does the current Global/European client preserve the Japanese 2025 owner-ATK interaction?
-- Does the Family Brawl ATK tier modify the owner-ATK dependency used by Pal damage in that client?
-- Is that dependency captured at Pal action engagement or at another boundary?
-- Does the D.13.6 Pal snapshot formally include the owner-ATK dependency?
-- Does SYS-002 intentionally preserve the current divergence or amend MOD-FB-002/003 to reproduce the source-game behavior?
-- If amended, what exact contract prevents a duplicate Pal-specific debuff?
+- Does the current Global/European Android client `3.0.103.12637` preserve the Japanese 2025 companion-attack interaction?
+- Does the Family Brawl ATK tier modify the owner-ATK dependency, the Pal/companion final damage coefficient, or both?
+- Is the relevant dependency/coefficient captured at Pal action engagement or at another boundary?
+- Does the D.13.6 Pal snapshot formally include both the owner-ATK dependency and the relevant Pal damage coefficient?
+- Does SYS-002 intentionally exclude the streak debuff from both paths, or should one path become eligible?
+- If amended, what exact contract prevents a duplicate application through owner ATK, Pal coefficient and a separate Pal-damage reduction?
 
 ## 11. Decision and implementation boundary
 
@@ -371,7 +394,13 @@ The next approval must explicitly select an owner-ATK eligibility policy and its
 6. **LegendOfMushroom.gg — damage calculation guide:** Global-facing general ATK/DEF and damage-coefficient explanation; does not isolate the Family Brawl Pal owner-ATK interaction.  
    https://legendofmushroom.gg/guides/how-your-damage-is-actually-calculated
 
-**Research status:** initial source review completed; current Global/European behavior and snapshot timing remain unverified.  
+7. **Official Google Play — Legend of Mushroom Android listing:** identifies the Android product and lists the app as updated on 27 November 2026 in the accessible English listing; the page does not expose the installed app version/build.  
+   https://play.google.com/store/apps/details?id=com.mxdzzus.google
+
+8. **AAPKs — Android package metadata:** lists Legend of Mushroom `v3.0.103 (424)`, updated 10 October 2026; third-party metadata only and does not verify the owner's full `3.0.103.12637` build string.  
+   https://aapks.com/apk/legend-of-mushroom/
+
+**Research status:** Japanese source evidence refined; current European Android behavior, exact calculation path and snapshot timing remain unverified.  
 **Owner decision:** pending.  
 **Implementation:** `not_started`.  
 **Tests:** `not_executed`.
