@@ -530,7 +530,7 @@ Represent owner-ATK and Pal/companion-coefficient eligibility as explicit mode-p
 
 ## 9. Observational protocol and feasibility disposition
 
-The detailed protocol is maintained separately in [PROTOCOL_FAMILY_BRAWL_PAL_ATK_OBSERVATION_DRAFT.md](PROTOCOL_FAMILY_BRAWL_PAL_ATK_OBSERVATION_DRAFT.md), version 1.1.
+The detailed protocol is maintained separately in [PROTOCOL_FAMILY_BRAWL_PAL_ATK_OBSERVATION_DRAFT.md](PROTOCOL_FAMILY_BRAWL_PAL_ATK_OBSERVATION_DRAFT.md), version 1.2.
 
 Following the owner's confirmation that even a one-Pal configuration leaves too many overlapping numeric indicators, **replay-only quantitative hit attribution is classified as infeasible** for the current interface. The proposed feasibility pilot and hit-sampling plan are withdrawn; the owner is not asked to perform them.
 
@@ -660,7 +660,7 @@ The next mechanic-level approval must explicitly select an owner-ATK eligibility
     Screenshot: https://assets.st-note.com/img/1709921448136-0fIaWI1Tzd.png?width=1200
 
 
-**Research status:** in-game source-attribution routes assessed as unavailable; China has first-party evidence for a Family Brawl-specific consecutive-win attribute debuff (26 January 2024), battle-start synchronization of four named Pal attributes (12 July 2024), owner-ATK linkage (22 November 2024) and removal of the debuff-caused companion-damage attenuation effective after 3 January 2025. The 26 January notice does not enumerate the attenuated attributes; the July sync list does not name ATK. Japan has secondary update records for owner-ATK linkage and removal, plus an official App Store record corroborating removal. South Korea, Taiwan, Southeast Asia and Global have version chronology but no mechanic-level confirmation located in this pass. The likely indirect owner-ATK effect, current European behavior, exact regional rollout dates, calculation path and snapshot timing remain unresolved.  
+**Research status:** in-game source-attribution routes assessed as unavailable; China has first-party evidence for a Family Brawl-specific consecutive-win attribute debuff (26 January 2024), battle-start synchronization of four named Pal attributes (12 July 2024), owner-ATK linkage (22 November 2024) and removal of the debuff-caused companion-damage attenuation effective after 3 January 2025. The 26 January notice does not enumerate the attenuated attributes; the July sync list does not name ATK. Japan has a 9 March 2024 in-game hint screenshot reproduced by a player guide that explicitly shows Family Brawl ATK/DEF tiers, plus secondary 2025 update records for owner-ATK linkage and removal and an official App Store record corroborating removal. South Korea, Taiwan, Southeast Asia and Global have version chronology but no mechanic-level confirmation located in this pass. The likely indirect owner-ATK effect, current European behavior, exact regional rollout dates, calculation path and snapshot timing remain unresolved.  
 **Evidence policy:** EVID-FB-001 approved.  
 **Mechanic-level owner decision:** pending.  
 **Implementation:** `not_started`.  
