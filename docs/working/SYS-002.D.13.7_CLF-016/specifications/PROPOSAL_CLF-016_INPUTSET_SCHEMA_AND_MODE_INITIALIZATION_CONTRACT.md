@@ -257,7 +257,7 @@ The proposed generic field is:
 ModeInitializationInputs: Optional<StrictVersionedTypedPayload>
 ~~~
 
-The pinned ModePolicyVersion declares whether the payload is:
+The resolved immutable ModePolicy artifact, whose ModePolicyId / ModePolicyVersion must match VersionEnvelope, declares whether the payload is:
 
 - required;
 - optional; or
@@ -480,7 +480,7 @@ The physical resolver, storage representation and encoding are deliberately unsp
 5. Each ActorId resolves to exactly one primary player actor in the generic initial actor registry.
 6. Each binding's TeamId exactly matches that actor's generic team assignment; the two actors belong to opposing teams.
 7. The participant-state revision and consecutive-win count are captured from the authoritative daily state; recovery never refreshes them.
-8. DerivedTier is validated from ConsecutiveWins under the pinned ModePolicyVersion.
+8. DerivedTier is validated from ConsecutiveWins using the resolved immutable ModePolicyArtifactRef whose ModePolicyId / ModePolicyVersion match VersionEnvelope and the daily scope.
 9. The actual starting HP and all generic resources are carried only by the generic initial state. This proposal does not resolve the provenance of HP carried from a previous duel.
 10. Pal actors and their schedules remain generic combat actors/states. A Pal is not a Family Brawl participant binding; its owner reference resolves to the mapped primary actor.
 
