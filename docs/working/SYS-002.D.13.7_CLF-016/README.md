@@ -35,8 +35,8 @@ This directory contains **working drafts and audit records** for the Recoverable
 | Family Brawl MOD-FB-004 | approved participant daily-state contracts, daily initialization/reset gate, derived tier and exactly-once atomic lane-result application; lifecycle transition semantics extended by FB-DEC-07 |
 | Family Brawl MOD-FB-005 | proposed versioned combat-initialization payload with ParticipantId-to-FamilyQueueId-to-ActorId binding; roster reference corrected in draft to a distinct immutable typed-payload reference; owner approval and CLF-016 compatibility review pending |
 | Family Brawl research audit draft 1.3 | FB-DEC-01/02/03/04/05/06/07 and MOD-FB-001/002/003/004 approved; MOD-FB-005 proposed, not approved; lane/queue identity and admission lifecycle resolved; completion predicate, HP carry-over provenance, D.7 Pal owner-snapshot bridge, lane reassignment and no-winner edge cases remain open |
-| CLF-016 InputSet audit 0.4 | partial owner approval: IS-DEC-001 to IS-DEC-005 approved; IS-AUD-012 to IS-AUD-014 approved within scope; IS-AUD-001 to IS-AUD-011 and bounded sub-decisions remain open |
-| CLF-016 InputSet proposal 0.4 | partial owner approval: IS-DEC-001 to IS-DEC-005; complete InputSet contract remains proposed and is not integrated into the data-schema draft |
+| CLF-016 InputSet audit 0.5 | partial owner approval: IS-DEC-001 to IS-DEC-005 approved; IS-AUD-012 to IS-AUD-014 approved within scope; IS-AUD-015 to IS-AUD-017 proposed and pending owner review |
+| CLF-016 InputSet proposal 0.5 | partial owner approval: IS-DEC-001 to IS-DEC-005; separate ModePolicyArtifactRef, recursive dependency manifest and no-dangling retention proposed; complete InputSet contract remains non-normative |
 | CLF-016 data-schema draft 1.3 | canonical `CombatRandomDecisionKey` applied to `CommittedRandomDecisionRecord`; full schema remains under review |
 | CombatResult | pending_audit |
 | CLF-016 overall | pending_validation |
