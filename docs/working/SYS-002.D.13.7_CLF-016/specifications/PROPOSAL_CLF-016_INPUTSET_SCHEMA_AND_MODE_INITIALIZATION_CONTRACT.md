@@ -2,10 +2,10 @@
 ## Proposal — Immutable InputSet Schema and Mode-Specific Initialization Contract
 
 **Proposal ID:** CLF-016-IS-PROP-001  
-**Version:** 0.3  
+**Version:** 0.4  
 **Date:** 17 December 2026  
 **Status:** proposed_for_owner_review  
-**Approval:** partial — CLF-016-IS-DEC-001 approved; remaining contract decisions pending  
+**Approval:** partial — CLF-016-IS-DEC-001 through IS-DEC-005 approved; remaining contract decisions pending  
 **Implementation:** not_started  
 **Tests:** not_executed  
 **Dependency:** CLF-016 InputSet audit 0.1; CP-AUD-002; SCHED-018; FB-DEC-07
@@ -134,6 +134,8 @@ The reference contract is proposed to require:
 
 The exact `ModePolicyId` / `ModePolicyVersion` artifact must also be resolvable immutably. Whether its content belongs to this snapshot's dependency closure or is separately referenced remains an explicit open decision. Its semantic identity/version remains authoritative in `VersionEnvelope`.
 
+**Owner-approved scope — IS-DEC-002:** the `ImmutableTypedPayloadReference` logical fields and integrity semantics above, equality of `PayloadHash` with `VersionEnvelope.ConfigurationHash`, dependency-closure completeness, and exclusion of the physical locator from `InputSetHash` are approved. The dependency-manifest schema/serialization, operational retention guarantee and ModePolicy artifact placement remain open.
+
 ### 3.2.2 CombatRandomContext — reviewed constraints
 
 The proposed context remains:
@@ -157,9 +159,9 @@ The following constraints are proposed:
 9. One logical `DecisionKey` maps idempotently to one `DecisionId` and one committed result. Reusing the same key with conflicting content/result is an integrity conflict.
 10. `DecisionOrdinal` allocation must be deterministic within an explicitly declared scope and independent of diagnostics, callback order and Unity iteration. No global mutable draw index may become an alternative decision identity.
 
-The CLF-016 data-schema draft currently types `CommittedRandomDecisionRecord.DecisionKey` as `StableDecisionKey`, while the canonical GDD names the logical key `CombatRandomDecisionKey`. The final schema must reuse `CombatRandomDecisionKey` or define `StableDecisionKey` as an exact alias with identical fields and semantics. `DecisionKey`, `DecisionId`, `DecisionOrdinal` and `DecisionLedgerOrdinal` are distinct identities/order values.
+The canonical GDD `CombatRandomDecisionKey` is the approved logical decision-key type for the durable ledger. `DecisionKey`, `DecisionId`, `DecisionOrdinal` and `DecisionLedgerOrdinal` remain distinct identities/order values. A separate `StableDecisionKey` model is not permitted.
 
-The exact integrity representation of an empty GENESIS ledger prefix and the seed-generation policy are not selected here. They require separate specification; no implicit default is permitted.
+**Owner-approved scope — IS-DEC-003 to IS-DEC-005:** the immutable seed/ledger context, GENESIS cursor binding, durable-ledger separation, canonical decision-key reuse, deterministic ordinal allocation and same-key idempotency are approved. The empty GENESIS ledger-prefix integrity representation and seed-generation policy remain open.
 
 The initial-state collections reuse the logical state contracts already present in CombatCheckpoint.StateSnapshot. They are the initial source from which the GENESIS checkpoint projection is validated; they are not a second mutable runtime store.
 
@@ -471,19 +473,18 @@ These scenarios are proposed acceptance criteria. They are not ratified tests an
 The following items remain for explicit owner review:
 
 1. The exact generic initial-state substructure and whether any existing D.13.1–D.13.6 schema needs an explicit adapter rather than direct reuse.
-2. Whether the common typed-payload envelope uses PayloadBody everywhere; current TSS schema uses Payload.
+2. Whether the common typed-payload envelope uses `PayloadBody` everywhere; current TSS schema uses `Payload`.
 3. Whether a mode payload is optional-single with policy-declared presence, as proposed.
-4. The exact immutable configuration reference shape, transitive dependency-closure manifest and retention guarantee; determine whether the pinned ModePolicy artifact is included in that closure or separately referenced.
+4. The exact dependency-manifest schema/serialization and operational retention guarantee for the configuration snapshot and all transitive dependencies; determine whether the immutable ModePolicy artifact is included in that closure or separately pinned.
 5. The GENESIS status mapping to PREPARING, followed by RUNNING at successful admission.
 6. The lifecycle/recording behavior for invalid inputs before RUNNING.
-7. The canonicalization specification and global integrity contract; this proposal names the versioned boundary but does not choose an algorithm.
+7. The complete canonicalization specification and global integrity contract; the logical hash boundaries approved in IS-DEC-002 do not select a cryptographic algorithm.
 8. The exact initial command cursor rule if a command can be accepted before GENESIS.
 9. The exact initial scheduler phase/cursor and the command-stream cursor boundary at GENESIS, including whether commands may be accepted before execution begins.
 10. The exact command-stream header and per-command payload envelope, including how their schema and canonicalization versions are published and retained.
 11. The integrity representation for the empty GENESIS RNG-ledger prefix.
-12. The policy for generating a new CombatSeed; the exact seed is captured in InputSet, but its generation policy is not selected here.
-13. Alignment of the durable ledger's `StableDecisionKey` field with the canonical `CombatRandomDecisionKey` type, including the exact uniqueness mapping between `DecisionKey` and `DecisionId`.
-14. Physical payload representation, command-stream storage and retention; deliberately not selected here.
+12. The policy for generating a new `CombatSeed`; the exact seed is captured in InputSet, but its generation policy is not selected here.
+13. Physical payload representation, command-stream storage and retention; deliberately not selected here.
 
 ## 12. Traceability
 
@@ -498,13 +499,23 @@ The following items remain for explicit owner review:
 
 ## 13. Owner decision log
 
-- `CLF-016-IS-DEC-001` — approved without reservation on 17 December 2026. The approval covers InputSetId identity/idempotence, reuse of CombatId, reuse of the existing VersionEnvelope, semantic equality between InputSet and Checkpoint, and independent record-schema versions.
-- All other fields, invariants, mode-initialization rules and acceptance scenarios in this proposal remain proposed and require separate owner review.
+- `CLF-016-IS-DEC-001` — approved without reservation on 17 December 2026: InputSetId identity/idempotence, CombatId reuse, VersionEnvelope reuse and semantic equality with independent record-schema versions.
+- `CLF-016-IS-DEC-002` — approved without reservation on 17 December 2026: ConfigurationSnapshotRef logical reference, hash equality and deterministic dependency-closure requirements.
+- `CLF-016-IS-DEC-003` — approved without reservation on 17 December 2026: CombatRandomContext seed and ledger identity.
+- `CLF-016-IS-DEC-004` — approved without reservation on 17 December 2026: durable RNG decision ledger and GENESIS cursor binding.
+- `CLF-016-IS-DEC-005` — approved without reservation on 17 December 2026: canonical CombatRandomDecisionKey, distinct identity/ordinal roles and deterministic idempotency.
 
-**Decision record:** `decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-001_INPUTSET_IDENTITY_AND_VERSION_ENVELOPE_APPROVED.md`.
+These approvals cover only the explicit scopes of their decision records. All other fields, invariants, mode-initialization rules and acceptance scenarios remain proposed until separately approved.
+
+**Decision records:**
+- `decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-001_INPUTSET_IDENTITY_AND_VERSION_ENVELOPE_APPROVED.md`
+- `decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-002_CONFIGURATION_SNAPSHOT_REFERENCE_APPROVED.md`
+- `decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-003_COMBAT_RANDOM_CONTEXT_APPROVED.md`
+- `decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-004_RANDOM_DECISION_LEDGER_APPROVED.md`
+- `decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-005_RNG_DECISION_KEY_IDENTITY_APPROVED.md`
 
 **Proposal status:** proposed_for_owner_review  
-**Approval:** partial — CLF-016-IS-DEC-001 approved; remaining contract decisions pending  
+**Approval:** partial — CLF-016-IS-DEC-001 through IS-DEC-005 approved; remaining contract decisions pending  
 **Implementation:** not_started  
 **Tests:** not_executed  
 **Canonical GDD v1.3.0:** unchanged
