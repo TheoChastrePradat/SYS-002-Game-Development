@@ -149,4 +149,4 @@ La décision est enregistrée dans `decisions/DECISION_SYS-002.D.13.7_CLF-016_IS
 
 Le groupe suivant porte sur `ConfigurationSnapshotRef` et `CombatRandomContext`. L'audit précise la nécessité d'un artefact de configuration immuable et closure-complete, la distinction entre `ConfigurationVersion` et `PayloadSchemaVersion`, ainsi que l'égalité `PayloadHash = VersionEnvelope.ConfigurationHash`. Il précise également la séparation du seed et de l'identité du registre RNG durable, le mapping vers `CombatRandomDecisionKey`, et la distinction entre `DecisionOrdinal` et `DecisionLedgerOrdinal`. La résolution immuable de l'artefact ModePolicy, l'empreinte du préfixe RNG vide à GENESIS et la politique de génération du seed restent ouvertes.
 
-Statuts : implémentation `not_started) ; tests `not_executed`; GDD canonique v1.3.0 inchangé ; branche `main` inchangée ; MOD-FB-005 non approuvée.
+Statuts : implémentation `not_started` ; tests `not_executed`; GDD canonique v1.3.0 inchangé ; branche `main` inchangée ; MOD-FB-005 non approuvée.
