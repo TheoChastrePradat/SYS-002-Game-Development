@@ -437,10 +437,10 @@ The exact field name, dependency type, schema location, revision ownership and r
 
 ### Canonical GDD v1.3.0 on `main`
 
-1. [D.7 — Character and Acolyte statistics](../../../../GDD/SYS-002_REFERENTIEL_V1.3.0/chapitres/07_dictionnaire_des_caracteristiques.md), especially the owner `final_attack` dependency and snapshot-consumption rule.
-2. [D.9 — Acolyte model and combat](../../../../GDD/SYS-002_REFERENTIEL_V1.3.0/chapitres/09_acolytes_modele_et_combat.md), especially the base-damage formula and owner-stat dependency.
-3. [D.13 — Shared Combat Engine contracts](../../../../GDD/SYS-002_REFERENTIEL_V1.3.0/chapitres/13_shared_combat_engine_contrats_transversaux.md), especially ratified MOD/PAL contract summaries.
-4. [D.13.1–D.13.6 detailed specifications](../../../../GDD/SYS-002_REFERENTIEL_V1.3.0/annexes/SPECIFICATIONS_DETAILLEES_D13.1_A_D13.6.md), especially D.13.1 action identity, D.13.5 sections 9–11 and D.13.6 Pal action/snapshot integration.
+1. [D.7 — Character and Acolyte statistics](../../../GDD/SYS-002_REFERENTIEL_V1.3.0/chapitres/07_dictionnaire_des_caracteristiques.md), especially the owner `final_attack` dependency and snapshot-consumption rule.
+2. [D.9 — Acolyte model and combat](../../../GDD/SYS-002_REFERENTIEL_V1.3.0/chapitres/09_acolytes_modele_et_combat.md), especially the base-damage formula and owner-stat dependency.
+3. [D.13 — Shared Combat Engine contracts](../../../GDD/SYS-002_REFERENTIEL_V1.3.0/chapitres/13_shared_combat_engine_contrats_transversaux.md), especially ratified MOD/PAL contract summaries.
+4. [D.13.1–D.13.6 detailed specifications](../../../GDD/SYS-002_REFERENTIEL_V1.3.0/annexes/SPECIFICATIONS_DETAILLEES_D13.1_A_D13.6.md), especially D.13.1 action identity, D.13.5 sections 9–11 and D.13.6 Pal action/snapshot integration.
 
 ### Approved working decisions
 
