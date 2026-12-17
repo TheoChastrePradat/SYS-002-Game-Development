@@ -147,8 +147,7 @@ The VersionEnvelope.SchemaVersion inside CombatCheckpoint identifies the checkpo
 | InputSetSchemaVersion | InputSet schema | Mode payload schema or checkpoint schema |
 | CommandStreamSchemaVersion | Command-stream record envelope schema | InputSet or mode-payload schema |
 | CommandPayloadSchemaVersion | Individual typed command payload schema | Command-stream envelope or InputSet schema |
-| PayloadSchemaVersion | Nested mode payload schema | InputSet schema or mode policy |
-| ReferencedPayloadSchemaVersion | Schema of a separately referenced immutable typed artifact, such as configuration or roster snapshot | InputSet or semantic configuration version |
+| PayloadSchemaVersion | Schema of the typed payload identified by its local envelope, including mode payloads and referenced typed artifacts | InputSet schema or semantic mode/configuration version |
 | CommandCanonicalizationVersion | Canonical representation for append-only command hashes | InputSet canonicalization unless explicitly declared identical |
 | ModePolicyId / ModePolicyVersion | Mode gameplay semantics | Payload schema or engine ruleset |
 | EngineVersion | Runtime/engine compatibility | Ruleset version |
