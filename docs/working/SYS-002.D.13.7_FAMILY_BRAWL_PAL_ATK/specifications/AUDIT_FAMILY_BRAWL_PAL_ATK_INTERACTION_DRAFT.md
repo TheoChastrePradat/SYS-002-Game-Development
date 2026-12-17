@@ -1,0 +1,362 @@
+# SYS-002.D.13.7 — Family Brawl Pal ATK Interaction
+## Audit of owner ATK inheritance, Family Brawl debuff eligibility and Pal snapshots
+
+**Audit ID:** FB-PAL-ATK-AUD-001  
+**Version:** 0.1  
+**Reference date:** 17 December 2026  
+**Target product scope:** SYS-002 V1 — Family Brawl  
+**Source-game scope:** Legend of Mushroom, with region/version qualifiers  
+**Audit status:** `under_audit`  
+**Owner approval:** `none`  
+**Implementation:** `not_started`  
+**Tests:** `not_executed`
+
+---
+
+## 1. Purpose
+
+Determine whether the Family Brawl consecutive-win ATK debuff should influence Pal-originated damage indirectly through the owner's ATK dependency, even though the Pal itself is a distinct action source and is not directly assigned the participant's ATK modifier.
+
+The audit must distinguish three separate mechanisms:
+
+1. **Player-source ATK debuff:** the Family Brawl ATK modifier applied to offensive actions whose actual source is the participating player character.
+2. **Inherited owner-ATK dependency:** the owner ATK value consumed by the Pal damage formula.
+3. **Pal-specific damage reduction:** any separate modifier that directly reduces Pal damage because of a mode debuff.
+
+These mechanisms must not be conflated. In particular, applying the owner's ATK debuff through the inherited ATK dependency is not the same operation as applying a second Pal-specific damage-reduction modifier.
+
+## 2. Scope and non-goals
+
+### 2.1 In scope
+
+- The owner-ATK dependency used by Pal damage.
+- Whether `FAMILY_BRAWL_ATTACK_DEBUFF` is eligible for `PAL_OWNER_ATTACK_REFERENCE`.
+- The distinction between `SourceActorId` and `OwnerActorId`.
+- The point at which the owner-ATK dependency is resolved and captured for a Pal action.
+- Whether later owner-stat changes may affect future Pal actions without mutating already-created snapshots.
+- Source-game evidence concerning Pal attacks and in-content ATK changes in Family Brawl.
+
+### 2.2 Out of scope
+
+Unless evidence makes them necessary to resolve the above questions, this audit does not redefine:
+
+- the complete Pal damage formula;
+- Pal critical chance, critical damage or combo mechanics;
+- Pal attack cadence or target selection;
+- target DEF, resistances, shields or damage-type resolution;
+- the Family Brawl streak thresholds already approved by FB-DEC-05;
+- the full Family Brawl lifecycle or scheduler.
+
+## 3. Authoritative SYS-002 baseline
+
+The following records are the existing design authority. Their current content is not changed by this audit.
+
+### 3.1 Owner ATK dependency in the existing Pal model
+
+The GDD v1.3.0, chapter 09, defines the Pal's base damage coefficient against the owner's final ATK:
+
+```text
+D_base = OwnerFinalATK × PalDamageCoefficient(Level)
+```
+
+This establishes an owner-ATK dependency in the progression/combat model. It does not, by itself, settle whether the relevant value is the persistent out-of-combat final ATK, a mode-adjusted in-combat ATK, or a separately resolved combat snapshot.
+
+Reference:
+- `docs/GDD/SYS-002_REFERENTIEL_V1.3.0/chapitres/09_acolytes_modele_et_combat.md`, section 1.3, owner ATK and Pal damage coefficient.
+
+### 3.2 Shared Modifier & Snapshot Engine
+
+D.13.5 establishes that an offensive snapshot captures the offensive values required by an action at its engagement boundary. The snapshot is immutable after creation. Later modifier changes may affect future resolutions, but must not retroactively change an already-created snapshot.
+
+Relevant contracts include:
+- `MOD-010`: offensive snapshot after activation effects, immutable afterwards;
+- `MOD-011`: a new snapshot for each autonomous child action;
+- `MOD-023`: no retroactive recalculation of already-engaged actions.
+
+Reference:
+- `docs/GDD/SYS-002_REFERENTIEL_V1.3.0/chapitres/13_shared_combat_engine_contrats_transversaux.md`;
+- `docs/GDD/SYS-002_REFERENTIEL_V1.3.0/annexes/SPECIFICATIONS_DETAILLEES_D13.1_A_D13.6.md`, D.13.5, sections 9–10.
+
+### 3.3 Pal Combat Integration
+
+D.13.6 establishes that:
+
+- a Pal is an autonomous offensive actor with a distinct combat-scoped `ActorId`;
+- the Pal remains dependent on its owner;
+- Pal attacks capture their own offensive snapshots;
+- Pal impacts use the Pal source's offensive statistics and snapshot, current target defenses/shields, and eligible owner Pal modifiers;
+- Pal attacks do not automatically reuse the character's normal critical probabilities or normal damage coefficients.
+
+The detailed D.13.6 text does not fully specify how the owner-ATK dependency from chapter 09 is represented inside the Pal's immutable offensive snapshot/reference. This is an integration boundary relevant to the present audit.
+
+Reference:
+- `docs/GDD/SYS-002_REFERENTIEL_V1.3.0/chapitres/13_shared_combat_engine_contrats_transversaux.md`, D.13.6;
+- `docs/GDD/SYS-002_REFERENTIEL_V1.3.0/annexes/SPECIFICATIONS_DETAILLEES_D13.1_A_D13.6.md`, D.13.6, especially the Pal attack engagement and offensive snapshot sections.
+
+### 3.4 Existing Family Brawl decisions
+
+The approved baseline records are available in the sibling `decisions/` directory and were migrated unchanged from the legacy CLF-016 working branch.
+
+**MOD-FB-001 — modifier groups**
+
+- `FAMILY_BRAWL_ATTACK_DEBUFF` is an independent multiplicative ATK group.
+- Its SYS-002 magnitude is the participant's currently active streak tier.
+- It is separate from ordinary ATK percentage groups.
+
+**MOD-FB-002 — actor/action eligibility and snapshot boundary**
+
+- The Family Brawl ATK group applies to eligible player-originated offensive actions whose actual `SourceActorId` is the participant's player character.
+- Pal-originated attacks and Pal combos are excluded from direct action-source eligibility.
+- The owner's ordinary effective ATK contributions feed the Pal damage formula.
+- The Family Brawl ATK group is excluded from the owner-ATK reference consumed by Pal damage calculations.
+- Player and Pal offensive actions use their respective snapshot boundaries; snapshots remain immutable.
+
+**MOD-FB-003 — contextual stat resolution**
+
+The approved `StatResolutionContext` includes three purposes:
+
+- `PLAYER_OFFENSE`;
+- `PAL_OWNER_ATTACK_REFERENCE`;
+- `TARGET_DEFENSE_AT_IMPACT`.
+
+For `PAL_OWNER_ATTACK_REFERENCE`:
+- the statistic subject is the Pal's owner;
+- the actual action source is the Pal;
+- ordinary eligible owner ATK contributions remain eligible;
+- `FAMILY_BRAWL_ATTACK_DEBUFF` is explicitly ineligible;
+- the exact representation of this context-specific owner-ATK dependency in the immutable Pal snapshot/reference remains an integration item, not an approved new snapshot field.
+
+**FB-DEC-04 / FB-DEC-05 — streak mechanism and calibration**
+
+SYS-002 V1 uses the owner-approved design calibration:
+
+| Consecutive wins in the current daily confrontation | ATK/DEF reduction |
+|---:|---:|
+| 0–2 | 0% |
+| 3–4 | 15% |
+| 5–6 | 25% |
+| 7–9 | 50% |
+| 10+ | 80% |
+
+The active tier replaces the previous tier and resets at the beginning of each new daily confrontation. These are SYS-002 design values, not a claim about the current Legend of Mushroom client.
+
+### 3.5 Approval boundary
+
+MOD-FB-002 and MOD-FB-003 are approved owner decisions. This audit cannot silently reinterpret, weaken or supersede them.
+
+Any change to owner-ATK eligibility requires:
+1. an explicit owner decision;
+2. a formally versioned amendment or superseding decision record;
+3. updates to all affected references and specifications;
+4. a consistency review against D.13.5, D.13.6 and the Family Brawl contracts.
+
+## 4. External Legend of Mushroom evidence
+
+External evidence is descriptive, version-qualified and non-normative for SYS-002.
+
+### 4.1 Japanese update summary for the 23 January 2025 maintenance
+
+A GameDB summary published on 22 January 2025 for the 23 January maintenance states:
+
+- a **previous** battle-balance adjustment had made Pal attacks respond to the character's in-content ATK changes;
+- to maintain combat balance, the 23 January maintenance removed the separate Pal-damage reduction effect caused by debuffs in both Mushroom Parking and Family Brawl.
+
+Important precision:
+- the note attributes the ATK linkage to an earlier adjustment; it does not say that the 23 January maintenance introduced that linkage;
+- it does not identify the earlier adjustment's exact date/version;
+- it does not expose the internal stat-resolution path, snapshot timing or numerical impact;
+- it distinguishes the character's in-content ATK changes from a separate debuff-caused Pal-damage reduction effect.
+
+Source: [攻略DB — 1/23 maintenance summary, published 22 January 2025](https://gm-db.com/kinoden_jp/31119).
+
+### 4.2 Japanese App Store version 2.0.34
+
+The Japanese App Store release history for version 2.0.34, dated 14 February 2025, independently records removal of the debuff-caused Pal-damage reduction effect in Mushroom Parking and Family Brawl.
+
+This is a first-party platform release-note record for the Japanese client. It confirms the removal, but does not independently explain the owner-ATK calculation path.
+
+Source: [Japanese App Store — Legend of Mushroom version history](https://apps.apple.com/jp/app/id6473767344).
+
+### 4.3 Community damage-formula research
+
+KinokoPost's damage-formula research, initially published 20 January 2025 and updated 2 July 2025, describes a common damage model with attack/defense and attack-type coefficients, including the Pal/companion damage channel. The article explicitly notes that some Pal critical/extra-attack behavior was not investigated.
+
+This supports treating Pal damage as a distinct damage channel within the broader damage calculation. It does not establish the exact Family Brawl owner-ATK snapshot bridge.
+
+Source: [KinokoPost — Legend of Mushroom damage formula](https://kinoko-wiki.com/post/2025/01/20/1963/).
+
+### 4.4 In-combat ATK formula research
+
+KinokoPost's in-combat ATK formula article, updated 15 January 2025, describes percentage buffs/debuffs as affecting in-combat ATK and includes consecutive-battle debuffs among those effects. It says the behavior was observed in Mushroom Parking and was *probably* the same in Family Brawl, while explicitly leaving that mode equivalence uncertain.
+
+This is supporting context, not conclusive proof of the exact current Family Brawl calculation.
+
+Source: [KinokoPost — in-combat ATK formula](https://kinoko-wiki.com/post/2025/01/11/1865/).
+
+### 4.5 Other Pal attribute synchronization
+
+Theria Games' 4 September 2024 update summary says that Pal attributes synchronize with the player's Skill DMG, Skill Crit Rate, Skill Crit DMG and Boss DMG attributes when battle starts.
+
+ATK is not listed in that particular synchronization statement. This omission must not be treated as proof that Pal damage does not inherit owner ATK: it concerns a named set of attributes and predates the 2025 ATK-linkage statement.
+
+Source: [Theria Games — update/leak compilation](https://theriagames.com/legend-of-mushroom/guides/leaks).
+
+### 4.6 Current Global/European applicability
+
+The evidence above is Japanese-client evidence from 2025. No reliable source located in this audit establishes that the same Pal owner-ATK interaction and debuff-removal behavior remains identical in the current Global/European client in December 2026.
+
+The Global-facing guides found during this review do not provide a controlled Family Brawl test that isolates:
+- owner ATK before/after the streak debuff;
+- Pal damage before/after the streak debuff;
+- a separate Pal-damage reduction effect;
+- the snapshot timing of the owner-ATK dependency.
+
+**Disposition:** historical Japanese behavior is supported; current Global/European equivalence remains unverified.
+
+## 5. Semantic interpretation of the source-game change
+
+The most plausible reading of the Japanese update note is that two separate effects existed or could coexist:
+
+1. **Indirect owner-ATK path:** Pal attacks respond to the character's in-content ATK changes.
+2. **Separate Pal-damage debuff path:** the mode debuff also reduced Pal damage through an additional Pal-specific reduction effect.
+
+The update removed the second path in Family Brawl and Mushroom Parking after Pal attacks had become affected by the first path.
+
+Under this reading, Pal damage can remain indirectly affected by the owner's in-content ATK change without receiving a second, separate Pal-specific damage reduction.
+
+This is a reasoned interpretation of the update wording, not a verified reconstruction of the game's internal implementation.
+
+## 6. Identified SYS-002 divergence
+
+The current SYS-002 decisions do more than exclude the Family Brawl modifier from the Pal's direct action-source eligibility.
+
+They also explicitly exclude `FAMILY_BRAWL_ATTACK_DEBUFF` from `PAL_OWNER_ATTACK_REFERENCE`.
+
+Consequently, under the approved SYS-002 rule:
+- the player character's own eligible attacks receive the Family Brawl ATK reduction;
+- Pal-originated attacks do not receive the modifier directly;
+- the owner-ATK dependency consumed by Pal damage also excludes the Family Brawl ATK reduction;
+- Pal damage therefore does not inherit this particular reduction through the owner-ATK path.
+
+This differs from the likely historical Japanese source-game interpretation, in which Pal attacks respond to the character's in-content ATK changes while the separate Pal-damage reduction was removed.
+
+The divergence is explicit and bounded. It is not evidence that the existing SYS-002 decision is invalid; SYS-002 may intentionally choose different combat balance.
+
+## 7. Snapshot and temporal integration questions
+
+The source evidence does not settle the following engineering questions:
+
+1. Is the owner-ATK dependency read once when the combat instance is initialized, once when the Pal action is engaged, or at another defined boundary?
+2. If the owner receives an ATK buff/debuff during a duel, should only future Pal actions use the changed owner-ATK value?
+3. If a Pal action is already engaged but its impact is delayed, must it retain the owner-ATK value captured at engagement?
+4. Is the owner-ATK dependency embedded in the Pal's `OffensiveSnapshot`, referenced by immutable snapshot identity, or supplied as a separate versioned dependency?
+5. Does the current D.13.6 Pal snapshot include the owner-ATK dependency required by the chapter 09 damage formula, or is that dependency still underspecified?
+6. If the Family Brawl ATK group becomes eligible for `PAL_OWNER_ATTACK_REFERENCE`, how do we guarantee it is applied exactly once and never duplicated as a separate Pal-damage reduction?
+7. How do modifier cache keys and invalidation account for a changed owner-ATK eligibility context without mutating existing Pal snapshots?
+
+A candidate source-faithful model would resolve the owner-ATK dependency at each Pal action's engagement and include the resolved value in that action's immutable offensive snapshot. This is only a candidate for analysis; it is not approved by this audit.
+
+## 8. Design alternatives for owner arbitration
+
+No option is selected in this draft.
+
+### Option A — Preserve the current SYS-002 divergence
+
+Keep `FAMILY_BRAWL_ATTACK_DEBUFF` ineligible for `PAL_OWNER_ATTACK_REFERENCE`.
+
+- Player-originated attacks receive the debuff.
+- Pal-originated attacks remain excluded.
+- Pal damage uses ordinary owner ATK without the Family Brawl ATK group.
+- No separate Pal-damage penalty is introduced.
+
+**Advantages:** preserves MOD-FB-002/003 exactly and makes the Pal exclusion unambiguous.  
+**Trade-off:** differs from the likely historical Japanese source-game behavior.
+
+### Option B — Source-faithful indirect owner-ATK application
+
+Amend MOD-FB-002/003 so that:
+- the Family Brawl ATK group remains ineligible as a direct Pal-source modifier;
+- the group becomes eligible in the owner's ATK dependency consumed by Pal damage;
+- the separate Pal-specific damage-reduction effect remains absent;
+- the owner-ATK value is resolved and captured at a formally specified Pal action snapshot boundary.
+
+**Advantages:** matches the likely historical Japanese source-game interpretation without applying the same debuff twice.  
+**Trade-off:** requires explicit amendment and a precise snapshot/cache contract; current Global/European behavior is not yet verified.
+
+### Option C — Explicitly versioned mode policy
+
+Represent the owner-ATK eligibility rule as a mode-policy choice, allowing source-faithful and SYS-002-balance profiles.
+
+**Advantages:** makes divergence configurable and explicit.  
+**Trade-off:** introduces additional policy/versioning complexity and is unjustified unless the product genuinely requires multiple balance profiles.
+
+## 9. Proposed observational protocol
+
+The following are proposed research observations, not ratified tests and not executed.
+
+| Observation | Controlled comparison | Question answered |
+|---|---|---|
+| PAL-ATK-OBS-001 | Same owner and Pal before/after a Family Brawl streak tier becomes active | Does Pal damage change with the participant's ATK tier? |
+| PAL-ATK-OBS-002 | Change an owner ATK buff while holding Pal and target constant | Do Pal attacks respond to in-content owner ATK changes? |
+| PAL-ATK-OBS-003 | Compare a Pal action engaged before a stat change but impacting after it | Is the owner-ATK dependency captured at engagement? |
+| PAL-ATK-OBS-004 | Isolate any separate Pal-damage reduction effect from the owner ATK change | Is there one indirect path or an additional direct Pal penalty? |
+| PAL-ATK-OBS-005 | Repeat the same observations on the current Global/European client | Does the Japanese 2025 behavior apply to the target region/version? |
+
+For each observation, the owner/Pal/target setup, in-content buffs, streak count, target defenses, combat mode, client region/version and damage log must be recorded. A single uncontrolled damage comparison is insufficient.
+
+## 10. Findings and open questions
+
+### 10.1 Findings supported by the evidence
+
+- The SYS-002 chapter 09 model uses owner final ATK as a dependency in the Pal base-damage formula.
+- D.13.5 requires offensive snapshots to be immutable after action engagement.
+- D.13.6 gives Pal actions their own offensive snapshots and preserves the distinction between Pal source and owner.
+- MOD-FB-002/003 explicitly exclude the Family Brawl ATK group from the owner-ATK reference used by Pal damage.
+- A January 2025 Japanese update summary states that Pal attacks had become affected by character in-content ATK changes and that the separate debuff-caused Pal-damage reduction was removed in Family Brawl and Mushroom Parking.
+- Japanese App Store version 2.0.34 independently confirms the removal of the separate Pal-damage reduction effect.
+
+### 10.2 Open questions
+
+- Does the current Global/European client preserve the Japanese 2025 owner-ATK interaction?
+- Does the Family Brawl ATK tier modify the owner-ATK dependency used by Pal damage in that client?
+- Is that dependency captured at Pal action engagement or at another boundary?
+- Does the D.13.6 Pal snapshot formally include the owner-ATK dependency?
+- Does SYS-002 intentionally preserve the current divergence or amend MOD-FB-002/003 to reproduce the source-game behavior?
+- If amended, what exact contract prevents a duplicate Pal-specific debuff?
+
+## 11. Decision and implementation boundary
+
+This audit creates no new owner decision and does not amend MOD-FB-001, MOD-FB-002, MOD-FB-003, FB-DEC-04 or FB-DEC-05.
+
+The next approval must explicitly select an owner-ATK eligibility policy and its snapshot boundary. Until then:
+- the existing approved SYS-002 decisions remain authoritative;
+- this audit's source-game interpretation remains a research finding;
+- no new modifier group or snapshot field is approved;
+- implementation remains `not_started`;
+- tests remain `not_executed`;
+- canonical GDD v1.3.0 remains unchanged.
+
+## 12. Source register
+
+1. **攻略DB — published 22 January 2025, summary of 23 January maintenance:** previous battle-balance adjustment made Pal attacks respond to character in-content ATK changes; separate debuff-caused Pal-damage reduction removed in Mushroom Parking and Family Brawl.  
+   https://gm-db.com/kinoden_jp/31119
+
+2. **Japanese App Store — version 2.0.34, 14 February 2025:** independently confirms removal of debuff-caused Pal-damage reduction in Mushroom Parking and Family Brawl.  
+   https://apps.apple.com/jp/app/id6473767344
+
+3. **KinokoPost — damage formula research, 20 January 2025, updated 2 July 2025:** general damage formula and Pal/companion damage channel; some Pal critical/extra-attack cases not investigated.  
+   https://kinoko-wiki.com/post/2025/01/20/1963/
+
+4. **KinokoPost — in-combat ATK formula, 11 January 2025, updated 15 January and 10 May 2025:** describes in-content ATK buffs/debuffs; Family Brawl equivalence is stated as probable rather than confirmed.  
+   https://kinoko-wiki.com/post/2025/01/11/1865/
+
+5. **Theria Games — update/leak compilation, 4 September 2024 Pal adjustments:** lists battle-start synchronization for Pal Skill DMG, Skill Crit Rate, Skill Crit DMG and Boss DMG; does not establish the owner-ATK dependency.  
+   https://theriagames.com/legend-of-mushroom/guides/leaks
+
+6. **LegendOfMushroom.gg — damage calculation guide:** Global-facing general ATK/DEF and damage-coefficient explanation; does not isolate the Family Brawl Pal owner-ATK interaction.  
+   https://legendofmushroom.gg/guides/how-your-damage-is-actually-calculated
+
+**Research status:** initial source review completed; current Global/European behavior and snapshot timing remain unverified.  
+**Owner decision:** pending.  
+**Implementation:** `not_started`.  
+**Tests:** `not_executed`.
