@@ -3,7 +3,7 @@
 ## Replay observability assessment and alternative evidence route
 
 **Protocol ID:** FB-PAL-ATK-TEST-001  
-**Version:** 0.4  
+**Version:** 0.5  
 **Reference date:** 17 December 2026  
 **Target client:** Legend of Mushroom — Android, Europe, `3.0.103.12637` (owner-reported)  
 **Mode label observed:** `Bataille de clans` (French client; owner identifies this as Family Brawl)  
@@ -102,14 +102,57 @@ Therefore **in-game quantitative attribution of player-versus-Pal damage is unav
 
 Since the current replay and Battle Report UI surfaces do not expose source-attributed damage, the investigation proceeds through source documentation and independently described research.
 
+### 6.1 Regional source hierarchy
+
+The owner-defined service segmentation for this project is:
+
+| Service ecosystem | Regions | Research treatment |
+|---|---|---|
+| Asian | China, South Korea, Japan, Taiwan, Southeast Asia | Research each region independently. China receives first priority for original Chinese-service history and first-party change records; other Asian regions are corroborating regional implementations, not assumed clones. |
+| Global | Europe, Americas | Target deployment family for SYS-002 compatibility assessment. The current owner-reported target is Android Europe `3.0.103.12637`. |
+
+This is a project research taxonomy supplied by the owner. It does not assert that every region shares the same server code, client build, rollout date or balance configuration.
+
 Priority order:
 
-1. **Official or regional update notes:** identify explicit changes to companion/Pal damage behavior. Every claim must retain the exact region, app version and mode named by the source. A Japanese note is not proof of identical European behavior.
-2. **Community formula research with disclosed methodology:** use published formulas and controlled tests to identify distinct calculation terms. Record which cases were not tested and whether the author labels a mode-specific inference as probable.
-3. **Cross-source consistency:** compare update notes with independently researched attack/damage formulas and Pal attribute synchronization notes. Do not treat a formula for general combat as proof of a Family Brawl-specific modifier.
-4. **Current-client documentation:** use owner-supplied screenshots or visible stat descriptions only to establish what the European client exposes. The replay and Battle Report cannot supply Pal-specific damage values.
-5. **Other game modes:** may help establish general Pal scaling or the meaning of a damage coefficient, but results from modes without the same consecutive-win debuff cannot establish Family Brawl behavior.
-6. **Pal equipped versus unequipped comparisons:** not sufficient on their own because Pals can grant passive owner stats and other effects; aggregate duel damage cannot be attributed to the Pal attack channel.
+1. **Chinese first-party update records:** highest initial priority for reconstructing the original Chinese-service history. They establish what was announced for the Chinese service, not automatic equivalence with other regions.
+2. **Other Asian first-party update records:** Japan, South Korea, Taiwan and Southeast Asia must each retain their own region, client/version and rollout dates. Japanese sources may be technically detailed, but are not substitutes for Chinese first-party chronology or Global confirmation.
+3. **Asian community formula research with disclosed methodology:** use published formulas and controlled tests to identify calculation terms. Record untested cases and whether mode equivalence is stated as probable or confirmed.
+4. **Global first-party update records:** determine whether and when each source-game change reached the Global ecosystem. Prefer exact regional announcements and version-specific notes.
+5. **Global client evidence:** use owner-supplied screenshots, version information and visible stat descriptions to establish what the European/American client exposes. The replay and Battle Report cannot supply Pal-specific damage values.
+6. **Cross-source consistency:** compare official change notes with independently researched formulas and Pal attribute synchronization notes. A formula for general combat is not proof of a Family Brawl-specific modifier.
+7. **Other game modes and indirect comparisons:** may establish general Pal scaling or coefficient semantics, but cannot independently establish Family Brawl behavior.
+8. **Pal equipped versus unequipped comparisons:** insufficient on their own because Pals can grant passive owner stats and other effects; aggregate duel damage cannot be attributed to the Pal attack channel.
+
+### 6.2 Mandatory regional provenance fields
+
+Every evidence item must record, where available:
+- service ecosystem (Asian or Global);
+- exact region (China, South Korea, Japan, Taiwan, Southeast Asia, Europe or Americas);
+- client/platform and version/build;
+- announcement/publication date;
+- stated effective/rollout date, separately from publication date;
+- game mode named by the source;
+- source class (first-party official note, platform release note, community research, owner observation);
+- exact quotation or faithful translation;
+- supported claim and explicit limitations;
+- applicability to the current Global/European target (`confirmed`, `probable`, `unknown`, or `not_applicable`).
+
+Never infer a deployment date from an announcement date when the source provides a different effective date. Never infer cross-region parity from a Chinese or Japanese source alone.
+
+### 6.3 Current Chinese historical findings
+
+The following first-party Chinese records are now part of the source baseline:
+
+- `CHN-FB-001` — 17 November 2023 update: in-combat companion damage is affected by the consecutive-win battle debuff.
+- `CHN-FB-002` — 10 January 2025 update announcement: a previous balance adjustment had made companion attacks respond to the character's in-combat ATK changes. The announcement does not identify the introduction date/version of that previous adjustment.
+- `CHN-FB-003` — same 10 January 2025 announcement: the separate debuff-caused reduction of companion damage in Mushroom Parking and Clan Brawl was removed, effective after the 3 January 2025 hot update.
+
+Sources:
+- https://bbs.4399.cn/thread-view-tid-42218246
+- https://bbs.4399.cn/thread-view-tid-47594736
+
+These records establish Chinese-service history only. They do not prove that the same change dates or current behavior apply to South Korea, Japan, Taiwan, Southeast Asia, Europe or the Americas.
 
 No in-game quantitative measurement method is currently validated. No further replay sampling or Battle Report inspection is requested.
 
@@ -144,8 +187,9 @@ No approved SYS-002 decision is amended until the owner reviews the evidence and
 - One-Pal replay isolation: **owner-confirmed insufficient**.
 - Replay-only quantitative Pal-hit test: **rejected as infeasible**.
 - In-game source-attribution route: **closed for the current UI surfaces**; Battle Report is video-only.
-- Documentary research: **in progress**.
-- Japanese source-game owner-ATK inheritance: **supported by update-note wording; exact internal bridge not independently verified**.
+- Documentary research: **in progress; China first-party history prioritized, with each Asian and Global region tracked independently**.
+- Chinese source-game history: `CHN-FB-001` through `CHN-FB-003` recorded as first-party official update evidence.
+- Owner-ATK linkage: **Chinese official update confirms the prior change; exact introduction date and internal calculation bridge remain unspecified**.
 - Current European Android owner-ATK behavior: **unresolved**.
 - Whether the Family Brawl streak debuff modifies the Pal attack-final coefficient or Pal-specific multiplier: **no supporting evidence located**.
 - Snapshot timing: **unresolved**.
