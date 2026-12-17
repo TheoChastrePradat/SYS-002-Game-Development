@@ -165,10 +165,9 @@ Les quatre décisions sont enregistrées individuellement dans `decisions/` et l
 
 ### Points explicitement ouverts
 
-1. Placement de l'artefact immuable ModePolicy : inclus dans la fermeture de configuration ou référencé séparément.
-2. Schéma/serialization exact du manifeste de dépendances et garantie opérationnelle de rétention de la configuration et de ses dépendances.
-3. Représentation d'intégrité du préfixe RNG vide à GENESIS.
-4. Politique de génération d'un nouveau `CombatSeed`.
+1. Fermeture de configuration : schéma/serialization exact du manifeste, garantie opérationnelle de rétention et placement de l'artefact immuable ModePolicy (dans la fermeture ou référencé séparément).
+2. Représentation d'intégrité du préfixe RNG vide à GENESIS.
+3. Politique de génération d'un nouveau `CombatSeed`.
 
 Les autres points encore ouverts de la proposition demeurent également non approuvés : couverture complète du record InputSet, sous-structure initiale, cardinalité/présence du payload de mode, champ `PayloadBody`, mapping de cycle de vie GENESIS/PREPARING/RUNNING et des entrées invalides, canonicalisation globale, curseurs initiaux, schéma du command stream et représentation/stockage physiques. MOD-FB-005 reste non approuvée.
 
