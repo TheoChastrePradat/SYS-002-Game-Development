@@ -5,7 +5,7 @@
 **Version:** 0.1.0  
 **Reference date:** 18 December 2026  
 **Scope:** SYS-002 V1 — Character Stats Engine / Modifier Engine / Family Brawl Pal owner-ATK dependency  
-**Related specifications:** FB-PAL-ATK-TECH-001 v0.4.0  
+**Related specifications:** FB-PAL-ATK-TECH-001 v0.5.0  
 **Related approved decisions:** MOD-FB-003, MOD-FB-004, MOD-FB-005, MOD-FB-006  
 **Specification status:** draft_for_owner_review; no revision-ownership proposal approved  
 **Implementation:** not_started  
