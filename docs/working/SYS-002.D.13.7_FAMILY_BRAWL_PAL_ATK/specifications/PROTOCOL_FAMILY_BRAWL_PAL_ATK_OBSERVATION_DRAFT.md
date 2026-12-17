@@ -3,7 +3,7 @@
 ## Replay observability assessment and alternative evidence route
 
 **Protocol ID:** FB-PAL-ATK-TEST-001  
-**Version:** 1.3  
+**Version:** 1.4  
 **Reference date:** 17 December 2026  
 **Target client:** Legend of Mushroom — Android, Europe, `3.0.103.12637` (owner-reported)  
 **Mode label observed:** `Bataille de clans` (French client; owner identifies this as Family Brawl)  
@@ -233,9 +233,9 @@ No approved SYS-002 decision is amended until the owner reviews the evidence and
 - Japanese service: **9 March 2024 in-game hint screenshot reproduced by a player guide documents ATK/DEF reductions of 30/50/80/99% at 3/5/7/10+ wins; 14 January 2025 secondary update record documents owner-ATK linkage; 23 January summary reports removal of separate Pal-damage attenuation; 14 February App Store record corroborates removal. Current Japanese parity and exact server-side effective dates remain unproven.**
 - South Korea, Taiwan and Southeast Asia: **dated App Store chronology found; no mechanic-level Pal ATK/debuff confirmation located**.
 - Global/Europe: **no first-party mechanic-level confirmation located; current behavior unresolved. Asian official records are used as the best available source-game reference under EVID-FB-001, without claiming Global parity**.
-- Owner-ATK linkage: **SYS-002 functional rule approved by MOD-FB-004: the Family Brawl ATK debuff is eligible in the Pal owner's `PAL_OWNER_ATTACK_REFERENCE`, while remaining excluded as a direct Pal-source modifier and from any second Pal-coefficient/multiplier penalty. Source-game Global/European parity remains unverified; the exact Pal snapshot boundary and cache integration remain unresolved.**
+- Owner-ATK linkage: **SYS-002 functional rule approved by MOD-FB-004: the Family Brawl ATK debuff is eligible in the Pal owner's `PAL_OWNER_ATTACK_REFERENCE`, while remaining excluded as a direct Pal-source modifier and from any second Pal-coefficient/multiplier penalty. Source-game Global/European parity remains unverified; SYS-002 capture timing follows the D.13.5/D.13.6 Pal action-engagement snapshot boundary, while the immutable owner-stat reference representation and cache integration remain under audit.**
 - Whether the Family Brawl streak debuff modifies the Pal attack-final coefficient or Pal-specific multiplier: **no supporting evidence located**.
-- Snapshot timing: **unresolved; the official July 2024 battle-start sync list names four other attributes but does not settle ATK timing**.
+- Source-game snapshot timing: **unverified; the official July 2024 battle-start sync list names four other attributes but does not settle the source game's ATK timing. SYS-002's action-level capture timing is governed separately by D.13.5/D.13.6.**
 - Evidence policy: `EVID-FB-001 approved`.
 - Mechanic-level owner-ATK rule: `MOD-FB-004 approved`; snapshot/cache specification remains pending.
 - Decision record: [MOD-FB-004 — Pal owner-ATK debuff inheritance](../decisions/DECISION_SYS-002.D.13.7_FAMILY_BRAWL_MOD-FB-004_PAL_OWNER_ATK_DEBUFF_INHERITANCE_APPROVED.md).
