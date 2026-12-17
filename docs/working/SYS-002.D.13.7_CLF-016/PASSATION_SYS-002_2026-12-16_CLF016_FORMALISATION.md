@@ -180,19 +180,19 @@ L'audit du premier axe de clôture de IS-DEC-002 a été poursuivi. L'audit Inpu
 
 ### Constat et recommandation
 
-- \`ConfigurationVersion\` / \`ConfigurationHash\` et \`ModePolicyId\` / \`ModePolicyVersion\` sont des dimensions distinctes. Le contrat Family Brawl approuvé attribue la politique au \`FamilyBrawlDailyConfrontation\`, qui épingle le couple sémantique mais ne stocke actuellement pas de référence d'artefact.
-- Inclure l'artefact ModePolicy dans la fermeture de \`ConfigurationSnapshotRef\` ferait dépendre \`ConfigurationHash\` des changements de politique métier et couplerait deux autorités/versionnements indépendants.
-- La proposition draft 0.5 recommande donc un second root obligatoire dans \`InputSet\`, \`ModePolicyArtifactRef: ImmutableTypedPayloadReference\`, indépendant de \`ConfigurationSnapshotRef\`. Le contenu résolu doit déclarer exactement le même \`ModePolicyId\` / \`ModePolicyVersion\` que \`VersionEnvelope\` et la portée quotidienne/événementielle.
-- Pour ne pas amender implicitement MOD-FB-004, la proposition prévoit un résolveur/catalogue immuable : chaque paire exacte \`(ModePolicyId, ModePolicyVersion)\` correspond à une seule référence d'artefact. Le InputSet capture cette référence ; la reprise n'interroge pas le catalogue courant. Si cette garantie n'est pas retenue, l'ajout du ref à \`FamilyBrawlDailyConfrontation\` exigera une décision d'amendement séparée.
+- `ConfigurationVersion` / `ConfigurationHash` et `ModePolicyId` / `ModePolicyVersion` sont des dimensions distinctes. Le contrat Family Brawl approuvé attribue la politique au `FamilyBrawlDailyConfrontation`, qui épingle le couple sémantique mais ne stocke actuellement pas de référence d'artefact.
+- Inclure l'artefact ModePolicy dans la fermeture de `ConfigurationSnapshotRef` ferait dépendre `ConfigurationHash` des changements de politique métier et couplerait deux autorités/versionnements indépendants.
+- La proposition draft 0.5 recommande donc un second root obligatoire dans `InputSet`, `ModePolicyArtifactRef: ImmutableTypedPayloadReference`, indépendant de `ConfigurationSnapshotRef`. Le contenu résolu doit déclarer exactement le même `ModePolicyId` / `ModePolicyVersion` que `VersionEnvelope` et la portée quotidienne/événementielle.
+- Pour ne pas amender implicitement MOD-FB-004, la proposition prévoit un résolveur/catalogue immuable : chaque paire exacte `(ModePolicyId, ModePolicyVersion)` correspond à une seule référence d'artefact. Le InputSet capture cette référence ; la reprise n'interroge pas le catalogue courant. Si cette garantie n'est pas retenue, l'ajout du ref à `FamilyBrawlDailyConfrontation` exigera une décision d'amendement séparée.
 - Chaque root immuable (configuration et ModePolicy) porte un manifeste de dépendances directes, canoniquement ordonné et hashé dans son contenu. La fermeture transitive est vérifiée récursivement ; les cycles et dépendances dynamiques/non épinglées échouent fermés.
 - La rétention proposée interdit toute suppression tant qu'un root ou enregistrement durable conservé référence directement ou transitivement l'artefact. Les durées, SLA, réplication et tiers d'archivage restent des décisions opérationnelles distinctes.
 
 ### Nouveaux constats
 
-- \`IS-AUD-015\` — identité et placement de l'artefact ModePolicy.
-- \`IS-AUD-016\` — schéma logique du manifeste de dépendances et fermeture récursive.
-- \`IS-AUD-017\` — garantie de rétention sans référence pendante.
+- `IS-AUD-015` — identité et placement de l'artefact ModePolicy.
+- `IS-AUD-016` — schéma logique du manifeste de dépendances et fermeture récursive.
+- `IS-AUD-017` — garantie de rétention sans référence pendante.
 
-Les décisions potentielles à faire approuver séparément sont : \`IS-DEC-006\` (ModePolicyArtifactRef et résolution), \`IS-DEC-007\` (manifeste et fermeture récursive) et \`IS-DEC-008\` (rétention sans référence pendante). Elles ne sont pas créées comme décisions approuvées à ce stade.
+Les décisions potentielles à faire approuver séparément sont : `IS-DEC-006` (ModePolicyArtifactRef et résolution), `IS-DEC-007` (manifeste et fermeture récursive) et `IS-DEC-008` (rétention sans référence pendante). Elles ne sont pas créées comme décisions approuvées à ce stade.
 
-Statuts inchangés : implémentation \`not_started\` ; tests \`not_executed\` ; GDD canonique v1.3.0 inchangé ; branche \`main\` inchangée ; MOD-FB-005 non approuvée.
+Statuts inchangés : implémentation `not_started` ; tests `not_executed` ; GDD canonique v1.3.0 inchangé ; branche `main` inchangée ; MOD-FB-005 non approuvée.
