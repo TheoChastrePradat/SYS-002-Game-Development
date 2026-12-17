@@ -1,9 +1,9 @@
 # SYS-002 — Family Brawl
-## Functional research audit — draft 1.2
+## Functional research audit — draft 1.3
 
-**Reference date:** 16 December 2026  
+**Reference date:** 17 December 2026  
 **Product scope:** V1 — included  
-**Approved decisions:** FB-DEC-01, FB-DEC-02, FB-DEC-03, FB-DEC-04, FB-DEC-05, FB-DEC-06, MOD-FB-001, MOD-FB-002, MOD-FB-003, MOD-FB-004  
+**Approved decisions:** FB-DEC-01, FB-DEC-02, FB-DEC-03, FB-DEC-04, FB-DEC-05, FB-DEC-06, FB-DEC-07, MOD-FB-001, MOD-FB-002, MOD-FB-003, MOD-FB-004  
 **Audit status:** under_audit  
 **Implementation:** not_started  
 **Tests:** not_executed
@@ -198,7 +198,7 @@ Evidence:
 |---|---|---|---|
 | FB-AUD-001 | Lane scheduling / survivor re-entry | Owner approved two ordered family queues: next eligible participants are paired; loser is removed; winner returns to the tail of their own queue. Exact scheduler cadence, queue-head selection semantics, temporarily unavailable participants and cross-lane interleaving remain open | conceptual_model_approved; scheduler_details_open |
 | FB-AUD-002 | HP persistence | FB-DEC-03 approves carry-over of the winner's remaining HP into their next duel in the same lane; two 2024 Japanese guides corroborate the historical rule; current Global/European-client applicability remains to be verified | approved_with_version_verification_caveat |
-| FB-AUD-003 | Win-streak debuff | FB-DEC-04/05 and MOD-FB-001/002/003/004 approved. MOD-FB-004 closes the daily-state lifecycle and exactly-once lane-result application. MOD-FB-005 proposes the versioned per-duel initialization payload and ParticipantId-to-ActorId binding; owner approval and CLF-016 compatibility review are pending. D.7 snapshot integration, lane identity/lifecycle semantics, lane reassignment and no-winner edge cases remain open | owner_calibration_approved; daily_reset_approved; MOD-FB-001_002_003_004_approved; MOD-FB-005_proposed_not_approved; initialization_and_cross_contract_review_open |
+| FB-AUD-003 | Win-streak debuff | FB-DEC-04/05/07 and MOD-FB-001/002/003/004 approved. MOD-FB-004 closes the daily-state records and exactly-once lane-result application; FB-DEC-07 resolves lifecycle admission semantics. MOD-FB-005 proposes the versioned per-duel initialization payload and ParticipantId-to-ActorId binding; owner approval and CLF-016 compatibility review are pending. D.7 snapshot integration, lane reassignment and no-winner edge cases remain open | owner_calibration_approved; daily_reset_approved; lifecycle_admission_semantics_approved; MOD-FB-001_002_003_004_approved; MOD-FB-005_proposed_not_approved; initialization_and_cross_contract_review_open |
 | FB-AUD-004 | Other combat resources | Shield, energy, cooldown, summon, temporary-effect and modifier persistence/reset are undocumented | open |
 | FB-AUD-005 | Tie / timeout | No reliable Family Brawl-specific rule found for a duel timeout or tie | open |
 | FB-AUD-006 | Empty lane / empty roster | Default lane loss is implied by strategy advice but not established as a formal rule; both-empty behavior unknown | open |
@@ -345,7 +345,7 @@ These are approved SYS-002 V1 design rules. They are intentionally distinct from
 
 The following are no longer owner-decision blockers for the V1 calibration or daily reset; they are retained only as source-game research questions where explicitly stated:
 - Current Legend of Mushroom Global/European numeric thresholds and reset behavior remain unverified and must not be used to override FB-DEC-05.
-- MOD-FB-001/002/003 resolve the functional calculation order, independent group semantics, actor/target eligibility, contextual stat-resolution purposes and snapshot/cache invariants; MOD-FB-004 separately approves the daily-state lifecycle and idempotent lane-result application.
+- MOD-FB-001/002/003 resolve the functional calculation order, independent group semantics, actor/target eligibility, contextual stat-resolution purposes and snapshot/cache invariants; MOD-FB-004 approves the daily-state records and idempotent lane-result application, while FB-DEC-07 completes the daily lifecycle admission semantics.
 - MOD-FB-003 approves the `StatResolutionContext` contract and the `PAL_OWNER_ATTACK_REFERENCE` projection. Its integration with the existing D.7 owner-`final_attack` dependency, and the concrete cache-key/isolation implementation, still require contract-level verification before implementation.
 - MOD-FB-004 approves the participant-scoped daily-state logical contracts and an initialization gate that prevents the first daily `CombatInstance` from being created until every eligible participant state is durable and verified. The exact immutable per-combat input-reference placement for the pinned daily state revision/counter/tier remains subject to contract-level audit against `DeterministicInputReference`.
 - Edge-case source attribution for reflected damage and detached/triggered components remains to be audited.
@@ -502,7 +502,7 @@ The Family Brawl roster/initialization contract must provide a deterministic map
 
 MOD-FB-004 is coherent with the CLF-016 ownership boundary: daily streak state is owned by the Family Brawl event/lane orchestrator, while checkpoints and results remain scoped to individual `CombatInstance` instances. The approved exactly-once lane transition consumes only a committed `CombatResult` and does not mutate that result.
 
-The daily-state logical contract is approved. MOD-FB-005 now proposes the versioned Family Brawl initialization payload and explicit participant/actor binding, but it remains non-normative pending owner approval and CLF-016 compatibility review. The immutable owner-ATK snapshot bridge required by D.7 and MOD-FB-003 remains a separate integration contract. Lane/queue identity is resolved by FB-DEC-06. Lifecycle semantics, lane reassignment, no-winner handling and indirect causal source attribution remain open or must be explicitly scoped out of V1.
+The daily-state logical contract is approved. FB-DEC-07 resolves the first-admission transition from `READY` to `IN_PROGRESS`, subsequent-duel admission while `IN_PROGRESS`, and the prohibition on new admissions after `COMPLETED`; the completion predicate itself remains open. MOD-FB-005 now proposes the versioned Family Brawl initialization payload and explicit participant/actor binding, but it remains non-normative pending owner approval and CLF-016 compatibility review. The immutable owner-ATK snapshot bridge required by D.7 and MOD-FB-003 remains a separate integration contract. Lane/queue identity is resolved by FB-DEC-06. Lane reassignment, no-winner handling and indirect causal source attribution remain open or must be explicitly scoped out of V1.
 
 Implementation remains `not_started`; tests remain `not_executed`.
 
@@ -529,7 +529,7 @@ Actor validation requires each participant binding to resolve to exactly one `PR
 
 FB-DEC-06 resolves the former lane-identity ambiguity: one `LaneSequenceId` identifies the complete lane and the two opposing family queues, each identified by a distinct `FamilyQueueId`. MOD-FB-005 proposes to capture the participant's `FamilyQueueId` in each immutable participant binding. The proposal explicitly leaves the following questions open:
 
-1. the `READY` to `IN_PROGRESS` lifecycle transition for later duels;
+1. the completion predicate for `IN_PROGRESS → COMPLETED` and the daily lane-result aggregation contract;
 2. pairing ordinals and scheduler semantics under FB-AUD-001;
 3. lane reassignment and no-winner outcomes;
 4. provenance of HP carry-over pending FB-AUD-002 / `CombatResult`;
@@ -560,3 +560,25 @@ FB-DEC-06 clarifies FB-DEC-02 and preserves MOD-FB-004. It does not approve the 
 Implementation remains `not_started`; tests remain `not_executed`.
 
 Implementation remains `not_started`; tests remain `not_executed`.
+
+
+### 8.15 Approved owner decision — FB-DEC-07 daily confrontation lifecycle
+
+**Decision record:** `decisions/DECISION_SYS-002.D.13.7_CLF-016_FAMILY_BRAWL_FB-DEC-07_DAILY_CONFRONTATION_LIFECYCLE_APPROVED.md`  
+**Approval date:** 17 December 2026  
+**Status:** `approved_without_reservation`  
+**Implementation:** `not_started`  
+**Tests:** `not_executed`
+
+The owner approved the following daily lifecycle semantics:
+
+- `INITIALIZING` remains unavailable for combat admission until every required participant daily-state record and pinned daily input has been durably initialized and verified.
+- `READY` means initialization is complete and no duel has yet been admitted.
+- The first duel is admitted only after its immutable `InputSet`, verified `InputSetHash` and usable `GENESIS` checkpoint are durable. The first combat admission and the daily transition `READY → IN_PROGRESS` form one logical atomic and idempotent boundary.
+- A failed pre-admission attempt leaves the daily scope in `READY` and does not mutate participant streaks or lane queues.
+- While `IN_PROGRESS`, subsequent eligible duels may be admitted in any of the three lanes. FB-DEC-07 imposes no global inter-lane ordering or interleaving.
+- A later duel in a lane must use the latest lane queue state whose preceding committed result has been applied under MOD-FB-004.
+- A technical failure after admission does not roll the daily scope back to `READY` and does not itself mutate streaks or queues.
+- `COMPLETED` forbids further duel admissions. The exact completion predicate and daily-result aggregation remain open.
+
+FB-DEC-07 completes the lifecycle gate dependency of MOD-FB-005 but does not approve MOD-FB-005, its proposed `InputSet` extension, payload schema, actor binding or CLF-016 compatibility. Implementation remains `not_started`; tests remain `not_executed`.
