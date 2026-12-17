@@ -2,7 +2,7 @@
 ## Audit 05 — Immutable InputSet and Mode-Specific Initialization Payloads
 
 **Audit ID:** CLF-016-IS-AUD-001  
-**Audit version:** 0.1  
+**Audit version:** 0.2  
 **Reference date:** 17 December 2026  
 **Status:** under_audit  
 **Owner approval:** partial — CLF-016-IS-DEC-001 approved 17 December 2026; remaining findings and recommendations pending  
@@ -10,7 +10,7 @@
 **Tests:** not_executed  
 **Working branch:** docs/clf-016-recovery-drafts-2026-12-16
 
-> This audit examines the logical contract for the immutable deterministic inputs of one CombatInstance and the extension point for mode-specific initialization data. It does not ratify a schema, approve MOD-FB-005, choose physical storage, or authorize implementation.
+> This audit examines the logical contract for the immutable deterministic inputs of one CombatInstance and the extension point for mode-specific initialization data. It does not ratify the complete InputSet schema, approve MOD-FB-005, choose physical storage, or authorize implementation.
 
 ## 1. Scope
 
@@ -229,7 +229,7 @@ The reference shape still needs explicit contract rules before approval:
 
 - `PayloadType` must identify the combat-configuration snapshot family; its stable discriminator and supported schema versions must be resolvable.
 - `PayloadSchemaVersion` identifies the artifact's data schema and remains distinct from `VersionEnvelope.ConfigurationVersion`.
-- `PayloadHash) must equal `VersionEnvelope.ConfigurationHash` exactly, including the hash algorithm identifier and digest bytes.
+- `PayloadHash` must equal `VersionEnvelope.ConfigurationHash` exactly, including the hash algorithm identifier and digest bytes.
 - `CanonicalizationVersion` belongs to the referenced artifact's own canonical representation. It is not automatically the InputSet integrity canonicalization version.
 - `PayloadReference` must resolve immutable, durable content. The location alone is not identity or proof of integrity.
 - The snapshot must be closure-complete for deterministic recovery: every transitive definition/profile dependency required by the combat must either be included in the snapshot or be pinned by its own immutable, typed, versioned and content-verifiable reference. No dependency may be resolved through a mutable "latest" lookup.
@@ -242,7 +242,7 @@ A further boundary remains open: the exact `ModePolicyId` / `ModePolicyVersion` 
 The proposal's `CombatRandomContext` correctly groups the seed with the durable decision-ledger identity while keeping `RngAlgorithmVersion` in `VersionEnvelope`. The remaining rules must be explicit:
 
 - `CombatSeed` is an immutable value, not an identifier. Its exact bytes are preserved; permitted length and interpretation are governed by the pinned `RngAlgorithmVersion`.
-- `DecisionLedgerId` is a stable opaque identity for the durable RNG decision ledger associated with this `CombatId). It is not a replacement for the seed or RNG algorithm version.
+- `DecisionLedgerId` is a stable opaque identity for the durable RNG decision ledger associated with this `CombatId`. It is not a replacement for the seed or RNG algorithm version.
 - The InputSet hash binds both the exact seed and `DecisionLedgerId`.
 - The GENESIS checkpoint's `RandomDecisionLedgerCursor.DecisionLedgerId` must exactly equal the InputSet's `DecisionLedgerId`. At GENESIS, no decision has been committed and `LastCommittedDecisionOrdinal` is absent.
 - The durable decision records remain outside the InputSet and checkpoint body. The checkpoint stores only the exact committed-ledger cursor and its integrity proof.
@@ -313,7 +313,8 @@ This audit does not:
 | Existing deterministic-input baseline | identified in canonical GDD |
 | InputSet logical schema | missing in current CLF-016 draft |
 | Audit findings IS-AUD-001 to IS-AUD-013 | recorded; owner review pending |
-| InputSet identity/version-envelope subset | approved by CLF-016-IS-DEC-001 |\n| Remaining proposed InputSet contract | draft; owner review pending |
+| InputSet identity/version-envelope subset | approved by CLF-016-IS-DEC-001 |
+| Remaining proposed InputSet contract | draft; owner review pending |
 | MOD-FB-005 | proposed; not approved |
 | Implementation | not_started |
 | Tests | not_executed |
