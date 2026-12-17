@@ -149,6 +149,8 @@ Increment rule:
 
 This revision is not merely a count of registered modifier instances. It identifies the contribution set that the resolver is actually allowed to aggregate under the complete context.
 
+**Conservative provenance trade-off:** this proposal invalidates the relevant cache identity when a dependency-state watermark changes, even if the evaluated magnitude remains numerically equal. This can reduce cache hit rate, but preserves which dynamic input state was evaluated. A value-equivalence optimization would require a separate deterministic provenance fingerprint in the cache identity and reproducibility contract; it must not silently omit the changed dependency state.
+
 ### 4.4 ModifierRevision
 
 **Proposal:** ModifierRevision belongs to one DynamicModifierState / ModifierInstanceId and is managed by the Modifier Engine.
@@ -444,7 +446,7 @@ The following details remain open even if the semantic proposal is approved:
 The owner is asked to review the following semantic choices before they are promoted into an approved decision record:
 
 1. **Revision ownership:** Character Stats Engine owns SubjectStatRevision; Modifier Engine owns ModifierRevision and EligibleModifierSetRevision; Effect Lifecycle Engine owns EffectGeneration.
-2. **Dynamic modifier semantics:** LastEvaluatedStateRevision is a dependency watermark; ModifierRevision increments only when the effective modifier payload changes.
+2. **Dynamic modifier semantics:** LastEvaluatedStateRevision is a dependency watermark; ModifierRevision increments only when the effective modifier payload changes; EligibleModifierSetRevision also advances when a relevant dependency-state token changes, even if the resulting magnitude remains equal.
 3. **Context scope:** EligibleModifierSetRevision is scoped to the complete five-dimensional StatResolutionContext and the canonical requested statistic set.
 4. **Refresh separation:** a duration-only effect refresh increments EffectGeneration but does not increment statistical revisions unless the effective eligible contribution state changes.
 5. **Cache semantics:** invalidation is forward-looking versioning; old immutable snapshots are never mutated or deleted while referenced.
