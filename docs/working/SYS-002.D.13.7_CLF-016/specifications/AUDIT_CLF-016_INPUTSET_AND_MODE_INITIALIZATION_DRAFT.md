@@ -118,7 +118,7 @@ MOD-FB-005 proposes a typed ModeInitializationInputs wrapper inside the InputSet
 | IS-AUD-008 | High | Invalid input before RUNNING has no final lifecycle disposition. | explicitly open in CLF-016 |
 | IS-AUD-009 | High | The configuration hash is defined, but the exact immutable configuration artifact/reference and its resolvability are not fully represented in InputSet. | open |
 | IS-AUD-010 | Medium | The initial RNG seed and decision-ledger identity are not represented in a complete InputSet schema. | open |
-| IS-AUD-011 | Medium | The command-stream envelope and per-command payload schema versions are not explicitly pinned. | open |
+| IS-AUD-011 | Medium | The command-stream envelope, per-command payload schema and command-hash canonicalization versions are not explicitly pinned. | open |
 
 ### 4.1 IS-AUD-001 — Missing InputSet schema
 
@@ -174,7 +174,7 @@ This reconciles SCHED-018's ExternalCommandSequence with CLF-016's append-only s
 
 CLF-016 defines CommandStreamId, CommandOrdinal and command hashes/cursors, but does not yet identify a command-stream record-envelope schema or a per-command payload schema version. Without those versions, a retained command prefix could be reinterpreted after a schema evolution even when its IDs and hashes remain unchanged.
 
-**Required correction:** pin a CommandStreamSchemaVersion in the immutable InputSet/stream header and require each typed command record to identify its CommandType and CommandPayloadSchemaVersion. Both versions must be resolvable during recovery; unsupported or mismatched versions fail closed.
+**Required correction:** pin CommandStreamSchemaVersion and CommandCanonicalizationVersion in the immutable InputSet/stream header and require each typed command record to identify its CommandType and CommandPayloadSchemaVersion. All versions must be resolvable during recovery; unsupported or mismatched versions fail closed.
 
 ### 4.5 IS-AUD-005 — GENESIS checkpoint derivation
 
