@@ -2,10 +2,10 @@
 ## Audit 05 — Immutable InputSet and Mode-Specific Initialization Payloads
 
 **Audit ID:** CLF-016-IS-AUD-001  
-**Audit version:** 0.6  
-**Reference date:** 17 December 2026  
+**Audit version:** 0.7  
+**Reference date:** 18 December 2026  
 **Status:** under_audit  
-**Owner approval:** partial — CLF-016-IS-DEC-001 through IS-DEC-008 approved without reservation on 17 December 2026; remaining InputSet contract decisions pending  
+**Owner approval:** partial — CLF-016-IS-DEC-001 through IS-DEC-009 approved without reservation within their explicit scopes; remaining InputSet contract decisions pending  
 **Implementation:** not_started  
 **Tests:** not_executed  
 **Working branch:** docs/clf-016-recovery-drafts-2026-12-16
@@ -347,6 +347,21 @@ The exact retention durations, archival tiers, replication strategy, recovery-po
 
 **Disposition:** approved without reservation by IS-DEC-008. Required immutable artifacts and their transitive dependencies must remain retrievable while any retained durable record depends on them; operational retention durations and SLAs remain open.
 
+### 4.18 IS-AUD-018 — Initial-state closure and scheduler operation projection
+
+The proposed InputSet correctly separates `InitialState`, `InitialScheduledOperations`, `InitialSchedulerState` and `InitialCausalQueue`. The remaining concern is to make the source-of-truth boundary explicit and to prevent the initial-state contract from becoming a second mutable runtime model.
+
+**Owner-approved contract — IS-DEC-009:**
+
+1. `InputSet.InitialState` is closure-complete for all execution-relevant initial runtime state required to initialize and deterministically replay the combat. Required objects are included or resolved through exact immutable, typed, versioned and content-verifiable references.
+2. The logical state entries reuse the applicable contracts already established in GDD D.13.1–D.13.6; no competing mutable actor/action/effect/scheduler model is introduced.
+3. `InitialScheduledOperations` is the authoritative collection of complete canonical `ScheduledOperation` bodies.
+4. `InitialSchedulerState.PendingOperations` and `InitialCausalQueue` are ordered reference projections to those bodies; they do not contain duplicate operation bodies.
+5. Every queue reference resolves to exactly one body. The ordinary pending-operation and immediate causal-operation projections are disjoint, consistently with CP-INV-020.
+6. The projections preserve the canonical Scheduler ordering. An empty initial causal queue is explicit.
+
+**Disposition:** approved without reservation by CLF-016-IS-DEC-009 on 18 December 2026, within the scope above. The field-by-field adapters, exact nullability/cardinality rules, complete GENESIS mapping and scheduler phase/cursor semantics remain open. This approval does not ratify the complete InputSet schema or MOD-FB-005.
+
 ## 5. Recommended architecture
 
 Adopt a generic immutable InputSet with one optional, strictly typed mode-initialization envelope. Keep generic engine state separate from mode-specific orchestration metadata. In addition to the configuration root, require a separately pinned immutable ModePolicy artifact root. Give each root its own recursively verified dependency closure, and preserve all reachable artifacts for the retention lifetime of every referencing durable record.
@@ -388,7 +403,7 @@ The owner has approved the following decision records without reservation:
 
 The following decisions remain pending before the complete proposed InputSet schema can become normative:
 
-1. Approve or amend the complete generic InputSet logical record and its required deterministic-input coverage.
+1. Approve or amend the remaining portions of the complete generic InputSet logical record and deterministic-input coverage beyond the bounded closure-completeness and operation-projection scope approved by IS-DEC-009.
 2. Approve a single optional mode-initialization envelope, with each mode policy declaring whether it is required, optional or forbidden.
 3. Approve the complete InputSet hash preimage and global integrity boundary; the configuration-reference metadata/content-hash boundary is approved, but the complete InputSet canonicalization contract remains pending.
 4. Approve any use of the immutable typed-payload reference by MOD-FB-005; the current decisions do not approve MOD-FB-005.
@@ -396,7 +411,7 @@ The following decisions remain pending before the complete proposed InputSet sch
 6. Approve or amend the common typed-payload body field naming.
 7. Approve the command-stream schema-version boundary: immutable stream-envelope version plus explicit per-command payload type/schema version.
 8. Approve the exact initial command cursor rule if a command can be accepted before GENESIS.
-9. Approve the exact initial scheduler phase/cursor and command-stream cursor boundary at GENESIS.
+9. Approve the exact initial scheduler phase/cursor and command-stream cursor boundary at GENESIS. Reconcile the CP-AUD-005 phase-state recommendation (`NOT_STARTED`, `IN_PROGRESS`, `CLOSED`) with the current data-schema draft (`OPEN`, `CLOSED`) explicitly; the two representations are not silently interchangeable.
 10. Approve the exact command-stream header and per-command payload envelope, including how schema and canonicalization versions are published and retained.
 
 The empty GENESIS RNG-ledger prefix integrity representation and the new CombatSeed generation policy remain explicit open sub-decisions under IS-DEC-003/004; they are not implicit defaults. Operational retention durations, archival tiers, replication, availability SLAs and recovery objectives also remain open and must not weaken IS-DEC-008.
@@ -426,6 +441,7 @@ This audit does not:
 | IS-AUD-015 | approved by CLF-016-IS-DEC-006 without reservation |
 | IS-AUD-016 | approved by CLF-016-IS-DEC-007 without reservation |
 | IS-AUD-017 | approved by CLF-016-IS-DEC-008 without reservation |
+| IS-AUD-018 | approved by CLF-016-IS-DEC-009 within its explicit scope |
 | InputSet identity/version-envelope subset | approved by CLF-016-IS-DEC-001 |
 | ConfigurationSnapshotRef and RNG context/ledger/key subsets | approved by CLF-016-IS-DEC-002 to IS-DEC-005 |
 | ModePolicyArtifactRef, dependency manifest and no-dangling artifact retention | approved by CLF-016-IS-DEC-006 through IS-DEC-008 within their explicit scopes |
@@ -437,20 +453,23 @@ This audit does not:
 | Branch main | unchanged |
 
 
-## 10. Owner decision integration — IS-DEC-006 to IS-DEC-008
+## 10. Owner decision integration — IS-DEC-006 to IS-DEC-009
 
 On 17 December 2026, the owner approved the three previously proposed decisions without reservation:
 
 - **IS-DEC-006 — ModePolicyArtifactRef:** mandatory independent immutable root; exact semantic policy pair resolved through Model A, an immutable version-locked catalog with one non-repointable artifact reference per exact pair. The InputSet captures the reference; recovery does not consult the current catalog. MOD-FB-004 is not amended.
 - **IS-DEC-007 — ImmutableDependencyManifest:** embedded ordered direct-dependency manifest; canonical ordering by DependencyKey; parent hash covers the manifest; recursive closure is acyclic and complete; missing, mutable, unsupported or mismatched dependencies fail closed. No physical encoding or cryptographic algorithm is selected.
 - **IS-DEC-008 — No-Dangling-Reference Retention:** every required immutable artifact and its transitive dependencies remain retrievable while any retained durable record depends on them. Garbage collection is blocked while any retained root reaches the artifact. Numeric retention periods and operational SLAs remain uncalibrated.
+- **IS-DEC-009 — Initial-State Closure and Scheduler Operation Projection:** `InitialState` is closure-complete and reuses the established D.13.1–D.13.6 contracts; `InitialScheduledOperations` owns complete operation bodies, while ordinary and immediate Scheduler queues are ordered, disjoint reference projections.
 
-These approvals close IS-AUD-015, IS-AUD-016 and IS-AUD-017 within their explicit scopes. They do not ratify the complete InputSet schema, MOD-FB-005, the command-stream contract, the full CLF-016 clauses, implementation or tests.
+These approvals close IS-AUD-015, IS-AUD-016, IS-AUD-017 and IS-AUD-018 within their explicit scopes. They do not ratify the complete InputSet schema, MOD-FB-005, the command-stream contract, the full CLF-016 clauses, implementation or tests.
 
 Decision records:
 - `decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-006_MODE_POLICY_ARTIFACT_REFERENCE_APPROVED.md`
 - `decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-007_IMMUTABLE_DEPENDENCY_MANIFEST_APPROVED.md`
 - `decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-008_NO_DANGLING_ARTIFACT_RETENTION_APPROVED.md`
+
+- `decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-009_INITIAL_STATE_CLOSURE_AND_SCHEDULER_PROJECTIONS_APPROVED.md`
 
 **Implementation:** not_started  
 **Tests:** not_executed  

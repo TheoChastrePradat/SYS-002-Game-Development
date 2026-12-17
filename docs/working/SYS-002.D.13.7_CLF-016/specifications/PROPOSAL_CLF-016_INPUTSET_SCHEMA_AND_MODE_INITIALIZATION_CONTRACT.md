@@ -2,15 +2,15 @@
 ## Proposal — Immutable InputSet Schema and Mode-Specific Initialization Contract
 
 **Proposal ID:** CLF-016-IS-PROP-001  
-**Version:** 0.6  
-**Date:** 17 December 2026  
+**Version:** 0.7  
+**Date:** 18 December 2026  
 **Status:** proposed_for_owner_review  
-**Approval:** partial — CLF-016-IS-DEC-001 through IS-DEC-008 approved without reservation; remaining contract decisions pending  
+**Approval:** partial — CLF-016-IS-DEC-001 through IS-DEC-009 approved within their explicit scopes; remaining contract decisions pending  
 **Implementation:** not_started  
 **Tests:** not_executed  
 **Dependency:** CLF-016 InputSet audit 0.6; CP-AUD-002; SCHED-018; FB-DEC-07
 
-> This is a proposed logical data contract. It does not amend the canonical GDD v1.3.0, ratify CLF-016 globally, approve MOD-FB-005 or authorize implementation. All invariants and acceptance scenarios below remain proposals except the subsets explicitly approved in CLF-016-IS-DEC-001 through IS-DEC-008.
+> This is a proposed logical data contract. It does not amend the canonical GDD v1.3.0, ratify CLF-016 globally, approve MOD-FB-005 or authorize implementation. All invariants and acceptance scenarios below remain proposals except the subsets explicitly approved in CLF-016-IS-DEC-001 through IS-DEC-009.
 
 ## 1. Objective
 
@@ -200,6 +200,8 @@ The initial scheduled-operation records use the existing D.13.1.3 ScheduledOpera
 The actor/action/effect entries must be complete enough to reconstruct the scheduler's required CombatActorRegistry, CombatActionRegistry and CombatEffectRegistry. In particular, actor entries must preserve combat-scoped ActorId, actor kind, team, owner, source-definition identity, capabilities and initial state; action entries must preserve action identity, actor/owner binding, action kind, origin definition, state and targeting context; effect entries must preserve effect-instance identity, definition, source/owner/target binding, lifetime and tick state. Configuration-owned static definitions and profiles must resolve through the pinned immutable configuration artifact; mode-specific semantic rules must resolve through the separate pinned ModePolicyArtifactRef. The exact adapters to the D.13.1–D.13.6 records remain subject to coherence review; these fields are coverage requirements, not a new competing actor/action model.
 
 All collections, including actor/action/effect registries, initial operations, modifier contributions, snapshots and extension states, use their declared canonical ordering. An empty initial causal queue is represented as an explicit empty collection, not as an absent or inferred value.
+
+**Owner-approved scope — IS-DEC-009 (18 December 2026):** `InitialState` is closure-complete for all execution-relevant initial runtime state and reuses the existing D.13.1–D.13.6 logical contracts. `InitialScheduledOperations` is the authoritative collection of complete `ScheduledOperation` bodies. `InitialSchedulerState.PendingOperations` and `InitialCausalQueue` are ordered, disjoint reference projections; every reference resolves exactly once to an operation body. This approval does not ratify the exact field-level adapters, nullability/cardinality rules, the complete InputSet schema or the GENESIS phase/cursor contract.
 
 ### 3.3 InputSet schema version
 
@@ -526,6 +528,7 @@ This decision approves the logical no-dangling-reference invariant only. Numeric
 | IS-INV-018 | ModePolicyArtifactRef resolves to one immutable artifact whose ModePolicyId / ModePolicyVersion exactly match VersionEnvelope and the authoritative daily/event scope. |
 | IS-INV-019 | Configuration and ModePolicy roots bind their required direct dependencies in canonical manifests; recursive closure is complete, acyclic and fully verified before admission/recovery. |
 | IS-INV-020 | No required immutable artifact or transitive dependency is deleted while any retained durable root/record references it; no dangling reference is permitted. |
+| IS-INV-021 | `InitialScheduledOperations` is the sole authoritative body collection; `PendingOperations` and `InitialCausalQueue` are ordered, disjoint reference projections whose references resolve exactly once to those bodies. |
 
 
 
@@ -536,6 +539,13 @@ This decision approves the logical no-dangling-reference invariant only. Numeric
 - **IS-INV-020 — approved by IS-DEC-008:** no required immutable artifact or transitive dependency is deleted while any retained durable root/record references it; no dangling reference is permitted.
 
 These approvals ratify only the stated invariants and decision scopes. The other proposed invariants remain pending owner review.
+
+### 9.2 Owner approval status for IS-INV-004 and IS-INV-021
+
+- **IS-INV-004 — approved by IS-DEC-009 within scope:** all execution-relevant initial runtime state is captured or resolved through immutable, verifiable references; recovery does not reconstruct it from mutable live state. Exact field-level adapters remain under review.
+- **IS-INV-021 — approved by IS-DEC-009:** `InitialScheduledOperations` is authoritative for operation bodies; Scheduler queues contain only ordered, disjoint references that resolve exactly once to those bodies.
+
+These approvals do not ratify the remaining InputSet invariants, the complete schema, the GENESIS phase/cursor contract or the proposed acceptance scenarios as executed tests.
 
 ## 10. Proposed acceptance scenarios
 
@@ -608,13 +618,16 @@ The empty GENESIS RNG-ledger prefix integrity representation and the policy for 
 - `CLF-016-IS-DEC-006` — approved without reservation on 17 December 2026: mandatory independent ModePolicyArtifactRef and Model A immutable version-locked catalog/resolver; MOD-FB-004 unchanged.
 - `CLF-016-IS-DEC-007` — approved without reservation on 17 December 2026: ImmutableDependencyManifest schema, canonical direct-dependency ordering and recursive acyclic closure.
 - `CLF-016-IS-DEC-008` — approved without reservation on 17 December 2026: logical no-dangling-reference retention guarantee.
+- `CLF-016-IS-DEC-009` — approved without reservation on 18 December 2026: closure-complete initial state and authoritative scheduled-operation bodies with disjoint Scheduler reference projections.
 
-These approvals cover only the explicit scopes of their decision records. IS-DEC-006 through IS-DEC-008 approve the ModePolicy root/resolver, dependency manifest/closure and logical artifact-retention guarantee; they do not approve the complete InputSet schema, MOD-FB-005, the remaining mode-initialization rules or the acceptance scenarios as ratified tests.
+These approvals cover only the explicit scopes of their decision records. IS-DEC-006 through IS-DEC-008 approve the ModePolicy root/resolver, dependency manifest/closure and logical artifact-retention guarantee; IS-DEC-009 approves only initial-state closure completeness and Scheduler operation-body/reference separation. None of these decisions approves the complete InputSet schema, MOD-FB-005, the remaining mode-initialization rules or the acceptance scenarios as ratified tests.
 
 **Decision records:**
 - `decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-006_MODE_POLICY_ARTIFACT_REFERENCE_APPROVED.md`
 - `decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-007_IMMUTABLE_DEPENDENCY_MANIFEST_APPROVED.md`
 - `decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-008_NO_DANGLING_ARTIFACT_RETENTION_APPROVED.md`
+
+- `decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-009_INITIAL_STATE_CLOSURE_AND_SCHEDULER_PROJECTIONS_APPROVED.md`
 - `decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-001_INPUTSET_IDENTITY_AND_VERSION_ENVELOPE_APPROVED.md`
 - `decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-002_CONFIGURATION_SNAPSHOT_REFERENCE_APPROVED.md`
 - `decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-003_COMBAT_RANDOM_CONTEXT_APPROVED.md`
@@ -622,7 +635,7 @@ These approvals cover only the explicit scopes of their decision records. IS-DEC
 - `decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-005_RNG_DECISION_KEY_IDENTITY_APPROVED.md`
 
 **Proposal status:** proposed_for_owner_review (partial owner approval)  
-**Approval:** partial — CLF-016-IS-DEC-001 through IS-DEC-008 approved; remaining contract decisions pending  
+**Approval:** partial — CLF-016-IS-DEC-001 through IS-DEC-009 approved within their explicit scopes; remaining contract decisions pending  
 **Implementation:** not_started  
 **Tests:** not_executed  
 **Canonical GDD v1.3.0:** unchanged

@@ -35,14 +35,36 @@ This directory contains **working drafts and audit records** for the Recoverable
 | Family Brawl MOD-FB-004 | approved participant daily-state contracts, daily initialization/reset gate, derived tier and exactly-once atomic lane-result application; lifecycle transition semantics extended by FB-DEC-07 |
 | Family Brawl MOD-FB-005 | proposed versioned combat-initialization payload with ParticipantId-to-FamilyQueueId-to-ActorId binding; roster reference corrected in draft to a distinct immutable typed-payload reference; owner approval and CLF-016 compatibility review pending |
 | Family Brawl research audit draft 1.4 | FB-DEC-01/02/03/04/05/06/07 and MOD-FB-001/002/003/004 approved; version-aware source research added; Japanese Pal ATK/debuff divergence flagged; current Global/European Pal interaction, owner-ATK snapshot bridge, completion predicate, lane reassignment and no-winner edge cases remain open |
-| CLF-016 InputSet audit 0.6 | partial owner approval: IS-DEC-001 to IS-DEC-008 approved; IS-AUD-015 to IS-AUD-017 closed within their explicit decision scopes; remaining generic InputSet contract decisions open |
-| CLF-016 InputSet proposal 0.6 | partial owner approval: IS-DEC-001 to IS-DEC-008; ModePolicyArtifactRef, recursive dependency manifest and logical no-dangling retention approved within scope; complete InputSet contract remains non-normative |
+| CLF-016 InputSet audit 0.7 | partial owner approval: IS-DEC-001 to IS-DEC-009 approved within explicit scopes; IS-AUD-015 to IS-AUD-018 closed within their explicit decision scopes; remaining generic InputSet contract decisions open |
+| CLF-016 InputSet proposal 0.7 | partial owner approval: IS-DEC-001 to IS-DEC-009; initial-state closure and Scheduler operation-body/reference separation approved within scope; complete InputSet contract remains non-normative |
 | CLF-016 data-schema draft 1.3 | canonical `CombatRandomDecisionKey` applied to `CommittedRandomDecisionRecord`; full schema remains under review |
 | CombatResult | pending_audit |
 | CLF-016 overall | pending_validation |
 
-See the passation document for the current continuation point.
+Latest continuation point: [PASSATION_SYS-002_2026-12-18_CLF016_INPUTSET_INITIAL_STATE.md](PASSATION_SYS-002_2026-12-18_CLF016_INPUTSET_INITIAL_STATE.md). Historical passations remain available for provenance.
 
+
+## Conversation continuity protocol
+
+This is the operational continuity rule for the working dossier. A previous conversation title (for example, “Mush part5”) is a useful historical hint, but is not the source of truth.
+
+### At the beginning of every new instance
+
+1. Read the latest dated passation linked above.
+2. Verify the live working-branch HEAD, `main` HEAD, merge base and ahead/behind/divergence state.
+3. Read the referenced decision records and the exact audit/proposal/schema sections named in the passation.
+4. Treat explicit owner decision records as authoritative; never infer approval from a draft, a summary or an earlier assistant message.
+5. Do not merge, rebase or migrate a legacy working branch wholesale without a deliberate scope review.
+
+### At the end of every work session
+
+1. Record each new owner approval in a dedicated decision record with its exact scope and explicit non-decisions.
+2. Align the relevant audit, proposal and this README with the new decision status.
+3. Create a dated passation containing the branch/commit state, approved decisions, unresolved issues, exact next task and implementation/test status.
+4. Commit the synchronized working artifacts to the appropriate working branch.
+5. Do not merge into `main` automatically; use the repository PR/review workflow when a coherent work package is ready.
+
+Use the latest passation URL as the opening pointer for the next conversation. Naming the previous instance is supplementary, not sufficient on its own.
 
 ## Branch separation — 17 December 2026
 
