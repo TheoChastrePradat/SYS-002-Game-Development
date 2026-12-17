@@ -170,12 +170,6 @@ The current draft correctly separates the immutable initial input set from the a
 
 This reconciles SCHED-018's ExternalCommandSequence with CLF-016's append-only stream model.
 
-### 4.11 IS-AUD-011 — Command-stream schema version
-
-CLF-016 defines CommandStreamId, CommandOrdinal and command hashes/cursors, but does not yet identify a command-stream record-envelope schema or a per-command payload schema version. Without those versions, a retained command prefix could be reinterpreted after a schema evolution even when its IDs and hashes remain unchanged.
-
-**Required correction:** pin CommandStreamSchemaVersion and CommandCanonicalizationVersion in the immutable InputSet/stream header and require each typed command record to identify its CommandType and CommandPayloadSchemaVersion. All versions must be resolvable during recovery; unsupported or mismatched versions fail closed.
-
 ### 4.5 IS-AUD-005 — GENESIS checkpoint derivation
 
 The InputSet is the immutable source of the initial deterministic inputs. The GENESIS checkpoint is a restoration projection derived from those inputs; it is not an independently authored second initial state.
@@ -219,6 +213,12 @@ A ConfigurationHash alone is not sufficient to replay if the exact configuration
 ### 4.10 IS-AUD-010 — RNG genesis identity
 
 The canonical model requires CombatSeed; the checkpoint also requires a DecisionLedgerId for the durable RNG decision ledger. The InputSet contract must preserve the seed and establish the exact ledger identity used by the GENESIS checkpoint. The RNG algorithm version remains in the version envelope and must not be replaced by the seed.
+
+### 4.11 IS-AUD-011 — Command-stream schema version
+
+CLF-016 defines CommandStreamId, CommandOrdinal and command hashes/cursors, but does not yet identify a command-stream record-envelope schema or a per-command payload schema version. Without those versions, a retained command prefix could be reinterpreted after a schema evolution even when its IDs and hashes remain unchanged.
+
+**Required correction:** pin CommandStreamSchemaVersion and CommandCanonicalizationVersion in the immutable InputSet/stream header and require each typed command record to identify its CommandType and CommandPayloadSchemaVersion. All versions must be resolvable during recovery; unsupported or mismatched versions fail closed.
 
 ## 5. Recommended architecture
 
