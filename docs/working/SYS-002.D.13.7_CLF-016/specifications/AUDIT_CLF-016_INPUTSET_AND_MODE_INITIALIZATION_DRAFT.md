@@ -2,10 +2,10 @@
 ## Audit 05 — Immutable InputSet and Mode-Specific Initialization Payloads
 
 **Audit ID:** CLF-016-IS-AUD-001  
-**Audit version:** 0.5  
+**Audit version:** 0.6  
 **Reference date:** 17 December 2026  
 **Status:** under_audit  
-**Owner approval:** partial — CLF-016-IS-DEC-001 through IS-DEC-005 approved 17 December 2026; remaining findings and recommendations pending  
+**Owner approval:** partial — CLF-016-IS-DEC-001 through IS-DEC-008 approved without reservation on 17 December 2026; remaining InputSet contract decisions pending  
 **Implementation:** not_started  
 **Tests:** not_executed  
 **Working branch:** docs/clf-016-recovery-drafts-2026-12-16
@@ -296,7 +296,7 @@ The mode-policy artifact has its own dependency closure. The complete execution 
 
 A mode-policy artifact reference is mandatory even when the policy declares `ModeInitializationInputs` forbidden or optional. The artifact reference is required to interpret the policy; the mode-initialization payload remains subject to its own required/optional/forbidden rule.
 
-**Disposition:** the need for an immutable resolvable ModePolicy artifact follows IS-DEC-002; its separate-root placement, InputSet field, exact resolver contract and daily-scope propagation remain proposed and require owner approval. MOD-FB-004 and MOD-FB-005 are not amended or approved by this audit.
+**Disposition:** approved without reservation by IS-DEC-006. ModePolicyArtifactRef is a mandatory independent immutable root. Model A is selected: an immutable, version-locked catalog maps each exact (ModePolicyId, ModePolicyVersion) pair to one non-repointable artifact reference; the InputSet captures the resolved reference. MOD-FB-004 is not amended. MOD-FB-004 and MOD-FB-005 are not amended or approved by this audit.
 
 ### 4.16 IS-AUD-016 — Dependency-manifest logical schema and recursive closure
 
@@ -328,7 +328,7 @@ The proposed rules are:
 
 This is a proposed logical contract only. It does not choose JSON, binary encoding, a database schema, a content-addressing algorithm or a physical artifact registry.
 
-**Disposition:** dependency-closure completeness is approved by IS-DEC-002; the direct-manifest schema, recursive verification rules and canonical ordering remain proposed.
+**Disposition:** approved without reservation by IS-DEC-007. The direct-dependency manifest schema, canonical ordering, recursive closure, acyclicity and fail-closed verification rules are normative within the scope of that decision.
 
 ### 4.17 IS-AUD-017 — Artifact retention and no-dangling-reference guarantee
 
@@ -345,7 +345,7 @@ A valid hash proves the integrity of content that is available; it does not guar
 
 The exact retention durations, archival tiers, replication strategy, recovery-point objective and availability SLA remain operational decisions outside this logical schema. The minimum guarantee is that no retained record is left with an unresolvable required reference.
 
-**Disposition:** immutable/durable artifact resolution is required by IS-DEC-002; the no-dangling-reference guarantee is recommended but not yet owner-approved.
+**Disposition:** approved without reservation by IS-DEC-008. Required immutable artifacts and their transitive dependencies must remain retrievable while any retained durable record depends on them; operational retention durations and SLAs remain open.
 
 ## 5. Recommended architecture
 
@@ -355,7 +355,7 @@ The recommended logical schema and cross-record invariants are recorded in:
 
 **PROPOSAL_CLF-016_INPUTSET_SCHEMA_AND_MODE_INITIALIZATION_CONTRACT.md**
 
-The proposal remains non-normative pending explicit owner approval.
+The proposal is partially owner-approved: IS-DEC-001 through IS-DEC-008 ratify only their expressly defined scopes. The remaining InputSet contract remains non-normative.
 
 ## 6. Family Brawl integration boundary
 
@@ -373,7 +373,7 @@ If the generic contract is approved, MOD-FB-005 should map as follows:
 
 This audit does not resolve HP carry-over provenance or the D.7 Pal owner-ATK snapshot bridge.
 
-## 7. Owner decisions required
+## 7. Owner decisions and remaining review
 
 The owner has approved the following decision records without reservation:
 
@@ -382,24 +382,24 @@ The owner has approved the following decision records without reservation:
 - `CLF-016-IS-DEC-003`: immutable CombatSeed and DecisionLedgerId capture in CombatRandomContext.
 - `CLF-016-IS-DEC-004`: durable RNG ledger separation and exact GENESIS ledger identity/cursor binding.
 - `CLF-016-IS-DEC-005`: canonical CombatRandomDecisionKey reuse, identity separation and idempotency.
+- `CLF-016-IS-DEC-006`: mandatory independent ModePolicyArtifactRef and Model A immutable version-locked catalog/resolver.
+- `CLF-016-IS-DEC-007`: ImmutableDependencyManifest logical schema, canonical direct-dependency ordering and recursive acyclic closure.
+- `CLF-016-IS-DEC-008`: no-dangling-reference retention guarantee for immutable roots and transitive dependencies.
 
 The following decisions remain pending before the complete proposed InputSet schema can become normative:
 
 1. Approve or amend the complete generic InputSet logical record and its required deterministic-input coverage.
-2. Approve or amend the separate mandatory `ModePolicyArtifactRef`; determine whether the exact `(ModePolicyId, ModePolicyVersion)` pair is resolved through an immutable versioned artifact catalog or whether MOD-FB-004 must be amended to pin the reference directly.
-3. Approve the `ImmutableDependencyManifest` logical schema, direct-dependency semantics, canonical ordering, recursive closure and cycle rejection.
-4. Approve the no-dangling-reference retention invariant and determine the operational retention durations/availability guarantee outside the logical schema.
-5. Approve a single optional mode-initialization envelope, with each mode policy declaring whether it is required, optional or forbidden.
-6. Approve the complete InputSet hash preimage and global integrity boundary; the configuration-reference metadata/content-hash boundary is approved, but the complete InputSet canonicalization contract remains pending.
-7. Approve any use of the immutable typed-payload reference by MOD-FB-005; the current decisions do not approve MOD-FB-005.
-8. Decide the pre-RUNNING invalid-input disposition and confirm the proposed GENESIS preparation status.
-9. Approve or amend the common typed-payload body field naming.
-10. Approve the command-stream schema-version boundary: immutable stream-envelope version plus explicit per-command payload type/schema version.
-11. Approve the exact initial command cursor rule if a command can be accepted before GENESIS.
-12. Approve the exact initial scheduler phase/cursor and command-stream cursor boundary at GENESIS.
-13. Approve the exact command-stream header and per-command payload envelope, including how schema and canonicalization versions are published and retained.
+2. Approve a single optional mode-initialization envelope, with each mode policy declaring whether it is required, optional or forbidden.
+3. Approve the complete InputSet hash preimage and global integrity boundary; the configuration-reference metadata/content-hash boundary is approved, but the complete InputSet canonicalization contract remains pending.
+4. Approve any use of the immutable typed-payload reference by MOD-FB-005; the current decisions do not approve MOD-FB-005.
+5. Decide the pre-RUNNING invalid-input disposition and confirm the proposed GENESIS preparation status.
+6. Approve or amend the common typed-payload body field naming.
+7. Approve the command-stream schema-version boundary: immutable stream-envelope version plus explicit per-command payload type/schema version.
+8. Approve the exact initial command cursor rule if a command can be accepted before GENESIS.
+9. Approve the exact initial scheduler phase/cursor and command-stream cursor boundary at GENESIS.
+10. Approve the exact command-stream header and per-command payload envelope, including how schema and canonicalization versions are published and retained.
 
-The empty GENESIS RNG-ledger prefix integrity representation and the new CombatSeed generation policy are explicitly retained as open sub-decisions by IS-DEC-003/004; they are not implicit defaults.
+The empty GENESIS RNG-ledger prefix integrity representation and the new CombatSeed generation policy remain explicit open sub-decisions under IS-DEC-003/004; they are not implicit defaults. Operational retention durations, archival tiers, replication, availability SLAs and recovery objectives also remain open and must not weaken IS-DEC-008.
 
 
 ## 8. Explicit non-decisions
@@ -423,13 +423,34 @@ This audit does not:
 | InputSet logical schema | missing in current CLF-016 draft |
 | IS-AUD-001 to IS-AUD-011 | recorded; owner review pending |
 | IS-AUD-012 to IS-AUD-014 | approved within IS-DEC-002 to IS-DEC-005; bounded sub-decisions remain open |
-| IS-AUD-015 to IS-AUD-017 | proposed architecture for ModePolicy reference, recursive dependency manifest and no-dangling retention; owner review pending |
+| IS-AUD-015 | approved by CLF-016-IS-DEC-006 without reservation |\n| IS-AUD-016 | approved by CLF-016-IS-DEC-007 without reservation |\n| IS-AUD-017 | approved by CLF-016-IS-DEC-008 without reservation |
 | InputSet identity/version-envelope subset | approved by CLF-016-IS-DEC-001 |
 | ConfigurationSnapshotRef and RNG context/ledger/key subsets | approved by CLF-016-IS-DEC-002 to IS-DEC-005 |
-| ModePolicyArtifactRef, dependency manifest and artifact retention | proposed; owner review pending |
+| ModePolicyArtifactRef, dependency manifest and no-dangling artifact retention | approved by CLF-016-IS-DEC-006 through IS-DEC-008 within their explicit scopes |
 | Remaining proposed InputSet contract | draft; owner review pending |
 | MOD-FB-005 | proposed; not approved |
 | Implementation | not_started |
 | Tests | not_executed |
 | Canonical GDD v1.3.0 | unchanged |
 | Branch main | unchanged |
+
+
+## 10. Owner decision integration — IS-DEC-006 to IS-DEC-008
+
+On 17 December 2026, the owner approved the three previously proposed decisions without reservation:
+
+- **IS-DEC-006 — ModePolicyArtifactRef:** mandatory independent immutable root; exact semantic policy pair resolved through Model A, an immutable version-locked catalog with one non-repointable artifact reference per exact pair. The InputSet captures the reference; recovery does not consult the current catalog. MOD-FB-004 is not amended.
+- **IS-DEC-007 — ImmutableDependencyManifest:** embedded ordered direct-dependency manifest; canonical ordering by DependencyKey; parent hash covers the manifest; recursive closure is acyclic and complete; missing, mutable, unsupported or mismatched dependencies fail closed. No physical encoding or cryptographic algorithm is selected.
+- **IS-DEC-008 — No-Dangling-Reference Retention:** every required immutable artifact and its transitive dependencies remain retrievable while any retained durable record depends on them. Garbage collection is blocked while any retained root reaches the artifact. Numeric retention periods and operational SLAs remain uncalibrated.
+
+These approvals close IS-AUD-015, IS-AUD-016 and IS-AUD-017 within their explicit scopes. They do not ratify the complete InputSet schema, MOD-FB-005, the command-stream contract, the full CLF-016 clauses, implementation or tests.
+
+Decision records:
+- `decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-006_MODE_POLICY_ARTIFACT_REFERENCE_APPROVED.md`
+- `decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-007_IMMUTABLE_DEPENDENCY_MANIFEST_APPROVED.md`
+- `decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-008_NO_DANGLING_ARTIFACT_RETENTION_APPROVED.md`
+
+**Implementation:** not_started  
+**Tests:** not_executed  
+**Canonical GDD v1.3.0:** unchanged  
+**Branch main:** unchanged
