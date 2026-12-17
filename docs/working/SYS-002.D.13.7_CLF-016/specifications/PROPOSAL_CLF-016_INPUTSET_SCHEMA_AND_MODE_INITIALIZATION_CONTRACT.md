@@ -57,9 +57,7 @@ InputSet
 │   ├── ConfigurationHash: HashDigest
 │   ├── EventOrderingPolicyVersion: VersionId
 │   └── RngAlgorithmVersion: VersionId
-├── ConfigurationSnapshotRef: ImmutableConfigurationReference
-│   ├── ConfigurationId: OpaqueId
-│   └── PayloadReference: PayloadReference
+├── ConfigurationSnapshotRef: ImmutableTypedPayloadReference
 ├── CombatRandomContext: CombatRandomContext
 │   ├── CombatSeed: DeterministicSeed
 │   └── DecisionLedgerId: OpaqueId
@@ -157,7 +155,7 @@ The VersionEnvelope.SchemaVersion inside CombatCheckpoint identifies the checkpo
 1. The InputSet's ModePolicyId and ModePolicyVersion must match the policy pinned by the mode's authoritative daily/event scope.
 2. The checkpoint's semantic version fields must exactly match the InputSet's corresponding semantic fields: engine, mode policy, outcome-determination policy when present, ruleset, configuration, event ordering and RNG.
 3. The checkpoint's own VersionEnvelope.SchemaVersion remains the checkpoint schema version; it is not copied from the InputSet.
-4. The configuration artifact resolved through ConfigurationSnapshotRef must match ConfigurationVersion and ConfigurationHash.
+4. The configuration artifact resolved through ConfigurationSnapshotRef must match ConfigurationVersion and ConfigurationHash; its PayloadHash must equal VersionEnvelope.ConfigurationHash. Its PayloadSchemaVersion is the configuration artifact's data-schema version and is distinct from the semantic ConfigurationVersion.
 5. ModeInitializationInputs.PayloadSchemaVersion must be supported by the pinned ModePolicyVersion; schema compatibility does not imply policy compatibility.
 6. A version migration is permitted only through a separately versioned and explicitly approved compatibility/migration contract. No automatic fallback to the latest version is allowed.
 
@@ -318,18 +316,19 @@ FamilyBrawlParticipantCombatBinding
 
 ### 8.2 Roster snapshot reference
 
-The proposed ImmutableTypedPayloadReference is distinct from ImmutableInputReference:
+The proposed ImmutableTypedPayloadReference is a generic immutable reference for typed configuration and mode snapshots. It is distinct from ImmutableInputReference:
 
 ~~~text
 ImmutableTypedPayloadReference
 ├── PayloadId: OpaqueId
 ├── PayloadType: OpaqueId
 ├── PayloadSchemaVersion: VersionId
+├── CanonicalizationVersion: VersionId
 ├── PayloadHash: HashDigest
 └── PayloadReference: PayloadReference
 ~~~
 
-The roster snapshot reference must not contain a CommandStreamId. It must resolve the exact immutable roster and lane/queue membership pinned by the daily confrontation. Its content hash and schema version are verified before admission.
+The roster snapshot reference must not contain a CommandStreamId. It must resolve the exact immutable roster and lane/queue membership pinned by the daily confrontation. Its content hash, schema version and canonicalization version are verified before admission. The same reference type may identify the immutable configuration artifact; the semantic ConfigurationVersion remains separate from the payload's data-schema version.
 
 The precise common reference type may be renamed or reused from a separately approved generic immutable-payload reference contract; the essential requirement is that an InputSet reference and a non-InputSet snapshot reference remain semantically distinct.
 
