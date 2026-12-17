@@ -386,7 +386,7 @@ The Japanese community guide is retained only as historical evidence that the in
 - MOD-FB-002/003 explicitly exclude the Family Brawl ATK group from the owner-ATK reference used by Pal damage.
 - A January 2025 Japanese update summary states that companion attacks had become affected by character in-content ATK changes and that the separate debuff-caused companion-damage reduction was removed in Family Brawl and Mushroom Parking.
 - Japanese App Store version 2.0.34 independently confirms the removal of the separate companion-damage reduction effect.
-- KinokoPost's damage-formula research describes a separate Pal/companion final attack coefficient affected by in-combat buffs, so owner-ATK inheritance and Pal-coefficient modification must be treated as distinct candidate mechanisms.
+- KinokoPost's damage formula distinguishes attacker ATK, the attack-final coefficient for companion damage, and a Pal-specific damage multiplier; the sources support treating these as three separate terms. The Family Brawl streak debuff is most directly linked to the in-content ATK term; no source reviewed proves that it also modifies the other two.
 - KinokoPost's in-combat ATK research includes consecutive-battle debuffs in the percentage attack-buff layer, but qualifies Family Brawl equivalence as probable rather than verified.
 - The current Android Europe target is owner-reported as `3.0.103.12637`; public metadata corroborates the `3.0.103` version family but not the complete build suffix.
 - Owner-confirmed UI evidence shows that reducing the loadout to one Pal does not make replay damage numbers attributable with sufficient reliability; replay-only quantitative hit measurement is infeasible under the described interface conditions.
@@ -423,10 +423,10 @@ The next approval must explicitly select an owner-ATK eligibility policy and its
 2. **Japanese App Store — version 2.0.34, 14 February 2025:** independently confirms removal of debuff-caused Pal-damage reduction in Mushroom Parking and Family Brawl.  
    https://apps.apple.com/jp/app/id6473767344
 
-3. **KinokoPost — damage formula research, 20 January 2025, updated 2 July 2025:** general damage formula and Pal/companion damage channel; some Pal critical/extra-attack cases not investigated.  
+3. **KinokoPost — damage formula research, 20 January 2025, updated 2 July 2025:** documents `(Attacker ATK - Target DEF) × AttackFinalCoefficient × DamageMultiplier / 100`; distinguishes the companion attack-final coefficient from the Pal's own damage multiplier; companion critical-hit and combo behavior not investigated.  
    https://kinoko-wiki.com/post/2025/01/20/1963/
 
-4. **KinokoPost — in-combat ATK formula, 11 January 2025, updated 15 January and 10 May 2025:** describes in-content ATK buffs/debuffs; Family Brawl equivalence is stated as probable rather than confirmed.  
+4. **KinokoPost — in-combat ATK formula, 11 January 2025, updated 15 January and 10 May 2025:** places consecutive-battle debuffs in the percentage in-combat ATK buff/debuff layer; verified by the author in Mushroom Parking, with Family Brawl equivalence stated as probable rather than confirmed.  
    https://kinoko-wiki.com/post/2025/01/11/1865/
 
 5. **Theria Games — update/leak compilation, 4 September 2024 Pal adjustments:** lists battle-start synchronization for Pal Skill DMG, Skill Crit Rate, Skill Crit DMG and Boss DMG; does not establish the owner-ATK dependency.  
