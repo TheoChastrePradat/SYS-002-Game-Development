@@ -2,7 +2,7 @@
 ## Audit of owner ATK inheritance, Family Brawl debuff eligibility and Pal snapshots
 
 **Audit ID:** FB-PAL-ATK-AUD-001  
-**Version:** 1.7  
+**Version:** 1.8  
 **Reference date:** 17 December 2026  
 **Target product scope:** SYS-002 V1 — Family Brawl  
 **Source-game scope:** Legend of Mushroom, with region/version qualifiers  
@@ -482,7 +482,7 @@ Accordingly, the owner `final_attack` dependency used by Pal damage is resolved 
 The current canonical snapshot schema does not explicitly identify the immutable owner-stat snapshot/revision supplying `final_attack` for a Pal action. D.7 requires the Pal calculator to consume character snapshots rather than maintain an independent owner-ATK copy; D.13.6 defines the Pal's own snapshot but not the binding to that owner-stat snapshot.
 
 The remaining questions are:
-1. Does the Character Stats Engine already expose a general immutable character `StatSnapshot` identity and retention lifecycle?
+1. D.7 marks the Character Stats Engine `Stat Snapshot` component as architecturally validated, but the reviewed canonical D.7/D.13.1–D.13.6 documents do not define a separately referenceable immutable owner-stat result identity or retention lifecycle. What is the minimal extension required?
 2. What concrete schema form should represent the approved immutable owner-stat dependency: a dedicated reference field or a generic immutable dependency collection?
 3. Which revision identifies the owner-stat state and eligible modifier set, distinct from the Pal source actor's own stat revision?
 4. Does `SnapshotHash` include external immutable dependency identities/content, or must that be specified?
