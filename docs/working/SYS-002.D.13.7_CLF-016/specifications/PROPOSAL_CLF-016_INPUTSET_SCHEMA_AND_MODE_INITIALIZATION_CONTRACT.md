@@ -162,9 +162,9 @@ Approved constraints:
 9. The artifact reference is mandatory whenever `VersionEnvelope.ModePolicyId` and `ModePolicyVersion` are mandatory, even if the policy declares `ModeInitializationInputs` forbidden or optional. The artifact is needed to interpret the policy; the mode payload has a separate presence rule.
 10. The InputSet captures the exact resolved reference. Recovery verifies that reference and its content; it does not resolve a newer policy or consult a mutable current-policy alias.
 
-**Owner-approved daily-scope resolution — IS-DEC-006:** the approved MOD-FB-004 `FamilyBrawlDailyConfrontation` currently pins `ModePolicyId` / `ModePolicyVersion` but has no artifact-reference field. To preserve its approved record shape, a version-locked immutable policy-artifact resolver is proposed: each exact pair maps to one and only one `ImmutableTypedPayloadReference`, and the mapping can never be changed or repointed. At daily-scope initialization, the pair is resolved; each combat InputSet in that scope captures the same exact reference. A conflicting mapping or a different reference for the same daily scope fails closed. If this resolver guarantee is not adopted, adding the reference to `FamilyBrawlDailyConfrontation` requires a separately approved MOD-FB-004 amendment.
+**Approved daily-scope resolution — IS-DEC-006:** the approved MOD-FB-004 `FamilyBrawlDailyConfrontation` continues to pin `ModePolicyId` / `ModePolicyVersion` without adding an artifact-reference field. Model A is normative: an immutable, version-locked catalog/resolver maps each exact semantic pair to one and only one `ImmutableTypedPayloadReference`; the mapping cannot be changed or repointed. The authoritative daily/event scope resolves the pair at initialization, and each combat InputSet in that scope captures the exact reference. A conflicting mapping or a different reference for the same pair fails closed. Recovery never consults a mutable current catalog. MOD-FB-004 is not amended.
 
-**Owner-approved scope — IS-DEC-006:** the mandatory independent ModePolicy artifact root, exact semantic identity/version checks and Model A immutable version-locked catalog/resolver are approved without reservation. The exact (ModePolicyId, ModePolicyVersion) pair maps to one non-repointable ImmutableTypedPayloadReference; the InputSet captures the resolved reference and recovery never consults a mutable current catalog. MOD-FB-004 is not amended. This decision does not approve MOD-FB-005.
+IS-DEC-006 approves this mandatory independent ModePolicy artifact root, its exact semantic identity/version checks and Model A resolution without reservation. This decision does not approve MOD-FB-005.
 
 ### 3.2.3 CombatRandomContext — reviewed constraints
 
@@ -604,11 +604,17 @@ The empty GENESIS RNG-ledger prefix integrity representation and the policy for 
 - `CLF-016-IS-DEC-002` — approved without reservation on 17 December 2026: ConfigurationSnapshotRef logical reference, hash equality and deterministic dependency-closure requirements.
 - `CLF-016-IS-DEC-003` — approved without reservation on 17 December 2026: CombatRandomContext seed and ledger identity.
 - `CLF-016-IS-DEC-004` — approved without reservation on 17 December 2026: durable RNG decision ledger and GENESIS cursor binding.
-- `CLF-016-IS-DEC-005` — approved without reservation on 17 December 2026: canonical CombatRandomDecisionKey, distinct identity/ordinal roles and deterministic idempotency.\n- `CLF-016-IS-DEC-006` — approved without reservation on 17 December 2026: mandatory independent ModePolicyArtifactRef and Model A immutable version-locked catalog/resolver; MOD-FB-004 unchanged.\n- `CLF-016-IS-DEC-007` — approved without reservation on 17 December 2026: ImmutableDependencyManifest schema, canonical direct-dependency ordering and recursive acyclic closure.\n- `CLF-016-IS-DEC-008` — approved without reservation on 17 December 2026: logical no-dangling-reference retention guarantee.
+- `CLF-016-IS-DEC-005` — approved without reservation on 17 December 2026: canonical CombatRandomDecisionKey, distinct identity/ordinal roles and deterministic idempotency.
+- `CLF-016-IS-DEC-006` — approved without reservation on 17 December 2026: mandatory independent ModePolicyArtifactRef and Model A immutable version-locked catalog/resolver; MOD-FB-004 unchanged.
+- `CLF-016-IS-DEC-007` — approved without reservation on 17 December 2026: ImmutableDependencyManifest schema, canonical direct-dependency ordering and recursive acyclic closure.
+- `CLF-016-IS-DEC-008` — approved without reservation on 17 December 2026: logical no-dangling-reference retention guarantee.
 
 These approvals cover only the explicit scopes of their decision records. IS-DEC-006 through IS-DEC-008 approve the ModePolicy root/resolver, dependency manifest/closure and logical artifact-retention guarantee; they do not approve the complete InputSet schema, MOD-FB-005, the remaining mode-initialization rules or the acceptance scenarios as ratified tests.
 
-**Decision records:**\n- `decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-006_MODE_POLICY_ARTIFACT_REFERENCE_APPROVED.md`\n- `decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-007_IMMUTABLE_DEPENDENCY_MANIFEST_APPROVED.md`\n- `decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-008_NO_DANGLING_ARTIFACT_RETENTION_APPROVED.md`
+**Decision records:**
+- `decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-006_MODE_POLICY_ARTIFACT_REFERENCE_APPROVED.md`
+- `decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-007_IMMUTABLE_DEPENDENCY_MANIFEST_APPROVED.md`
+- `decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-008_NO_DANGLING_ARTIFACT_RETENTION_APPROVED.md`
 - `decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-001_INPUTSET_IDENTITY_AND_VERSION_ENVELOPE_APPROVED.md`
 - `decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-002_CONFIGURATION_SNAPSHOT_REFERENCE_APPROVED.md`
 - `decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-003_COMBAT_RANDOM_CONTEXT_APPROVED.md`
