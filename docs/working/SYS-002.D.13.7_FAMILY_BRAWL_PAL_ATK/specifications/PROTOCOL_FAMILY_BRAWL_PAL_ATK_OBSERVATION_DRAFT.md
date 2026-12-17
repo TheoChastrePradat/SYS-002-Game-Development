@@ -145,8 +145,9 @@ No approved SYS-002 decision is amended until the owner reviews the evidence and
 - Replay-only quantitative Pal-hit test: **rejected as infeasible**.
 - In-game source-attribution route: **closed for the current UI surfaces**; Battle Report is video-only.
 - Documentary research: **in progress**.
-- Owner-ATK pathway: **unresolved**.
-- Pal-coefficient pathway: **unresolved**.
+- Japanese source-game owner-ATK inheritance: **supported by update-note wording; exact internal bridge not independently verified**.
+- Current European Android owner-ATK behavior: **unresolved**.
+- Whether the Family Brawl streak debuff modifies the Pal attack-final coefficient or Pal-specific multiplier: **no supporting evidence located**.
 - Snapshot timing: **unresolved**.
 - Implementation: `not_started`.
 - Tests: `not_executed`.
