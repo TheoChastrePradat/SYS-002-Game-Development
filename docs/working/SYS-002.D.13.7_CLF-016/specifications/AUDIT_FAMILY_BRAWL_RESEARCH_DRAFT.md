@@ -658,13 +658,13 @@ The conflicting values may reflect regional/version divergence, a rules update, 
 
 ### 9.6 Pal damage, owner ATK and debuff interaction
 
-The Japanese update record for 23 January 2025 states that Pal attacks had been changed to be affected by the character's in-content ATK changes. To preserve PvP balance, the update removed the separate Pal-damage reduction effect caused by the debuff in both Mushroom Parking and Family Brawl. The Japanese App Store notes for version 2.0.34 (14 February 2025) independently confirm removal of the debuff-caused Pal-damage reduction in those two modes.
+A GameDB summary published on 22 January 2025 for the 23 January maintenance says that a **previous** battle-balance adjustment had made Pal attacks respond to the character's in-content ATK changes. The 23 January maintenance then removed the separate Pal-damage reduction effect caused by debuffs in both Mushroom Parking and Family Brawl. The summary does not identify the date/version of the earlier ATK-linkage change or quantify its calculation path. The Japanese App Store release notes for version 2.0.34 (14 February 2025) independently confirm removal of the debuff-caused Pal-damage reduction in those two modes.
 
 A separate Theria update summary dated 4 September 2024 says that Pal attributes were synchronized with the player's Skill DMG, Skill Crit Rate, Skill Crit DMG and Boss DMG attributes when battle starts. It does not list ATK among those synchronized attributes.
 
 KinokoPost's damage-calculation research (20 January 2025, updated 2 July 2025) models Pal damage as one of the damage channels using combat ATK/DEF and a Pal damage coefficient. The source does not define the exact Family Brawl snapshot/restore bridge.
 
-**Potential divergence:** MOD-FB-002 currently excludes Pal attacks from the Family Brawl ATK debuff and specifies an ordinary owner-ATK reference without the Family Brawl group. The Japanese update evidence suggests that, in that source version, Pal attacks may still be indirectly affected by the character's in-content ATK changes, while the separate Pal-damage debuff was removed to avoid an additional reduction. This is a material source-game divergence, not grounds to silently amend MOD-FB-002.
+**Potential divergence:** MOD-FB-002/003 exclude the Family Brawl ATK group not only from direct Pal-originated action eligibility, but also from the owner-ATK reference consumed by Pal damage. The Japanese update note instead indicates that Pal attacks respond to the character's in-content ATK changes, while a separate debuff-caused Pal-damage reduction was removed for Family Brawl and Mushroom Parking. The likely source-game interpretation is an indirect owner-ATK path without an additional Pal-specific debuff; the note does not expose the exact internal calculation or snapshot boundary. This is a material source-game divergence, not grounds to silently amend MOD-FB-002/003.
 
 **Open:** whether Global/Europe has the same behavior; whether owner ATK is read dynamically or from a combat-start snapshot for each Pal action; how the in-content ATK change is represented in the Pal damage pipeline; and whether SYS-002 intentionally preserves its already-approved Pal exclusion or later amends it.
 
@@ -735,7 +735,7 @@ No new owner decision is created by this research review. No approved decision i
 9. **Kinoko Wiki — Family Brawl page (Japanese; 3/4/5 streak tiers and lane rules; page last modified 11 August 2025):** https://kinoko-wiki.com/?%E8%8F%8C%E6%97%8F%E4%B9%B1%E9%97%98=
 10. **AppMedia — Family Brawl guide (Japanese; older 3/5/7/10 streak table):** https://appmedia.jp/kinokodensetsu/77638336
 11. **Reddit — English-language player discussion, 2–5 July 2025 (weak anecdotal Global debuff values):** https://www.reddit.com/r/LegendsofMushrooms/comments/1lpq0xi
-12. **攻略DB — 23 January 2025 balance update (Japanese; Pal attacks affected by in-content character ATK changes; separate Pal-damage debuff removed in Family Brawl and Parking):** https://gm-db.com/kinoden_jp/31119
+12. **攻略DB — summary published 22 January 2025 for 23 January maintenance (Japanese; states a prior battle-balance adjustment made Pal attacks respond to in-content character ATK changes; 23 January maintenance removed separate debuff-caused Pal-damage reduction in Family Brawl and Parking):** https://gm-db.com/kinoden_jp/31119
 13. **攻略DB — 12 February 2025 update (Japanese; personal points, 10-kill award cap at that time, inactive top-30 auto-allocation):** https://gm-db.com/kinoden_jp/24165
 14. **KinokoPost — damage formula research, 20 January 2025, updated 2 July 2025 (Japanese; combat ATK/DEF and Pal damage coefficient):** https://kinoko-wiki.com/post/2025/01/20/1963/
 15. **攻略DB — 12 February 2025 update, lane capacity 60 and family cap 90→110:** https://gm-db.com/kinoden_jp/24165/11
