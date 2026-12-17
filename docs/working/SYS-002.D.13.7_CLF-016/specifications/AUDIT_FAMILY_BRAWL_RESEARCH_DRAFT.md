@@ -1,5 +1,5 @@
 # SYS-002 — Family Brawl
-## Functional research audit — draft 1.3
+## Functional research audit — draft 1.4
 
 **Reference date:** 17 December 2026  
 **Product scope:** V1 — included  
@@ -582,3 +582,161 @@ The owner approved the following daily lifecycle semantics:
 - `COMPLETED` forbids further duel admissions. The exact completion predicate and daily-result aggregation remain open.
 
 FB-DEC-07 completes the lifecycle gate dependency of MOD-FB-005 but does not approve MOD-FB-005, its proposed `InputSet` extension, payload schema, actor binding or CLF-016 compatibility. Implementation remains `not_started`; tests remain `not_executed`.
+
+
+## 9. External evidence review — 17 December 2026
+
+This section adds a version-aware evidence review of unresolved Legend of Mushroom mechanics. It is research evidence only. It does not amend FB-DEC-01 to FB-DEC-07, MOD-FB-001 to MOD-FB-004, or any other owner-approved SYS-002 decision. A source-game observation is not automatically a SYS-002 rule.
+
+### 9.1 Version and regional baseline
+
+- The Global/English App Store listing shows client version 2.0.89 as of 17 December 2026 (published approximately two days earlier). Its visible release notes list the Attack on Titan collaboration and other content, but no Family Brawl-specific mechanic change. This does not prove that no server-side or unlisted balance changes occurred.
+- The Japanese App Store history records version 2.0.42 on 26 August 2025 as optimizing the Family Brawl rule explanation; its listing subsequently shows 2.0.43 on 30 September 2025. The Japanese client and its community guides are not assumed to be mechanically identical to the Global/European client.
+- The Global App Store history separately labels Family Siege optimizations in versions 2.0.73–2.0.79. This supports treating Family Siege as a separate activity from Family Brawl; it does not bring Family Siege into SYS-002 V1.
+
+**Disposition:** current Global client baseline identified as 2.0.89. Public release notes do not provide a complete Family Brawl ruleset. Japanese source findings remain region-qualified.
+
+### 9.2 Event structure, eligibility and schedule
+
+A Family Brawl week is documented as three daily family-versus-family rounds, Wednesday through Friday. The common server-time schedule is:
+
+- Monday 00:00–24:00: automatic registration if the family satisfies the minimum-size condition.
+- Tuesday 00:00–06:00: matchmaking.
+- Tuesday 06:00–24:00: participant lane selection and preparation.
+- Wednesday–Friday 00:00–19:00: daily adjustment window.
+- Wednesday–Friday 19:00–20:00: waiting/lock window.
+- Wednesday–Friday 20:00–22:00: automatic battle resolution.
+- After 22:00: daily settlement and rewards.
+
+Altema's guide, last updated 1 September 2026, reports a minimum of 20 family members, the family affiliation at Monday 24:00 as the participation snapshot, and the Wednesday–Friday 20:00–22:00 battle window. It also says that family transfer is unavailable during the event and that a family which misses automatic registration cannot join the current week's event merely by satisfying the condition later.
+
+The Theria family guide describes a typical group of four families, with each family facing the other three on Wednesday, Thursday and Friday. Other Japanese guides note that some matchmaking groups may contain only two families or no opponent.
+
+**Confidence:** strong for the weekly schedule, 20-member threshold and three daily rounds in the Japanese/Global guide ecosystem; exact applicability of every eligibility cutoff to the current Global/European server remains to be verified in-client.
+
+### 9.3 Lane resolution and scheduler cadence
+
+The Japanese individual wiki describes three lanes, each resolving successive 1v1 battles in dispatch order. A lane is decided when one family has no remaining eligible participant; winning at least two of the three lanes wins the daily confrontation.
+
+A detailed Japanese leader guide dated 9 March 2024 describes the historical scheduler more precisely:
+- initial pairings are started at one-minute intervals in the order of the lane lists;
+- after the last initial pairing finishes, the next pairings begin immediately;
+- losers are removed from the sequence, while winners continue to face the next eligible opponent;
+- the guide provides an example of successive survivor pairings.
+
+This evidence is consistent with the two ordered family queues and winner re-enqueue model already approved by FB-DEC-02, but it does not establish that the current Global/European implementation retains the same initial one-minute staggering or exact scheduling trigger. It also does not settle whether all three lanes share one global scheduler or have independent lane schedulers. FB-DEC-07 continues to leave global inter-lane ordering open.
+
+**Open:** exact current Global cadence, initial batch boundary, queue-tail semantics under every edge case, scheduler concurrency and behavior when a participant is temporarily unavailable.
+
+### 9.4 HP carry-over and other combat resources
+
+A Japanese guide dated 27 March 2024 explicitly states that a player who wins a Family Brawl duel retains their current HP when entering the next duel. This supports FB-DEC-03's historical source-game premise.
+
+Limitations:
+- this is one historical Japanese guide, not a current Global/European in-game rule capture;
+- it does not establish the exact initial HP of the first duel;
+- it does not establish whether the same HP persists across the Wednesday/Thursday/Friday daily rounds;
+- it does not document how max-HP changes, healing between duels, or HP provenance are handled.
+
+No reliable Family Brawl-specific source was found confirming carry-over or reset semantics for shields, energy, skill cooldowns, Pal cooldowns/schedules, summons, temporary effects, pending triggers or other combat resources. General combat articles are not sufficient to infer cross-duel persistence.
+
+**Disposition:** HP carry-over remains supported historically but current-version verification remains open. All non-HP resource persistence remains unknown. Do not infer reset merely because each duel is presented as a 1v1 battle.
+
+### 9.5 Consecutive-win debuff — regional and version conflict
+
+Available sources disagree materially:
+
+- The Japanese community wiki page, last modified 11 August 2025 and still crawled in December 2026, lists ATK/DEF reductions of 30% at 3 consecutive wins, 50% at 4, and 80% at 5. It does not list later tiers in the displayed rule summary.
+- AppMedia's older Japanese guide lists 3 / 5 / 7 / 10 consecutive wins with 30% / 50% / 80% / 90% ATK and DEF reductions.
+- A Reddit thread in the English-language Global community, dated 2–5 July 2025, contains two low-volume player reports: one says the sequence is 10–15–20–25, another says 3 wins gives 15% and 4 wins gives 25%. This is weak anecdotal evidence, not an authoritative rule capture.
+- Altema's guide, last updated 1 September 2026, confirms that consecutive wins cause a debuff but does not publish its thresholds or magnitudes.
+
+The conflicting values may reflect regional/version divergence, a rules update, different interpretation of the win counter, or inaccurate community reporting. The Japanese App Store notes also show that Family Brawl's rule explanation was optimized in August 2025, which makes older guides particularly unsafe to treat as current.
+
+**Disposition:** current Global/European thresholds, tier progression, replacement/cumulative behavior, reset scope and calculation stage are unverified. SYS-002's approved FB-DEC-05 calibration (15/25/50/80%) remains a deliberate owner-approved SYS-002 design choice, not a claim about Legend of Mushroom.
+
+### 9.6 Pal damage, owner ATK and debuff interaction
+
+The Japanese update record for 23 January 2025 states that Pal attacks had been changed to be affected by the character's in-content ATK changes. To preserve PvP balance, the update removed the separate Pal-damage reduction effect caused by the debuff in both Mushroom Parking and Family Brawl. The Japanese App Store notes for version 2.0.34 (14 February 2025) independently confirm removal of the debuff-caused Pal-damage reduction in those two modes.
+
+A separate Theria update summary dated 4 September 2024 says that Pal attributes were synchronized with the player's Skill DMG, Skill Crit Rate, Skill Crit DMG and Boss DMG attributes when battle starts. It does not list ATK among those synchronized attributes.
+
+KinokoPost's damage-calculation research (20 January 2025, updated 2 July 2025) models Pal damage as one of the damage channels using combat ATK/DEF and a Pal damage coefficient. The source does not define the exact Family Brawl snapshot/restore bridge.
+
+**Potential divergence:** MOD-FB-002 currently excludes Pal attacks from the Family Brawl ATK debuff and specifies an ordinary owner-ATK reference without the Family Brawl group. The Japanese update evidence suggests that, in that source version, Pal attacks may still be indirectly affected by the character's in-content ATK changes, while the separate Pal-damage debuff was removed to avoid an additional reduction. This is a material source-game divergence, not grounds to silently amend MOD-FB-002.
+
+**Open:** whether Global/Europe has the same behavior; whether owner ATK is read dynamically or from a combat-start snapshot for each Pal action; how the in-content ATK change is represented in the Pal damage pipeline; and whether SYS-002 intentionally preserves its already-approved Pal exclusion or later amends it.
+
+### 9.7 Lane assignment, roster limits and battle-plan locking
+
+The current Altema guide says participants choose a lane during Tuesday's preparation window and may adjust battle plans and dispatch order until 19:00 on each battle day. Japanese community guides describe the following distinction:
+- individual participants can choose or change lanes during the preparation window;
+- during the daily adjustment window, family leaders can reorder participants within a lane and swap entire lanes;
+- individual cross-lane movement is not available during the daily adjustment window;
+- unassigned eligible members may be allocated automatically;
+- a February 2025 update note limits automatic allocation of members inactive for seven days to at most the 30 highest-power inactive members.
+
+A Japanese update note also records a lane capacity of 60 participants. Another update increased the family membership cap from 90 to 110. These are historical Japanese-client capacity changes; the current Global/European caps were not independently verified.
+
+**Open:** current Global capacity per family and lane, exact automatic allocation behavior for active-but-unassigned members, and whether the same lock/reassignment rules apply in all regions.
+
+### 9.8 Matchmaking, points and weekly settlement
+
+The source evidence indicates that the mode evolved after launch:
+
+- A May 2025 Global-facing update summary reports that seasonal settlement was replaced by weekly settlement and that the personal kill-point claim limit was increased to 20.
+- February 2025 Japanese update notes report an earlier personal-point optimization: defeating an opponent whose all-time highest Power is lower than the player's own all-time highest Power no longer reduces personal points; defeating a higher all-time-Power opponent grants additional points. The same update reports a then-current cap of 10 personal kill-point awards per battle and the inactive-member auto-allocation rule.
+- August 2025 Theria update notes report further Family Brawl matchmaking optimization: matching considers all-time highest Power, current Power and current points; the interface also displays total lane Power to support lane adjustments.
+- Altema's September 2026 guide confirms that defeating all three lanes yields more points than winning only two, even though two lane victories are sufficient to win the daily confrontation.
+
+**Implication:** the third lane remains relevant to ranking/point optimization after the two-lane win condition has been reached. This is strong evidence against treating the second lane victory as sufficient to stop all lane resolution. The exact daily completion predicate and result-aggregation boundary still require confirmation from the current in-game rule text.
+
+**Open:** exact current Global point formula, whether the 20-kill-point cap is per daily battle or per weekly event, family-point aggregation, league/rank progression and tie-breaking rules.
+
+### 9.9 Daily reset, no-winner outcomes and terminal conditions
+
+No reliable source found in this review establishes:
+- whether a participant's consecutive-win counter resets at the start of each daily confrontation or persists across Wednesday, Thursday and Friday;
+- whether HP is restored between daily rounds;
+- whether shields, energy, cooldowns, summons, Pal schedules or temporary effects persist between duels or daily rounds;
+- the ordinary timeout, draw, simultaneous-defeat, disconnect, invalid-result or technical-abort rules;
+- whether a lane with both queues empty has a special result;
+- whether the daily confrontation reaches COMPLETED immediately after two lanes are decided, only after all three lanes resolve, or at the 22:00 settlement boundary.
+
+A 2024 community bug report about Family Brawl being stuck is evidence of a technical incident, not a normative timeout or draw rule. It must not be used to invent a standard no-winner outcome.
+
+### 9.10 Evidence-to-design impact
+
+| SYS-002 area | Research impact | Current disposition |
+|---|---|---|
+| FB-DEC-01 / daily structure | Three lanes, 1v1, two-lane win condition corroborated | Approved decisions remain unchanged |
+| FB-DEC-02 / lane scheduler | Ordered survivor progression supported; initial cadence only historically described | Exact scheduler details open |
+| FB-DEC-03 / HP carry-over | Historical Japanese source explicitly supports winner current-HP carry-over | Current Global verification caveat remains |
+| FB-DEC-05 / debuff calibration | Source values conflict by region/version and differ from SYS-002 calibration | SYS-002 design remains approved; source comparison open |
+| MOD-FB-002 / Pal scope | Japanese update suggests indirect owner-ATK effect on Pal attacks; possible divergence | Approved SYS-002 rule unchanged pending owner arbitration |
+| FB-AUD-004 / other resources | No reliable cross-duel persistence evidence | Open |
+| FB-DEC-07 / completion | Third lane provides additional points, even though two wins decide the round | Completion predicate and aggregation open |
+| Lane reassignment | Preparation and adjustment permissions differ | Current Global rule verification open |
+| No-winner handling | No authoritative normal timeout/draw rule found | Open; do not infer |
+
+No new owner decision is created by this research review. No approved decision is amended. Implementation remains not_started; tests remain not_executed.
+
+### 9.11 Source register
+
+1. **Altema — Family Brawl guide, last updated 1 September 2026 (Japanese; current schedule/eligibility and 2-of-3 / 3-lane points):** https://altema.jp/kinokodensetsu/kinzokurantou
+2. **Global App Store — Legend of Mushroom, version history showing 2.0.89 as of 17 December 2026:** https://apps.apple.com/gb/app/legend-of-mushroom/id6475333787
+3. **Japanese App Store — version history, including 2.0.42 rule-description optimization and 2.0.34 Pal-damage-debuff removal:** https://apps.apple.com/jp/app/id6473767344
+4. **Theria Games — Family guide (English; event phases and battle structure):** https://theriagames.com/legend-of-mushroom/guides/family
+5. **Theria Games — update/leak compilation (English; Family Brawl matchmaking, point and lane-allocation changes):** https://theriagames.com/legend-of-mushroom/guides/leaks
+6. **BlueStacks — May 2025 update summary (English; weekly settlement and personal kill-point limit 20):** https://www.bluestacks.com/blog/updates/legend-of-the-mushroom-brave-3000-free-draws/lotmb-season-4-update-en.html
+7. **兼杜いちろう — Family Brawl leader guide, 9 March 2024 (Japanese; initial one-minute staggering and survivor sequence):** https://note.com/ichiro2077/n/n8f3583268378
+8. **おろぶろぐ — Family Brawl overview, 27 March 2024 (Japanese; winner retains current HP):** https://www.orooroktgameblog.net/entry/2024/03/27/164817
+9. **Kinoko Wiki — Family Brawl page (Japanese; 3/4/5 streak tiers and lane rules; page last modified 11 August 2025):** https://kinoko-wiki.com/?%E8%8F%8C%E6%97%8F%E4%B9%B1%E9%97%98=
+10. **AppMedia — Family Brawl guide (Japanese; older 3/5/7/10 streak table):** https://appmedia.jp/kinokodensetsu/77638336
+11. **Reddit — English-language player discussion, 2–5 July 2025 (weak anecdotal Global debuff values):** https://www.reddit.com/r/LegendsofMushrooms/comments/1lpq0xi
+12. **攻略DB — 23 January 2025 balance update (Japanese; Pal attacks affected by in-content character ATK changes; separate Pal-damage debuff removed in Family Brawl and Parking):** https://gm-db.com/kinoden_jp/31119
+13. **攻略DB — 12 February 2025 update (Japanese; personal points, 10-kill award cap at that time, inactive top-30 auto-allocation):** https://gm-db.com/kinoden_jp/24165
+14. **KinokoPost — damage formula research, 20 January 2025, updated 2 July 2025 (Japanese; combat ATK/DEF and Pal damage coefficient):** https://kinoko-wiki.com/post/2025/01/20/1963/
+15. **攻略DB — 12 February 2025 update, lane capacity 60 and family cap 90→110:** https://gm-db.com/kinoden_jp/24165/11
+
+**Research status:** expanded evidence collected; several questions remain version-sensitive or unsupported by public sources. The next step is owner review of specific source-game divergences, not automatic acceptance of any external mechanic.
