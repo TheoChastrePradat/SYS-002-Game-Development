@@ -154,6 +154,8 @@ The following constraints are proposed:
 6. Each RNG evaluation uses the canonical `CombatRandomDecisionKey` from D.13.3, composed from the seed, pinned RNG algorithm version and stable logical decision identity (`ActionId`, optional `ImpactId` / `TriggerEventId`, `DecisionKind`, `DecisionOrdinal` and optional `TargetActorId`).
 7. An ineligible decision does not exist and consumes no RNG result. Re-evaluation of the same decision key must reuse the same result and must not create a second committed decision.
 8. `DecisionOrdinal` in the logical decision key is distinct from `DecisionLedgerOrdinal`, which orders committed records in the durable ledger.
+9. One logical `DecisionKey` maps idempotently to one `DecisionId` and one committed result. Reusing the same key with conflicting content/result is an integrity conflict.
+10. `DecisionOrdinal` allocation must be deterministic within an explicitly declared scope and independent of diagnostics, callback order and Unity iteration. No global mutable draw index may become an alternative decision identity.
 
 The CLF-016 data-schema draft currently types `CommittedRandomDecisionRecord.DecisionKey` as `StableDecisionKey`, while the canonical GDD names the logical key `CombatRandomDecisionKey`. The final schema must reuse `CombatRandomDecisionKey` or define `StableDecisionKey` as an exact alias with identical fields and semantics. `DecisionKey`, `DecisionId`, `DecisionOrdinal` and `DecisionLedgerOrdinal` are distinct identities/order values.
 
