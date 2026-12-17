@@ -481,4 +481,4 @@ Any accepted choice must be recorded in a separate owner-approved decision recor
 2. MOD-FB-004 — Pal owner-ATK debuff inheritance.
 3. MOD-FB-005 — Immutable owner-stat snapshot dependency architecture.
 4. MOD-FB-006 — Generic StatSnapshot schema and dedicated Pal reference.
-5. FB-PAL-ATK-TECH-001 v0.4.0 — Pal owner-ATK snapshot reference.
+5. FB-PAL-ATK-TECH-001 v0.5.0 — Pal owner-ATK snapshot reference.
