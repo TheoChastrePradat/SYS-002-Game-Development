@@ -93,8 +93,8 @@ The presence of a field in a schema is not sufficient to infer its owner or muta
 | ModifierRevision | Modifier Engine | One ModifierInstanceId | Version of one modifier's effective contribution payload |
 | LastEvaluatedStateRevision | Recorded by the dynamic modifier evaluator | One dynamic modifier and its complete dependency set | Watermark identifying the dependency state consumed by the last successful evaluation |
 | EffectGeneration | Effect Lifecycle Engine | One EffectInstanceId | Scheduler generation used to reject obsolete expiry/tick events |
-| EffectiveStatRevision | Pal effective-stat state owner, using the shared stat/modifier resolution result | One Pal actor in one combat | Version of the Pal's effective combat-stat state |
-| ActorStatRevision | Captured by SnapshotResolver | Source actor of one OffensiveSnapshot | Immutable capture of that source actor's stat revision at engagement |
+| EffectiveStatRevision | Shared Character Stats / Modifier resolution for the Pal runtime actor | One Pal actor in one combat | Version of the Pal's resolved effective combat-stat vector |
+| ActorStatRevision | Character Stats Engine supplies the source-actor revision; SnapshotResolver captures it | Source actor of one OffensiveSnapshot | Immutable capture of that source actor's stat revision at engagement |
 | ModifierSetRevision | Modifier Engine; captured by SnapshotResolver | Source actor's offensive resolution context | Immutable capture of that source actor's eligible modifier-set revision |
 | ConfigurationVersion | Combat configuration authority | Applicable combat configuration | Version of the rules/configuration used by the resolution |
 
@@ -104,7 +104,7 @@ These are separate semantic responsibilities. They must not be collapsed into on
 
 **Proposal:** the Character Stats Engine owns SubjectStatRevision for each actor subject within a combat.
 
-It versions the subject's non-modifier inputs that can affect resolved statistics, including the applicable base-stat state, progression, equipment and other authoritative non-modifier stat sources.
+It versions the subject's authoritative non-modifier inputs that can affect resolved statistics, including base-stat state, progression and other non-modifier stat sources. If equipment or progression is represented as ModifierContribution data, its change belongs to the Modifier Engine revision path instead.
 
 It does not replace EligibleModifierSetRevision. Active modifier contributions are versioned by the Modifier Engine.
 
@@ -153,7 +153,7 @@ This revision is not merely a count of registered modifier instances. It identif
 
 **Proposal:** ModifierRevision belongs to one DynamicModifierState / ModifierInstanceId and is managed by the Modifier Engine.
 
-Increment it when that modifier instance's effective contribution payload changes, including a change to its effective magnitude or to another field that changes its contribution semantics.
+Increment it when that modifier instance's context-independent contribution payload changes, including its effective magnitude, operation, group, unit, priority, stacking result or source/owner/target binding. A context-specific eligibility outcome is represented by EligibleModifierSetRevision, not by ModifierRevision alone.
 
 Do not increment it when:
 
@@ -162,7 +162,7 @@ Do not increment it when:
 - an unrelated modifier changes;
 - a modifier changes in a way that cannot affect the current modifier instance.
 
-A ModifierRevision change propagates to EligibleModifierSetRevision only for resolution contexts and requested statistics in which that modifier is eligible and relevant.
+A ModifierRevision change propagates to EligibleModifierSetRevision only for resolution contexts and requested statistics in which that modifier is eligible and relevant. A change to a context-specific eligibility result can increment EligibleModifierSetRevision even when the modifier instance's own payload did not change.
 
 ### 4.5 LastEvaluatedStateRevision
 
@@ -202,15 +202,15 @@ The proposal preserves the existing D.13.5/D.13.6 distinction:
 
 | Location | Revision | Actor/context represented |
 |---|---|---|
-| Pal runtime actor | EffectiveStatRevision | Pal source actor's own effective statistics |
-| Pal OffensiveSnapshot | ActorStatRevision | Captured Pal source actor stat revision at engagement |
+| Pal runtime actor | EffectiveStatRevision | Pal source actor's resolved effective combat-stat vector |
+| Pal OffensiveSnapshot | ActorStatRevision | Captured source-actor stat revision at engagement; for a Pal, the candidate mapping is its EffectiveStatRevision |
 | Pal OffensiveSnapshot | ModifierSetRevision | Captured Pal source actor's own eligible modifier set |
 | Referenced owner StatSnapshot | SubjectStatRevision | Owner actor's non-modifier stat inputs |
 | Referenced owner StatSnapshot | EligibleModifierSetRevision | Owner's eligible modifier set under PAL_OWNER_ATTACK_REFERENCE |
 
-For a Pal source actor, the candidate mapping is that the snapshot's ActorStatRevision captures the Pal runtime actor's EffectiveStatRevision at engagement. The owner's SubjectStatRevision and EligibleModifierSetRevision remain exclusively on the referenced owner StatSnapshot.
+Proposed Pal mapping: EffectiveStatRevision increments when the Pal's resolved effective combat-stat vector changes; the Pal OffensiveSnapshot captures that value as ActorStatRevision at engagement. ModifierSetRevision separately records the Pal source's eligible modifier set, even if a changed set happens to produce the same final values. The exact relationship to any generic actor-level stat revision must be reconciled in the canonical D.13.5/D.13.6 amendment.
 
-The owner and Pal revisions must never be substituted for one another.
+The owner's SubjectStatRevision and EligibleModifierSetRevision remain exclusively on the referenced owner StatSnapshot. The owner and Pal revisions must never be substituted for one another.
 
 ## 5. Proposed semantic cache identity
 
