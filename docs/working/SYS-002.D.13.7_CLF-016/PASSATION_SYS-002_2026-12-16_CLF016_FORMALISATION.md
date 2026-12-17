@@ -139,3 +139,14 @@ L'audit CLF-016-IS-AUD-001 draft 0.1 et la proposition CLF-016-IS-PROP-001 draft
 Dix constats IS-AUD-001 à IS-AUD-010 sont enregistrés. Une correction importante a été intégrée au draft MOD-FB-005 : ParticipantRosterSnapshotRef utilise désormais le type proposé ImmutableTypedPayloadReference, distinct d'ImmutableInputReference, qui est réservé à la référence InputSet et porte CommandStreamId. Le nom et le contrat définitifs de ce type restent soumis à l'approbation du contrat générique.
 
 Aucune décision propriétaire n'a été créée pour ce nouvel axe. La proposition InputSet reste non approuvée, n'est pas intégrée dans SPECIFICATION_SYS-002.D.13.7_CLF-016_DATA_SCHEMAS_DRAFT.md, et ne modifie ni le GDD canonique v1.3.0 ni main. MOD-FB-005 reste non approuvée. Implémentation not_started ; tests not_executed.
+
+
+## 8. Reprise du 17 décembre 2026 — CLF-016-IS-DEC-001 et audit du groupe 2
+
+Le propriétaire a approuvé sans réserve CLF-016-IS-DEC-001. La décision approuve : (1) `InputSetId` comme identité opaque, immuable et idempotente, avec conflit d'intégrité si un même identifiant reçoit un contenu canonique différent ; (2) la réutilisation de `CombatId` sans alias concurrent ; (3) la réutilisation du `VersionEnvelope` existant, avec égalité exacte des champs sémantiques entre InputSet et CombatCheckpoint, tandis que leurs `SchemaVersion` restent indépendantes. La décision ne valide pas le schéma InputSet complet.
+
+La décision est enregistrée dans `decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-001_INPUTSET_IDENTITY_AND_VERSION_ENVELOPE_APPROVED.md`. L'audit et la proposition sont mis à jour ; la proposition passe en draft 0.2 avec approbation partielle. Les autres éléments restent non approuvés.
+
+Le groupe suivant porte sur `ConfigurationSnapshotRef` et `CombatRandomContext`. L'audit précise la nécessité d'un artefact de configuration immuable et closure-complete, la distinction entre `ConfigurationVersion` et `PayloadSchemaVersion`, ainsi que l'égalité `PayloadHash = VersionEnvelope.ConfigurationHash`. Il précise également la séparation du seed et de l'identité du registre RNG durable, le mapping vers `CombatRandomDecisionKey`, et la distinction entre `DecisionOrdinal` et `DecisionLedgerOrdinal`. La résolution immuable de l'artefact ModePolicy, l'empreinte du préfixe RNG vide à GENESIS et la politique de génération du seed restent ouvertes.
+
+Statuts : implémentation `not_started) ; tests `not_executed`; GDD canonique v1.3.0 inchangé ; branche `main` inchangée ; MOD-FB-005 non approuvée.
