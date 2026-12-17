@@ -34,7 +34,7 @@ CombatRandomContext
 
 1. `DecisionLedgerId` is a stable opaque identity for the durable RNG decision ledger associated with this `CombatId`.
 2. It identifies the ledger; it is not the seed and does not identify the RNG algorithm.
-3. The InputSet captures the exact `DecisionLedgerId) used by the corresponding GENESIS checkpoint.
+3. The InputSet captures the exact `DecisionLedgerId` used by the corresponding GENESIS checkpoint.
 4. The value is immutable for the lifetime of the combat.
 
 ### 2.3 Version and integrity boundary
