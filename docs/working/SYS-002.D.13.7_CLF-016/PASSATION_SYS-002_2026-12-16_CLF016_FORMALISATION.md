@@ -240,7 +240,7 @@ L'audit de recherche Family Brawl passe en draft 1.4. Une revue externe versionn
 
 ### Faits et indices nouvellement documentés
 
-- Le listing App Store Global/English affiche la version 2.0.89 au 17 décembre 2026. Les notes visibles ne signalent pas de changement Family Brawl spécifique ; cela ne prouve pas l'absence de changements serveur ou de règles non publiées.
+- Le listing App Store Global/English UK/US affiche la version 2.0.89 au 17 décembre 2026 ; le snapshot App Store français retrouvé affichait 2.0.87 et peut être en retard. Le build exact installé sur un compte/appareil français reste à vérifier. Le listing japonais affiche 2.0.64 ; la dernière note Family Brawl spécifique visible est l'optimisation de l'explication des règles en 2.0.42 (26 août 2025). Les notes Global/English visibles ne signalent pas de changement Family Brawl spécifique ; cela ne prouve pas l'absence de changements serveur ou de règles non publiées.
 - Le guide Altema mis à jour le 1er septembre 2026 confirme le seuil de 20 membres, la photographie d'appartenance au lundi 24:00, les combats du mercredi au vendredi de 20:00 à 22:00, trois voies et la victoire quotidienne à deux voies sur trois.
 - Le guide de chef de clan japonais du 9 mars 2024 décrit des duels initiaux lancés à intervalles d'une minute, puis la poursuite immédiate de la séquence des survivants après le dernier duel initial. Cette cadence reste historique et non vérifiée sur Global/Europe actuel.
 - Un guide japonais du 27 mars 2024 affirme explicitement que le vainqueur conserve ses PV courants pour le duel suivant. L'applicabilité à Global/Europe actuel et le reset entre journées ne sont pas confirmés.
