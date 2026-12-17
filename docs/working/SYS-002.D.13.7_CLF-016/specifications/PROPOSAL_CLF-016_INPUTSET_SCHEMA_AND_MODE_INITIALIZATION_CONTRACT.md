@@ -2,10 +2,10 @@
 ## Proposal — Immutable InputSet Schema and Mode-Specific Initialization Contract
 
 **Proposal ID:** CLF-016-IS-PROP-001  
-**Version:** 0.1  
+**Version:** 0.2  
 **Date:** 17 December 2026  
 **Status:** proposed_for_owner_review  
-**Approval:** pending  
+**Approval:** partial — CLF-016-IS-DEC-001 approved; remaining contract decisions pending  
 **Implementation:** not_started  
 **Tests:** not_executed  
 **Dependency:** CLF-016 InputSet audit 0.1; CP-AUD-002; SCHED-018; FB-DEC-07
@@ -116,6 +116,46 @@ This shape is a logical proposal, not a commitment to an inline serialization or
 | CommandStreamSchemaVersion | Immutable schema version of the command-stream record envelope; it must match the stream header. |
 | CommandCanonicalizationVersion | Canonical representation used to hash command records in the pinned stream. |
 | Integrity | Canonicalization version, immutable input-set hash and optional physical payload reference. |
+
+### 3.2.1 ConfigurationSnapshotRef — reviewed constraints
+
+The proposed reference reuses the generic `ImmutableTypedPayloadReference` defined in section 8.2. It is distinct from `ImmutableInputReference`, which identifies the InputSet and carries the command-stream identity.
+
+The reference contract is proposed to require:
+
+1. `PayloadId` identifies the exact immutable configuration artifact.
+2. `PayloadType` identifies the combat-configuration snapshot family; its stable discriminator must be registered and resolvable.
+3. `PayloadSchemaVersion` identifies the artifact data schema, not the semantic `ConfigurationVersion`.
+4. `CanonicalizationVersion` identifies the canonical representation used to calculate this artifact's `PayloadHash`. It is independent of the InputSet integrity canonicalization version unless a separate contract explicitly equates them.
+5. `PayloadHash` must equal `VersionEnvelope.ConfigurationHash` exactly, including algorithm identifier and digest bytes.
+6. `PayloadReference` must resolve durable, immutable content whose canonical payload verifies against `PayloadHash`. A storage locator alone is not proof of identity or integrity.
+7. The snapshot must be closure-complete for replay. Every transitive profile/definition dependency required by the combat must be embedded or pinned through its own immutable typed reference, with exact schema/version/hash verification. Recovery must not resolve mutable current/latest definitions.
+8. The InputSet hash binds the configuration artifact identity and content hash, not a mutable physical storage locator.
+
+The exact `ModePolicyId` / `ModePolicyVersion` artifact must also be resolvable immutably. Whether its content belongs to this snapshot's dependency closure or is separately referenced remains an explicit open decision. Its semantic identity/version remains authoritative in `VersionEnvelope`.
+
+### 3.2.2 CombatRandomContext — reviewed constraints
+
+The proposed context remains:
+
+~~~text
+CombatRandomContext
+├── CombatSeed: DeterministicSeed
+└── DecisionLedgerId: OpaqueId
+~~~
+
+The following constraints are proposed:
+
+1. `CombatSeed` is an immutable value, not an identifier. Its exact bytes are preserved. Allowed length and interpretation are governed by the pinned `RngAlgorithmVersion`.
+2. `DecisionLedgerId` is the stable opaque identity of the durable RNG decision ledger for this `CombatId`. It is distinct from the seed and from `RngAlgorithmVersion`.
+3. Both values are included in `InputSetHash`; recovery reuses them unchanged.
+4. `CombatCheckpoint.RandomDecisionLedgerCursor.DecisionLedgerId` must exactly match this `DecisionLedgerId`.
+5. At GENESIS, the ledger exists with an empty committed decision prefix; `LastCommittedDecisionOrdinal` is absent. The checkpoint retains the ledger cursor/integrity proof, not a copy of the complete decision history.
+6. Each RNG evaluation uses the canonical `CombatRandomDecisionKey` from D.13.3, composed from the seed, pinned RNG algorithm version and stable logical decision identity (`ActionId`, optional `ImpactId` / `TriggerEventId`, `DecisionKind`, `DecisionOrdinal` and optional `TargetActorId`).
+7. An ineligible decision does not exist and consumes no RNG result. Re-evaluation of the same decision key must reuse the same result and must not create a second committed decision.
+8. `DecisionOrdinal` in the logical decision key is distinct from `DecisionLedgerOrdinal`, which orders committed records in the durable ledger.
+
+The exact integrity representation of an empty GENESIS ledger prefix and the seed-generation policy are not selected here. They require separate specification; no implicit default is permitted.
 
 The initial-state collections reuse the logical state contracts already present in CombatCheckpoint.StateSnapshot. They are the initial source from which the GENESIS checkpoint projection is validated; they are not a second mutable runtime store.
 
@@ -449,6 +489,13 @@ The following items remain for explicit owner review:
 - CLF-016 data-schema draft 1.2: DeterministicInputReference, checkpoint state/cursors and version envelope.
 - FB-DEC-07: first-combat admission requires durable immutable InputSet, verified hash and usable GENESIS checkpoint before execution.
 - MOD-FB-005: proposed Family Brawl mode-initialization payload and participant/actor binding; remains unapproved.
+
+## 13. Owner decision log
+
+- `CLF-016-IS-DEC-001` — approved without reservation on 17 December 2026. The approval covers InputSetId identity/idempotence, reuse of CombatId, reuse of the existing VersionEnvelope, semantic equality between InputSet and Checkpoint, and independent record-schema versions.
+- All other fields, invariants, mode-initialization rules and acceptance scenarios in this proposal remain proposed and require separate owner review.
+
+**Decision record:** `decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-001_INPUTSET_IDENTITY_AND_VERSION_ENVELOPE_APPROVED.md`.
 
 **Proposal status:** proposed_for_owner_review  
 **Approval:** pending  
