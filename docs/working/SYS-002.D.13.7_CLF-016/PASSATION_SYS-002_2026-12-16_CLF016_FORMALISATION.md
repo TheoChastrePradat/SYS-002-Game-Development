@@ -150,3 +150,26 @@ La décision est enregistrée dans `decisions/DECISION_SYS-002.D.13.7_CLF-016_IS
 Le groupe suivant porte sur `ConfigurationSnapshotRef` et `CombatRandomContext`. Les constats IS-AUD-012 à IS-AUD-014 sont ajoutés à l'audit draft 0.3 ; la proposition passe en draft 0.3. L'audit précise la nécessité d'un artefact de configuration immuable et closure-complete, la distinction entre `ConfigurationVersion` et `PayloadSchemaVersion`, ainsi que l'égalité `PayloadHash = VersionEnvelope.ConfigurationHash`. Il précise également la séparation du seed et de l'identité du registre RNG durable, le mapping vers `CombatRandomDecisionKey`, et la distinction entre `DecisionOrdinal` et `DecisionLedgerOrdinal`, ainsi que l'incohérence de nommage `StableDecisionKey` / `CombatRandomDecisionKey` à résoudre. La résolution immuable de l'artefact ModePolicy, l'empreinte du préfixe RNG vide à GENESIS et la politique de génération du seed restent ouvertes.
 
 Statuts : implémentation `not_started` ; tests `not_executed`; GDD canonique v1.3.0 inchangé ; branche `main` inchangée ; MOD-FB-005 non approuvée.
+
+
+## 9. Reprise du 17 décembre 2026 — approbation IS-DEC-002 à IS-DEC-005
+
+Le propriétaire a approuvé sans réserve les quatre décisions du groupe 2 :
+
+- **IS-DEC-002 — ConfigurationSnapshotRef :** réutilisation de la forme logique `ImmutableTypedPayloadReference`, égalité exacte `PayloadHash = VersionEnvelope.ConfigurationHash`, distinction entre version sémantique et version de schéma, fermeture transitive des dépendances immuables et exclusion du locator physique de `InputSetHash`.
+- **IS-DEC-003 — CombatRandomContext :** capture immuable de `CombatSeed` et `DecisionLedgerId`, conservation exacte des octets de seed et gouvernance de leur interprétation par `RngAlgorithmVersion`.
+- **IS-DEC-004 — Random Decision Ledger :** registre durable séparé de l'InputSet et du checkpoint, identité exactement liée au curseur GENESIS, préfixe committé vide à GENESIS et absence de `LastCommittedDecisionOrdinal`.
+- **IS-DEC-005 — RNG Decision Key :** réutilisation directe de `CombatRandomDecisionKey` du GDD D.13.3, distinction entre `DecisionKey`, `DecisionId`, `DecisionOrdinal` et `DecisionLedgerOrdinal`, idempotence clé/résultat et attribution déterministe indépendante du logging et de l'ordre des callbacks.
+
+Les quatre décisions sont enregistrées individuellement dans `decisions/` et les documents de travail sont alignés. L'audit InputSet passe en draft 0.4 ; la proposition InputSet passe en draft 0.4 avec approbation partielle. Le schéma de données CLF-016 passe en draft 1.3 : `CommittedRandomDecisionRecord.DecisionKey` utilise désormais `CombatRandomDecisionKey`.
+
+### Points explicitement ouverts
+
+1. Placement de l'artefact immuable ModePolicy : inclus dans la fermeture de configuration ou référencé séparément.
+2. Schéma/serialization exact du manifeste de dépendances et garantie opérationnelle de rétention de la configuration et de ses dépendances.
+3. Représentation d'intégrité du préfixe RNG vide à GENESIS.
+4. Politique de génération d'un nouveau `CombatSeed`.
+
+Les autres points encore ouverts de la proposition demeurent également non approuvés : couverture complète du record InputSet, sous-structure initiale, cardinalité/présence du payload de mode, champ `PayloadBody`, mapping de cycle de vie GENESIS/PREPARING/RUNNING et des entrées invalides, canonicalisation globale, curseurs initiaux, schéma du command stream et représentation/stockage physiques. MOD-FB-005 reste non approuvée.
+
+Statuts inchangés : implémentation `not_started` ; tests `not_executed` ; GDD canonique v1.3.0 inchangé ; branche `main` inchangée. Aucun schéma InputSet complet n'est encore intégré comme contrat normatif.
