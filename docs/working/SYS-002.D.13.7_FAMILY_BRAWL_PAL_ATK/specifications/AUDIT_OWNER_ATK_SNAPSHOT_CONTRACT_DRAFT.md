@@ -394,11 +394,11 @@ No C# or NUnit test has been executed.
 The cross-document audit narrows the remaining questions to:
 
 1. Does the Character Stats Engine already define a general immutable character `StatSnapshot` identity and retention lifecycle, or must D.13.5 formalize it?
-2. Should the Pal `OffensiveSnapshot` expose a dedicated owner-stat snapshot reference, or a generic immutable stat-dependency reference?
+2. What concrete schema form should represent the approved immutable owner-stat dependency: a dedicated reference field or a generic immutable dependency collection?
 3. Which existing revision fields represent the owner-stat revision and eligible modifier-set revision, and which belong to the Pal source actor?
 4. Does the current snapshot hash contract include external immutable dependency identities/content, or must this be specified?
 5. What is the exact lifecycle/retention boundary for an owner-stat snapshot referenced by delayed Pal impacts and historical combat traces?
-6. Which canonical D.7/D.13.5/D.13.6 and working MOD-FB-003 clauses must be updated to make the context-specific owner-stat dependency normative and consistent?
+6. Which canonical D.7/D.13.5/D.13.6 clauses require amendment to reflect the approved dependency binding, and what is the smallest consistent schema change?
 
 These questions must be resolved before approving a concrete schema or implementing the integration.
 
@@ -451,4 +451,4 @@ The detailed technical work is tracked in [FB-PAL-ATK-TECH-001](TECHNICAL_SPECIF
 8. [FB-PAL-ATK-TECH-001 — Technical specification draft](TECHNICAL_SPECIFICATION_PAL_OWNER_ATK_SNAPSHOT_REFERENCE_DRAFT.md).
 9. [Family Brawl Pal ATK interaction audit](AUDIT_FAMILY_BRAWL_PAL_ATK_INTERACTION_DRAFT.md).
 
-All canonical references above remain on `main`; working decisions and this audit remain on `docs/sys-002-family-brawl-pal-atk`.
+All canonical references above remain on `main`; working decisions, audits and the technical specification remain on `docs/sys-002-family-brawl-pal-atk`.
