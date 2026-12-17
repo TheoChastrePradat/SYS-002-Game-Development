@@ -34,11 +34,26 @@ This directory contains **working drafts and audit records** for the Recoverable
 | Family Brawl MOD-FB-003 | approved `StatResolutionContext`, three resolution purposes, eligibility-by-context and effective-stat cache isolation |
 | Family Brawl MOD-FB-004 | approved participant daily-state contracts, daily initialization/reset gate, derived tier and exactly-once atomic lane-result application; lifecycle transition semantics extended by FB-DEC-07 |
 | Family Brawl MOD-FB-005 | proposed versioned combat-initialization payload with ParticipantId-to-FamilyQueueId-to-ActorId binding; roster reference corrected in draft to a distinct immutable typed-payload reference; owner approval and CLF-016 compatibility review pending |
-| Family Brawl research audit draft 1.3 | FB-DEC-01/02/03/04/05/06/07 and MOD-FB-001/002/003/004 approved; MOD-FB-005 proposed, not approved; lane/queue identity and admission lifecycle resolved; completion predicate, HP carry-over provenance, D.7 Pal owner-snapshot bridge, lane reassignment and no-winner edge cases remain open |
-| CLF-016 InputSet audit 0.5 | partial owner approval: IS-DEC-001 to IS-DEC-005 approved; IS-AUD-012 to IS-AUD-014 approved within scope; IS-AUD-015 to IS-AUD-017 proposed and pending owner review |
-| CLF-016 InputSet proposal 0.5 | partial owner approval: IS-DEC-001 to IS-DEC-005; separate ModePolicyArtifactRef, recursive dependency manifest and no-dangling retention proposed; complete InputSet contract remains non-normative |
+| Family Brawl research audit draft 1.4 | FB-DEC-01/02/03/04/05/06/07 and MOD-FB-001/002/003/004 approved; version-aware source research added; Japanese Pal ATK/debuff divergence flagged; current Global/European Pal interaction, owner-ATK snapshot bridge, completion predicate, lane reassignment and no-winner edge cases remain open |
+| CLF-016 InputSet audit 0.6 | partial owner approval: IS-DEC-001 to IS-DEC-008 approved; IS-AUD-015 to IS-AUD-017 closed within their explicit decision scopes; remaining generic InputSet contract decisions open |
+| CLF-016 InputSet proposal 0.6 | partial owner approval: IS-DEC-001 to IS-DEC-008; ModePolicyArtifactRef, recursive dependency manifest and logical no-dangling retention approved within scope; complete InputSet contract remains non-normative |
 | CLF-016 data-schema draft 1.3 | canonical `CombatRandomDecisionKey` applied to `CommittedRandomDecisionRecord`; full schema remains under review |
 | CombatResult | pending_audit |
 | CLF-016 overall | pending_validation |
 
 See the passation document for the current continuation point.
+
+
+## Branch separation — 17 December 2026
+
+The legacy branch `docs/clf-016-recovery-drafts-2026-12-16` remains the working dossier for CLF-016 and its related Family Brawl records. It has not been merged into `main`; its documents remain under `docs/working/` and do not constitute a canonical GDD publication.
+
+The Pal ATK interaction audit has been separated into a new branch created directly from the current `main`:
+
+- `docs/sys-002-family-brawl-pal-atk`
+- Working package: `docs/working/SYS-002.D.13.7_FAMILY_BRAWL_PAL_ATK/`
+- Audit: `AUDIT_FAMILY_BRAWL_PAL_ATK_INTERACTION_DRAFT.md`, version 0.1, `under_audit`.
+
+The approved baseline records MOD-FB-001, MOD-FB-002, MOD-FB-003, FB-DEC-04 and FB-DEC-05 were copied into the new branch **without content changes**; their blob hashes were verified identical to the records on this legacy branch. This migration does not create new decisions or alter their approval status.
+
+No pull request or merge has been created. The canonical GDD v1.3.0 and `main` remain unchanged.
