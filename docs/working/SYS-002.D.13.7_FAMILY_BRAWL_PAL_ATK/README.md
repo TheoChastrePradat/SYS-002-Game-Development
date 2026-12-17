@@ -5,10 +5,10 @@
 **Base commit at branch creation:** `11c3aefa39bafa45cd9b28b403e5756ca1ad95e8`  
 **Main advancement since branch creation:** PR #2 and PR #3 merged; `main` is 2 commits ahead of this branch. The intervening changes are confined to repository workflow files; this branch's seven existing files are under `docs/working/` and do not overlap. Final PR mergeability will be checked before integration.  
 **Audit status:** `under_audit`  
-**Audit version:** `1.1`  
-**Observation protocol:** `FB-PAL-ATK-TEST-001 v0.9` (documentary research only; regional provenance enforced)  
+**Audit version:** `1.2`  
+**Observation protocol:** `FB-PAL-ATK-TEST-001 v1.0` (documentary research only; regional provenance enforced)  
 **Current target client:** Android Europe `3.0.103.12637` (owner-reported 17 December 2026)  
-**Owner approval for this audit:** `none`  
+**Owner approval:** `EVID-FB-001 approved (source-evidence policy only); mechanic-level arbitration pending`  
 **Implementation:** `not_started`  
 **Tests:** `not_executed`
 
@@ -26,7 +26,7 @@ This work package audits the interaction between the Family Brawl consecutive-wi
 
 This branch does not reopen the complete Pal damage formula, Pal critical mechanics, target DEF, Pal scheduling, or all Family Brawl rules. Those topics are considered only where they materially affect the owner-ATK dependency or snapshot boundary.
 
-No approved SYS-002 decision is amended by this audit. External game evidence is non-normative until the owner explicitly arbitrates it.
+No approved SYS-002 mechanic decision is amended by this audit. Under owner-approved EVID-FB-001, first-party Asian official records are the source-game reference when sufficiently specific Global first-party evidence is unavailable. This evidence-selection policy does not establish Global parity and does not amend MOD-FB-002 or any other mechanic-level decision.
 
 ## Baseline decision records
 
@@ -44,6 +44,7 @@ Their original owner-approval dates and status fields are preserved. This migrat
 
 - [Pal ATK interaction audit](specifications/AUDIT_FAMILY_BRAWL_PAL_ATK_INTERACTION_DRAFT.md)
 - [Replay observation protocol — draft](specifications/PROTOCOL_FAMILY_BRAWL_PAL_ATK_OBSERVATION_DRAFT.md)
+- [EVID-FB-001 — Asian official-source fallback policy](decisions/DECISION_SYS-002.D.13.7_FAMILY_BRAWL_EVID-FB-001_ASIAN_OFFICIAL_SOURCE_FALLBACK_APPROVED.md)
 - [MOD-FB-001](../SYS-002.D.13.7_CLF-016/decisions/DECISION_SYS-002.D.13.7_CLF-016_MOD_FB-001_INDEPENDENT_MULTIPLICATIVE_GROUPS_APPROVED.md)
 - [MOD-FB-002](../SYS-002.D.13.7_CLF-016/decisions/DECISION_SYS-002.D.13.7_CLF-016_MOD_FB-002_ACTOR_SCOPE_PAL_EXCLUSION_AND_SNAPSHOT_APPROVED.md)
 - [MOD-FB-003](../SYS-002.D.13.7_CLF-016/decisions/DECISION_SYS-002.D.13.7_CLF-016_MOD_FB-003_CONTEXTUAL_STAT_RESOLUTION_APPROVED.md)
@@ -71,6 +72,10 @@ Japanese update summaries (secondary):
 Japanese App Store release note:
 - https://apps.apple.com/jp/app/id6473767344
 
+## Owner-approved evidence policy
+
+**EVID-FB-001 — approved 17 December 2026.** If sufficiently specific first-party Global evidence is unavailable for a mechanic, official Asian records are the best available source-game reference for SYS-002. China is the primary historical reference; Japan, South Korea, Taiwan and Southeast Asia are tracked independently. This policy does not imply Global/European parity and does not amend the existing mechanic-level decisions, including MOD-FB-002.
+
 ## Regional evidence status
 
 The audit now contains a region-by-region deployment evidence matrix:
@@ -88,8 +93,9 @@ The owner confirms that replays display damage (red) and regeneration (green), b
 ## Repository rules
 
 1. Research observations, hypotheses, design proposals and owner-approved decisions remain separate.
-2. No amendment to MOD-FB-002 or MOD-FB-003 is made without explicit owner approval.
-3. No new Pal modifier group, snapshot field, stat-resolution purpose or calculation stage is assumed.
-4. The canonical GDD v1.3.0 on `main` remains unchanged while this branch is under review.
-5. Implementation remains `not_started`; tests remain `not_executed`.
-6. The branch is eligible for a Pull Request only after its audit and any resulting decision records have passed owner review and cross-document consistency checks.
+2. Apply EVID-FB-001 when selecting source-game evidence; preserve region/version provenance and do not infer Global parity.
+3. No amendment to MOD-FB-002 or MOD-FB-003 is made without a separate explicit mechanic-level owner approval.
+4. No new Pal modifier group, snapshot field, stat-resolution purpose or calculation stage is assumed.
+5. The canonical GDD v1.3.0 on `main` remains unchanged while this branch is under review.
+6. Implementation remains `not_started`; tests remain `not_executed`.
+7. The branch is eligible for a Pull Request only after its audit and any resulting decision records have passed owner review and cross-document consistency checks.
