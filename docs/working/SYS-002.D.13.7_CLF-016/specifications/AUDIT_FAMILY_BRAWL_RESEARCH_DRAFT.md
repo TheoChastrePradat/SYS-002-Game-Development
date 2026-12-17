@@ -646,14 +646,15 @@ No reliable Family Brawl-specific source was found confirming carry-over or rese
 
 Available sources disagree materially:
 
+- The Japanese in-game hint screenshot reproduced in the leader guide dated 9 March 2024 shows 3 / 5 / 7 / 10+ consecutive wins with 30% / 50% / 80% / 99% ATK and DEF reductions. This is the strongest historical numerical evidence because it is a direct capture of the game's hint UI, but it does not prove current Global/European values.
 - The Japanese community wiki page, last modified 11 August 2025 and still crawled in December 2026, lists ATK/DEF reductions of 30% at 3 consecutive wins, 50% at 4, and 80% at 5. It does not list later tiers in the displayed rule summary.
-- AppMedia's older Japanese guide lists 3 / 5 / 7 / 10 consecutive wins with 30% / 50% / 80% / 90% ATK and DEF reductions.
+- AppMedia's older Japanese guide lists 3 / 5 / 7 / 10 consecutive wins with 30% / 50% / 80% / 90% ATK and DEF reductions, conflicting with the in-game hint screenshot on the final tier.
 - A Reddit thread in the English-language Global community, dated 2–5 July 2025, contains two low-volume player reports: one says the sequence is 10–15–20–25, another says 3 wins gives 15% and 4 wins gives 25%. This is weak anecdotal evidence, not an authoritative rule capture.
 - Altema's guide, last updated 1 September 2026, confirms that consecutive wins cause a debuff but does not publish its thresholds or magnitudes.
 
 The conflicting values may reflect regional/version divergence, a rules update, different interpretation of the win counter, or inaccurate community reporting. The Japanese App Store notes also show that Family Brawl's rule explanation was optimized in August 2025, which makes older guides particularly unsafe to treat as current.
 
-**Disposition:** current Global/European thresholds, tier progression, replacement/cumulative behavior, reset scope and calculation stage are unverified. SYS-002's approved FB-DEC-05 calibration (15/25/50/80%) remains a deliberate owner-approved SYS-002 design choice, not a claim about Legend of Mushroom.
+**Disposition:** historical Japanese UI evidence supports 3/5/7/10+ = 30/50/80/99, but other Japanese sources disagree and the weak English-language Global reports suggest different values. Current Global/European thresholds, tier progression, replacement/cumulative behavior, reset scope and calculation stage are unverified. SYS-002's approved FB-DEC-05 calibration (15/25/50/80%) remains a deliberate owner-approved SYS-002 design choice, not a claim about Legend of Mushroom.
 
 ### 9.6 Pal damage, owner ATK and debuff interaction
 
