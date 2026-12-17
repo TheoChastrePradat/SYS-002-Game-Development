@@ -4,6 +4,7 @@
 **Base:** `main`  
 **Base commit at branch creation:** `11c3aefa39bafa45cd9b28b403e5756ca1ad95e8`  
 **Audit status:** `under_audit`  
+**Current target client:** Android Europe `3.0.103.12637` (owner-reported 17 December 2026)  
 **Owner approval for this audit:** `none`  
 **Implementation:** `not_started`  
 **Tests:** `not_executed`
