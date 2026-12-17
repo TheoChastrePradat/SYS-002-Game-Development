@@ -3,7 +3,7 @@
 ## Replay observability assessment and alternative evidence route
 
 **Protocol ID:** FB-PAL-ATK-TEST-001  
-**Version:** 1.0  
+**Version:** 1.1  
 **Reference date:** 17 December 2026  
 **Target client:** Legend of Mushroom — Android, Europe, `3.0.103.12637` (owner-reported)  
 **Mode label observed:** `Bataille de clans` (French client; owner identifies this as Family Brawl)  
@@ -150,13 +150,17 @@ The following first-party Chinese records are now part of the source baseline:
 
 - `CHN-FB-001` — 17 November 2023 update: in-combat companion damage is affected by the consecutive-win battle debuff. The update bullet does not name Family Brawl or another specific mode; mode-specific scope is not established by this record alone.
 - `CHN-FB-002` — 22 November 2024 Chinese official update: companion damage is affected by changes in the protagonist's ATK. The 10 January 2025 announcement retrospectively confirms that a previous balance adjustment had introduced this type of in-combat ATK linkage, but does not explicitly identify the November update as that exact adjustment.
-- `CHN-FB-003` — same 10 January 2025 announcement: the separate debuff-caused reduction of companion damage in Mushroom Parking and Clan Brawl was removed, effective after the 3 January 2025 hot update.
+- `CHN-FB-003` — same 10 January 2025 announcement: the debuff-caused attenuation of companion damage in Mushroom Parking and Clan Brawl was removed, effective after the 3 January 2025 hot update.
+- `CHN-FB-004` — 26 January 2024 Chinese official Family Brawl update: adds HP decay and refines the consecutive-win Debuff's attribute-attenuation tiers from 3 to 21 wins. The note does not name the affected attributes or percentages.
+- `CHN-FB-005` — 12 July 2024 Chinese official update: companions synchronize the player's Skill DMG, Skill Crit Rate, Skill Crit DMG and Boss DMG values at battle start. ATK is not listed; owner-ATK capture timing remains unresolved.
 
 Sources:
 - https://bbs.4399.cn/thread-view-tid-42218246
 - https://mxdzz.4399sy.com/site2020mb/news/index?classify_id=81&id=1291
 - https://bbs.4399.cn/thread-view-tid-47156532
 - https://bbs.4399.cn/thread-view-tid-47594736
+- https://bbs.4399.cn/thread-view-tid-43016685
+- https://bbs.4399.cn/thread-view-tid-45500549
 
 These records establish Chinese-service history only. They do not prove that the same change dates or current behavior apply to South Korea, Japan, Taiwan, Southeast Asia, Europe or the Americas.
 
@@ -166,7 +170,7 @@ This is a dated evidence inventory, not a claim that the listed App Store dates 
 
 | Region | Public evidence located | Evidence disposition |
 |---|---|---|
-| China | Official update records for 17 November 2023, 22 November 2024 and the 3 January 2025 hot update (announced 9 January). | First-party mechanic-level evidence for all three Chinese historical findings. |
+| China | Official update records for 17 November 2023, 26 January 2024 (Family Brawl streak-debuff tiers), 12 July 2024 (four named Pal stats synced at battle start), 22 November 2024 (owner-ATK linkage) and the 3 January 2025 hot update (announced 9 January). | First-party evidence for the Family Brawl-specific attribute debuff, the four named battle-start sync attributes, owner-ATK linkage and later removal of debuff-caused companion-damage attenuation. The January 2024 note does not name the attenuated attributes; the July 2024 sync list does not include ATK. |
 | Japan | GameDB update summary dated 14 January 2025 documents companion damage responding to character ATK changes; another GameDB summary published 22 January reports a 23 January maintenance removing the separate reduction; Japanese App Store version 2.0.34 dated 14 February 2025 records the removal. | Secondary update evidence for owner-ATK linkage and removal; the App Store release note later corroborates the removal. Exact server-side effective dates remain unproven. |
 | South Korea | App Store versions 2.0.40 (2 January 2025), 2.0.41 (17 January) and 2.0.42 (26 January; Snowland Crisis family content). | Version chronology only. No mechanic-level Pal ATK/debuff confirmation located. |
 | Taiwan | App Store versions 2.0.23 (20 December 2024) and 2.0.24 (21 January 2025). | Version chronology only. No mechanic-level Pal ATK/debuff confirmation located. |
@@ -174,7 +178,7 @@ This is a dated evidence inventory, not a claim that the listed App Store dates 
 | Global (Europe/Americas) | Third-party Theria Games digest has a 24 January 2025 update section; official Google Play listing does not expose a readable historical Family Brawl rules changelog. | No first-party mechanic-level confirmation located. Current Europe remains unknown. |
 
 **Regional research conclusions:**
-- China is the only service with direct first-party evidence for the full historical sequence found so far.
+- China is the only service with direct first-party evidence for the most complete historical sequence found so far, including a Family Brawl-specific consecutive-win attribute debuff, battle-start synchronization of four named Pal attributes, owner-ATK linkage and later removal of debuff-caused companion-damage attenuation. The official notices still do not identify the exact attributes in the January 2024 tiered debuff or the owner-ATK snapshot boundary.
 - Japan has corroborating evidence for the separate Pal-damage reduction removal, but the exact server-side effective date is not fully established.
 - The Korean, Taiwanese and Southeast Asian App Store entries establish app-release chronology only; their generic or content-focused notes cannot be treated as evidence for or against the mechanic.
 - The Global-facing third-party digest is not a complete first-party patch archive. Its silence cannot prove non-deployment.
@@ -199,7 +203,7 @@ Treat the following as separate factors, based on the published Japanese formula
 2. **Companion/Pal attack-final coefficient** — a separate attack-type coefficient that can be affected by in-combat buffs.
 3. **Pal-specific damage multiplier** — an additional multiplier associated with the Pal or its action; the research notes that Pal multipliers are not displayed as ordinary percentages in the game.
 
-The Family Brawl consecutive-win ATK debuff is most directly linked by the available source wording to factor 1. Do not assume it also modifies factors 2 or 3 without explicit evidence.
+The Family Brawl consecutive-win debuff is documented by a Chinese official notice as tiered attribute attenuation, but that notice does not enumerate the attributes. The later official Chinese update links companion damage to changes in character ATK, making factor 1 the strongest candidate for an indirect effect if the mode's debuff changes ATK. The July 2024 battle-start synchronization list names four other attributes but not ATK, so the owner-ATK capture boundary remains unresolved. Do not assume the debuff also modifies factors 2 or 3 without explicit evidence.
 
 The Japanese damage-formula article states that companion critical-hit and combo behavior were not investigated. Do not generalize its formula to those cases without qualification.
 
@@ -223,13 +227,13 @@ No approved SYS-002 decision is amended until the owner reviews the evidence and
 - Replay-only quantitative Pal-hit test: **rejected as infeasible**.
 - In-game source-attribution route: **closed for the current UI surfaces**; Battle Report is video-only.
 - Documentary research: **in progress; EVID-FB-001 approved — Asian official sources are the source-game fallback when specific Global first-party evidence is unavailable; China is the primary historical reference and each Asian region remains independently tracked**.
-- Chinese source-game history: `CHN-FB-001` through `CHN-FB-003` recorded as first-party official update evidence; the 20 November 2023 official news recap corroborates the 17 November record.
+- Chinese source-game history: `CHN-FB-001` through `CHN-FB-005` recorded as first-party official update evidence; the 20 November 2023 official news recap corroborates the 17 November record. The 26 January 2024 notice confirms Family Brawl's tiered attribute debuff but does not name the affected attributes; the 12 July 2024 notice lists four battle-start Pal sync attributes but not ATK.
 - Japanese service: **14 January 2025 secondary update record documents owner-ATK linkage; 23 January secondary summary reports removal of the separate Pal-damage reduction; 14 February App Store record corroborates the removal. The exact server-side effective dates remain unproven.**
 - South Korea, Taiwan and Southeast Asia: **dated App Store chronology found; no mechanic-level Pal ATK/debuff confirmation located**.
 - Global/Europe: **no first-party mechanic-level confirmation located; current behavior unresolved. Asian official records are used as the best available source-game reference under EVID-FB-001, without claiming Global parity**.
-- Owner-ATK linkage: **Chinese official update confirms the behavior by 22 November 2024; exact first deployment and internal calculation bridge remain unspecified**.
+- Owner-ATK linkage: **Chinese official update confirms companion damage responds to protagonist ATK changes by 22 November 2024; the exact first deployment, whether Family Brawl's tiered debuff changes that same ATK input after 3 January 2025, and the snapshot boundary remain unresolved**.
 - Whether the Family Brawl streak debuff modifies the Pal attack-final coefficient or Pal-specific multiplier: **no supporting evidence located**.
-- Snapshot timing: **unresolved**.
+- Snapshot timing: **unresolved; the official July 2024 battle-start sync list names four other attributes but does not settle ATK timing**.
 - Evidence policy: `EVID-FB-001 approved`; mechanic-level owner-ATK arbitration remains pending.
 - Implementation: `not_started`.
 - Tests: `not_executed`.
