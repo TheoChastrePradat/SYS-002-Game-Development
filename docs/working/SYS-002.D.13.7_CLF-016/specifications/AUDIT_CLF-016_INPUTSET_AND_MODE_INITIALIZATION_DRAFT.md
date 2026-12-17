@@ -5,7 +5,7 @@
 **Audit version:** 0.1  
 **Reference date:** 17 December 2026  
 **Status:** under_audit  
-**Owner approval:** none — findings and recommendations only  
+**Owner approval:** partial — CLF-016-IS-DEC-001 approved 17 December 2026; remaining findings and recommendations pending  
 **Implementation:** not_started  
 **Tests:** not_executed  
 **Working branch:** docs/clf-016-recovery-drafts-2026-12-16
@@ -220,6 +220,38 @@ CLF-016 defines CommandStreamId, CommandOrdinal and command hashes/cursors, but 
 
 **Required correction:** pin CommandStreamSchemaVersion and CommandCanonicalizationVersion in the immutable InputSet/stream header and require each typed command record to identify its CommandType and CommandPayloadSchemaVersion. All versions must be resolvable during recovery; unsupported or mismatched versions fail closed.
 
+ 
+### 4.12 IS-AUD-012 — Configuration artifact closure and reference integrity
+
+The proposal introduces `ConfigurationSnapshotRef: ImmutableTypedPayloadReference`, which is the correct category of reference: it identifies a typed immutable configuration artifact and is distinct from `ImmutableInputReference`, which identifies the InputSet itself.
+
+The reference shape still needs explicit contract rules before approval:
+
+- `PayloadType` must identify the combat-configuration snapshot family; its stable discriminator and supported schema versions must be resolvable.
+- `PayloadSchemaVersion` identifies the artifact's data schema and remains distinct from `VersionEnvelope.ConfigurationVersion`.
+- `PayloadHash) must equal `VersionEnvelope.ConfigurationHash` exactly, including the hash algorithm identifier and digest bytes.
+- `CanonicalizationVersion` belongs to the referenced artifact's own canonical representation. It is not automatically the InputSet integrity canonicalization version.
+- `PayloadReference` must resolve immutable, durable content. The location alone is not identity or proof of integrity.
+- The snapshot must be closure-complete for deterministic recovery: every transitive definition/profile dependency required by the combat must either be included in the snapshot or be pinned by its own immutable, typed, versioned and content-verifiable reference. No dependency may be resolved through a mutable "latest" lookup.
+- The InputSet hash should bind the configuration artifact identity and content hash, but not a mutable physical storage locator.
+
+A further boundary remains open: the exact `ModePolicyId` / `ModePolicyVersion` artifact must also be resolvable immutably. The contract must decide whether its content is part of the configuration snapshot's dependency closure or is a separately pinned immutable artifact. The semantic policy identity/version must remain authoritative in `VersionEnvelope` either way.
+
+### 4.13 IS-AUD-013 — RNG seed and decision-ledger separation
+
+The proposal's `CombatRandomContext` correctly groups the seed with the durable decision-ledger identity while keeping `RngAlgorithmVersion` in `VersionEnvelope`. The remaining rules must be explicit:
+
+- `CombatSeed` is an immutable value, not an identifier. Its exact bytes are preserved; permitted length and interpretation are governed by the pinned `RngAlgorithmVersion`.
+- `DecisionLedgerId` is a stable opaque identity for the durable RNG decision ledger associated with this `CombatId). It is not a replacement for the seed or RNG algorithm version.
+- The InputSet hash binds both the exact seed and `DecisionLedgerId`.
+- The GENESIS checkpoint's `RandomDecisionLedgerCursor.DecisionLedgerId` must exactly equal the InputSet's `DecisionLedgerId`. At GENESIS, no decision has been committed and `LastCommittedDecisionOrdinal` is absent.
+- The durable decision records remain outside the InputSet and checkpoint body. The checkpoint stores only the exact committed-ledger cursor and its integrity proof.
+- RNG decisions must reuse the canonical `CombatRandomDecisionKey` contract from D.13.3. The key is based on the combat seed, pinned RNG algorithm version, action/impact/trigger identity, decision kind, decision ordinal and optional target identity.
+- An ineligible decision does not exist and consumes no RNG result. Re-evaluating the same decision key must not create a second result.
+- `DecisionOrdinal` inside `CombatRandomDecisionKey` and `DecisionLedgerOrdinal` in the durable ledger are distinct ordinal spaces: the former distinguishes logical decisions; the latter orders committed ledger records.
+
+The exact integrity value for an empty GENESIS ledger prefix, and the policy for generating a new combat seed, remain open. Neither may be filled by an implicit default.
+
 ## 5. Recommended architecture
 
 Adopt a generic immutable InputSet with one optional, strictly typed mode-initialization envelope. Keep generic engine state separate from mode-specific orchestration metadata.
@@ -247,16 +279,19 @@ This audit does not resolve HP carry-over provenance or the D.7 Pal owner-ATK sn
 
 ## 7. Owner decisions required
 
-The owner must explicitly decide the following before the proposed schema can become normative:
+`CLF-016-IS-DEC-001` is approved without reservation. It settles InputSetId identity/idempotence, reuse of CombatId, reuse of VersionEnvelope and semantic equality between InputSet and Checkpoint while keeping their record-schema versions independent.
 
-1. Approve or amend the generic InputSet logical record and its required deterministic-input coverage.
-2. Approve a single optional mode-initialization envelope, with each mode policy declaring whether it is required, optional or forbidden.
-3. Approve the version-envelope equality rules between InputSet, DeterministicInputReference and CombatCheckpoint.
-4. Approve the hash boundary: all immutable InputSet content and command-stream identity are covered; appended command records are independently hashed and do not mutate InputSetHash.
-5. Approve a distinct immutable typed-payload reference for the Family Brawl roster snapshot; reject the use of ImmutableInputReference for that purpose.
-6. Decide the pre-RUNNING invalid-input disposition and confirm the proposed GENESIS preparation status.
-7. Approve or amend the common typed-payload body field naming.
-8. Approve the command-stream schema-version boundary: immutable stream-envelope version plus explicit per-command payload type/schema version.
+The following decisions remain pending before the proposed schema can become normative:
+
+1. Approve or amend the complete generic InputSet logical record and its required deterministic-input coverage.
+2. Approve the immutable configuration reference, its content-hash equality and closure-completeness requirements; determine how the pinned ModePolicy artifact is resolved.
+3. Approve the CombatRandomContext seed/ledger separation, exact GENESIS ledger binding and keyed-decision mapping.
+4. Approve a single optional mode-initialization envelope, with each mode policy declaring whether it is required, optional or forbidden.
+5. Approve the hash boundary: all immutable InputSet content and command-stream identity are covered; appended command records are independently hashed and do not mutate InputSetHash.
+6. Approve a distinct immutable typed-payload reference for the Family Brawl roster snapshot; reject the use of ImmutableInputReference for that purpose.
+7. Decide the pre-RUNNING invalid-input disposition and confirm the proposed GENESIS preparation status.
+8. Approve or amend the common typed-payload body field naming.
+9. Approve the command-stream schema-version boundary: immutable stream-envelope version plus explicit per-command payload type/schema version.
 
 ## 8. Explicit non-decisions
 
@@ -277,8 +312,8 @@ This audit does not:
 |---|---|
 | Existing deterministic-input baseline | identified in canonical GDD |
 | InputSet logical schema | missing in current CLF-016 draft |
-| Audit findings IS-AUD-001 to IS-AUD-011 | recorded; owner review pending |
-| Proposed InputSet contract | draft; not approved |
+| Audit findings IS-AUD-001 to IS-AUD-013 | recorded; owner review pending |
+| InputSet identity/version-envelope subset | approved by CLF-016-IS-DEC-001 |\n| Remaining proposed InputSet contract | draft; owner review pending |
 | MOD-FB-005 | proposed; not approved |
 | Implementation | not_started |
 | Tests | not_executed |
