@@ -28,12 +28,13 @@ This directory contains **working drafts and audit records** for the Recoverable
 | Family Brawl FB-DEC-04 | approved functional consecutive-win mechanism; numerical calibration and daily reset specified by FB-DEC-05 |
 | Family Brawl FB-DEC-05 | approved SYS-002 V1 calibration: 3–4 = 15%, 5–6 = 25%, 7–9 = 50%, 10+ = 80% ATK/DEF; counter and debuff reset at each daily confrontation |
 | Family Brawl FB-DEC-06 | approved lane identity: one LaneSequenceId per complete lane, containing two distinct FamilyQueueId queues; duel participants share the lane ID and come from opposing queue IDs |
+| Family Brawl FB-DEC-07 | approved daily lifecycle: first durable duel admission atomically transitions READY to IN_PROGRESS; subsequent eligible duels may be admitted in any lane; COMPLETED blocks new admissions; completion predicate remains open |
 | Family Brawl MOD-FB-001 | approved independent multiplicative ATK/DEF debuff groups; basis-point magnitudes; no base-stat mutation |
 | Family Brawl MOD-FB-002 | approved player-action ATK scope, Pal offensive exclusion, player-target DEF scope and snapshot boundary |
 | Family Brawl MOD-FB-003 | approved `StatResolutionContext`, three resolution purposes, eligibility-by-context and effective-stat cache isolation |
-| Family Brawl MOD-FB-004 | approved participant daily-state contracts, daily initialization/reset gate, derived tier and exactly-once atomic lane-result application |
+| Family Brawl MOD-FB-004 | approved participant daily-state contracts, daily initialization/reset gate, derived tier and exactly-once atomic lane-result application; lifecycle transition semantics extended by FB-DEC-07 |
 | Family Brawl MOD-FB-005 | proposed versioned combat-initialization payload with ParticipantId-to-FamilyQueueId-to-ActorId binding; full owner approval and CLF-016 compatibility review pending; lane/queue identity resolved by FB-DEC-06 |
-| Family Brawl research audit draft 1.2 | FB-DEC-01/02/03/04/05/06 and MOD-FB-001/002/003/004 approved; MOD-FB-005 proposed, not approved; lane/queue identity resolved; lifecycle semantics, HP carry-over provenance, D.7 Pal owner-snapshot bridge, lane reassignment and no-winner edge cases remain open |
+| Family Brawl research audit draft 1.3 | FB-DEC-01/02/03/04/05/06/07 and MOD-FB-001/002/003/004 approved; MOD-FB-005 proposed, not approved; lane/queue identity and admission lifecycle resolved; completion predicate, HP carry-over provenance, D.7 Pal owner-snapshot bridge, lane reassignment and no-winner edge cases remain open |
 | CombatResult | pending_audit |
 | CLF-016 overall | pending_validation |
 
