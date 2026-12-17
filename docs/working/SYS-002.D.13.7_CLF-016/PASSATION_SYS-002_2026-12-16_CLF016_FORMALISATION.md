@@ -1,5 +1,5 @@
 # Passation — SYS-002 / Mush
-## État après approbation de FinalizationCandidate et FB-DEC-07 — audit InputSet en cours
+## État après approbation de FinalizationCandidate, FB-DEC-07 et IS-DEC-006 à IS-DEC-008 — audit InputSet en cours
 
 **Date de dernière mise à jour :** 17 décembre 2026  
 **Dépôt :** https://github.com/TheoChastrePradat/SYS-002-Game-Development  
@@ -196,3 +196,30 @@ L'audit du premier axe de clôture de IS-DEC-002 a été poursuivi. L'audit Inpu
 Les décisions potentielles à faire approuver séparément sont : `IS-DEC-006` (ModePolicyArtifactRef et résolution), `IS-DEC-007` (manifeste et fermeture récursive) et `IS-DEC-008` (rétention sans référence pendante). Elles ne sont pas créées comme décisions approuvées à ce stade.
 
 Statuts inchangés : implémentation `not_started` ; tests `not_executed` ; GDD canonique v1.3.0 inchangé ; branche `main` inchangée ; MOD-FB-005 non approuvée.
+
+
+## 11. Reprise du 17 décembre 2026 — approbation IS-DEC-006 à IS-DEC-008
+
+Le propriétaire a approuvé sans réserve les trois décisions du groupe 3 de l'audit InputSet :
+
+- **CLF-016-IS-DEC-006 — ModePolicyArtifactRef :** ajout obligatoire d'un root immuable indépendant de ConfigurationSnapshotRef. Le modèle A est retenu : un catalogue/résolveur immuable et versionné associe chaque couple exact (ModePolicyId, ModePolicyVersion) à une seule ImmutableTypedPayloadReference non réaffectable. La portée quotidienne/événementielle résout ce couple lors de son initialisation ; chaque InputSet capture la référence exacte. La restauration et le rejeu utilisent la référence capturée et ne consultent jamais un catalogue courant. MOD-FB-004 n'est pas amendée.
+- **CLF-016-IS-DEC-007 — ImmutableDependencyManifest :** chaque artefact typé immuable avec dépendances externes porte un manifeste embarqué de dépendances directes. Les entrées sont canoniquement ordonnées par la représentation en octets de DependencyKey ; le manifeste fait partie du contenu canonique et du PayloadHash du parent ; les dépendances sont vérifiées récursivement ; le graphe est acyclique ; les dépendances absentes, mutables, non versionnées, non supportées ou dont le hash diverge échouent fermés. ConfigurationSnapshotRef et ModePolicyArtifactRef restent deux roots indépendants.
+- **CLF-016-IS-DEC-008 — No-Dangling-Reference Retention :** tout artefact immuable et toute sa fermeture transitive restent récupérables et vérifiables tant qu'un enregistrement durable conservé en dépend. La suppression/collecte est interdite tant qu'une racine conservée le référence directement ou indirectement. Les durées, tiers d'archivage, réplication, RPO/RTO et SLA restent des décisions opérationnelles distinctes.
+
+Les trois décisions sont formalisées individuellement dans decisions/. L'audit InputSet passe en draft 0.6 ; la proposition InputSet passe en draft 0.6 avec approbation partielle. IS-AUD-015 à IS-AUD-017 sont clôturés dans les limites explicites des décisions. Les invariants IS-INV-018 à IS-INV-020 sont approuvés. Le schéma InputSet complet reste non approuvé ; MOD-FB-005 reste non approuvée.
+
+### Statuts et frontières inchangés
+
+- Implémentation : not_started.
+- Tests : not_executed.
+- Scénarios d'acceptation InputSet : propositions non ratifiées comme tests et non exécutées.
+- GDD canonique v1.3.0 : inchangé.
+- Branche main : inchangée.
+- Publication canonique : aucune.
+- Branche de travail : docs/clf-016-recovery-drafts-2026-12-16.
+
+### Prochaine action
+
+Poursuivre l'audit des points génériques InputSet qui restent ouverts : couverture complète de l'état initial et mapping vers les schémas D.13.1–D.13.6, cardinalité et règle de présence du payload de mode, préimage complète InputSetHash/canonicalisation, contrat de CommandStream, curseurs GENESIS, et disposition des erreurs avant RUNNING. Ne pas approuver MOD-FB-005 avant clôture et revue de compatibilité de ce contrat générique.
+
+La recherche Legend of Mushroom constitue un axe de travail distinct : ses observations restent des preuves externes versionnées/régionalisées et ne deviennent des règles SYS-002 qu'après arbitrage propriétaire explicite.
