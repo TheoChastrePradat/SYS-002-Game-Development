@@ -35,6 +35,8 @@ This document is a technical draft. MOD-FB-005 approves the architecture, but th
 
 The Pal damage calculator consumes character snapshots. It must not maintain an independent, persistent copy of the owner's ATK.
 
+D.7 marks the **Stat Snapshot** component of the Character Stats Engine as architecturally validated. However, the reviewed canonical D.7 and D.13.1–D.13.6 documents do not define a standalone immutable character-stat snapshot identity, its concrete data contract or its retention lifecycle. D.13.5 defines an OffensiveSnapshot with SnapshotId, ActorStatRevision and ModifierSetRevision, but does not define a separately referenceable owner-stat snapshot. This is a specification gap in the existing Stat Snapshot component, not evidence that a second Pal-specific statistics system is needed.
+
 The base-damage dependency remains:
 
 \[
@@ -72,7 +74,7 @@ An existing offensive snapshot is never modified. A later stat/modifier change a
 
 ## 3. Conceptual data relationship
 
-The following is a semantic relationship, not an approved serialized schema:
+The following is a semantic relationship, not an approved serialized schema. It formalizes a dependency binding through the existing Character Stats Engine Stat Snapshot component; it does not create a parallel Pal-owned owner-stat store:
 
 **Pal OffensiveSnapshot**
 - Pal action identity and combat identity;
@@ -291,7 +293,7 @@ These are documentary acceptance criteria. No implementation or test execution i
 
 Before the schema can be finalized, resolve:
 
-1. Whether the existing Character Stats Engine already exposes a general immutable character-stat snapshot/result identity and lifecycle.
+1. Define the minimal stable immutable result identity and lifecycle for the already-approved Character Stats Engine Stat Snapshot component. The current canonical GDD validates that component architecturally but does not specify a separately referenceable owner-stat result.
 2. Whether the Pal OffensiveSnapshot uses a dedicated reference field or a generic immutable dependency collection.
 3. The final reference type, field name, serialization and stable identity.
 4. The owner-stat revision and eligible modifier-set revision owners and increment semantics.
