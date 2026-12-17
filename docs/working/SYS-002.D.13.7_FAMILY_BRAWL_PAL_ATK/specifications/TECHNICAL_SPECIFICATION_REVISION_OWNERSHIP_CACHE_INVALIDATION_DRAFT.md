@@ -210,6 +210,10 @@ The proposal preserves the existing D.13.5/D.13.6 distinction:
 
 Proposed Pal mapping: EffectiveStatRevision increments when the Pal's resolved effective combat-stat vector changes; the Pal OffensiveSnapshot captures that value as ActorStatRevision at engagement. ModifierSetRevision separately records the Pal source's eligible modifier set, even if a changed set happens to produce the same final values. The exact relationship to any generic actor-level stat revision must be reconciled in the canonical D.13.5/D.13.6 amendment.
 
+ModifierSetRevision and EligibleModifierSetRevision belong to the same semantic revision family: both identify an eligible modifier set produced by the Modifier Engine. Their values are not interchangeable because they are scoped to different subjects, sources, action contexts and requested statistics. ModifierSetRevision on the Pal OffensiveSnapshot describes the Pal source's own offensive resolution; EligibleModifierSetRevision on the owner StatSnapshot describes the owner's contribution set under PAL_OWNER_ATTACK_REFERENCE.
+
+Likewise, ActorStatRevision captures the stat revision of the actual action source, while SubjectStatRevision captures the stat-input revision of StatSubjectActorId. If source and subject are the same actor, the underlying actor revision may be shared; if they differ, the captured values must remain distinct. In the Pal owner-ATK dependency they differ by design: the source is the Pal and the subject is its owner.
+
 The owner's SubjectStatRevision and EligibleModifierSetRevision remain exclusively on the referenced owner StatSnapshot. The owner and Pal revisions must never be substituted for one another.
 
 ## 5. Proposed semantic cache identity
