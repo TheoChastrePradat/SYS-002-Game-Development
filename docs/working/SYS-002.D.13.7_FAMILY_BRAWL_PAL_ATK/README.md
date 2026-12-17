@@ -5,8 +5,8 @@
 **Base commit at branch creation:** `11c3aefa39bafa45cd9b28b403e5756ca1ad95e8`  
 **Main advancement since branch creation:** PR #2 and PR #3 merged; `main` is 2 commits ahead of this branch. The intervening changes are confined to repository workflow files; this branch's seven existing files are under `docs/working/` and do not overlap. Final PR mergeability will be checked before integration.  
 **Audit status:** `under_audit`  
-**Audit version:** `1.3`  
-**Observation protocol:** `FB-PAL-ATK-TEST-001 v1.1` (documentary research only; regional provenance enforced)  
+**Audit version:** `1.4`  
+**Observation protocol:** `FB-PAL-ATK-TEST-001 v1.2` (documentary research only; regional provenance enforced)  
 **Current target client:** Android Europe `3.0.103.12637` (owner-reported 17 December 2026)  
 **Owner approval:** `EVID-FB-001 approved (source-evidence policy only); mechanic-level arbitration pending`  
 **Implementation:** `not_started`  
@@ -70,6 +70,10 @@ Official sources:
 - https://bbs.4399.cn/thread-view-tid-43016685
 - https://bbs.4399.cn/thread-view-tid-45500549
 
+Japanese in-game Family Brawl hint (community guide reproducing in-game screenshot):
+- https://note.com/ichiro2077/n/n8f3583268378?hl=en
+- https://assets.st-note.com/img/1709921448136-0fIaWI1Tzd.png?width=1200
+
 Japanese update summaries (secondary):
 - https://gm-db.com/kinoden_jp/30490
 - https://gm-db.com/kinoden_jp/31119
@@ -84,7 +88,7 @@ Japanese App Store release note:
 
 The audit now contains a region-by-region deployment evidence matrix:
 - **China:** direct first-party records for the 2023 consecutive-win/companion interaction; a Family Brawl-specific tiered attribute debuff (26 January 2024); battle-start synchronization of four named Pal attributes, not including ATK (12 July 2024); owner-ATK linkage (22 November 2024); and removal of debuff-caused companion-damage attenuation effective after 3 January 2025.
-- **Japan:** a 14 January 2025 secondary update record documents owner-ATK linkage; a 23 January summary reports removal of the separate Pal-damage reduction; the official App Store 2.0.34 note (14 February) corroborates the removal. Exact server-side effective dates remain unproven.
+- **Japan:** a 9 March 2024 player guide reproduces an in-game Family Brawl hint showing ATK/DEF reductions of 30/50/80/99% at 3/5/7/10+ wins; secondary January 2025 update records document owner-ATK linkage and removal of separate Pal-damage attenuation; the official App Store 2.0.34 note (14 February) corroborates removal. The hint is not a first-party publication; current Japanese parity and exact effective dates remain unproven.
 - **South Korea, Taiwan and Southeast Asia:** dated App Store release histories found around January 2025, but no mechanic-level Pal ATK/debuff confirmation located.
 - **Global (Europe/Americas):** no first-party mechanic-level confirmation located. The current European Android behavior remains unknown.
 
@@ -92,7 +96,7 @@ Store publication dates are not treated as server-side effective dates. Missing 
 
 ## Owner-confirmed replay limitation
 
-The owner confirms that replays display damage (red) and regeneration (green), but overlapping combat numbers do not reliably identify whether a hit came from the player or a Pal. The owner also confirms that even a one-Pal loadout leaves too many numeric indicators for reliable attribution. These are recorded as `OBS-FB-UI-001` and `OBS-FB-UI-002`. Replay-only quantitative Pal-hit measurement is therefore classified as infeasible; replays remain qualitative evidence only. The owner confirms that the Battle Report in the current European client only replays the combat video and provides no source-specific damage statistics. This is recorded as `OBS-FB-UI-003`; the replay and report-screen routes are both closed for quantitative player-versus-Pal damage attribution. The research therefore proceeds through regional update notes and documented formula studies. The Chinese first-party chronology is most consistent with Pal damage using the character's in-content ATK while a separate debuff-caused companion-damage attenuation was removed. If the Family Brawl streak tier changes that same ATK input, Pal damage likely remains indirectly affected. However, the official January 2024 Family Brawl notice does not name the attenuated attributes, and the official notices do not prove the exact post-3 January linkage or snapshot boundary. This remains a working interpretation, not a fully proven reconstruction of the internal formula. The damage formula distinguishes attacker ATK, the Pal/companion attack-final coefficient and the Pal-specific damage multiplier as separate terms; the current European build's exact behavior remains unverified.
+The owner confirms that replays display damage (red) and regeneration (green), but overlapping combat numbers do not reliably identify whether a hit came from the player or a Pal. The owner also confirms that even a one-Pal loadout leaves too many numeric indicators for reliable attribution. These are recorded as `OBS-FB-UI-001` and `OBS-FB-UI-002`. Replay-only quantitative Pal-hit measurement is therefore classified as infeasible; replays remain qualitative evidence only. The owner confirms that the Battle Report in the current European client only replays the combat video and provides no source-specific damage statistics. This is recorded as `OBS-FB-UI-003`; the replay and report-screen routes are both closed for quantitative player-versus-Pal damage attribution. The research therefore proceeds through regional update notes and documented formula studies. The Chinese first-party chronology is most consistent with Pal damage using the character's in-content ATK while a separate debuff-caused companion-damage attenuation was removed. A Japanese in-game hint screenshot reproduced by a player guide explicitly shows that the historical Japanese Family Brawl streak debuff reduces both ATK and DEF (30/50/80/99% at 3/5/7/10+ wins). This strengthens the interpretation that Pal damage can remain indirectly affected through owner ATK after removal of the separate Pal-damage attenuation. However, the Chinese official January 2024 notice does not name the attenuated attributes, and the Japanese screenshot does not prove identical Chinese values or current Global behavior. The exact post-3 January linkage and snapshot boundary remain unresolved. The damage formula distinguishes attacker ATK, the Pal/companion attack-final coefficient and the Pal-specific damage multiplier as separate terms; the current European build's exact behavior remains unverified.
 
 ## Repository rules
 
