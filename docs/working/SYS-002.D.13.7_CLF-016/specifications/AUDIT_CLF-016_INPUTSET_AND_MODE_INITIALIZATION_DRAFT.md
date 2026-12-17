@@ -278,7 +278,7 @@ The mapping and uniqueness constraints must be explicit before the RNG ledger sc
 
 ### 4.15 IS-AUD-015 — ModePolicy artifact identity and placement
 
-The approved `VersionEnvelope` separates `ModePolicyId` / `ModePolicyVersion` from `ConfigurationVersion` / `ConfigurationHash`. The Family Brawl daily-scope contract also makes `FamilyBrawlDailyConfrontation` the owner of the pinned mode-policy identity/version. Its approved record currently stores that semantic pair but does not store an immutable typed reference to the policy artifact. The current InputSet proposal likewise has no top-level `ModePolicyArtifactRef`; it leaves open whether the policy artifact is nested inside the configuration snapshot's dependency closure or separately referenced.
+The approved `VersionEnvelope` separates `ModePolicyId` / `ModePolicyVersion` from `ConfigurationVersion` / `ConfigurationHash`. The Family Brawl daily-scope contract also makes `FamilyBrawlDailyConfrontation` the owner of the pinned mode-policy identity/version. Its approved record currently stores that semantic pair but does not store an immutable typed reference to the policy artifact. Before IS-DEC-006, the InputSet proposal left the placement of the ModePolicy artifact unresolved. IS-DEC-006 closes this gap by requiring a separate mandatory ModePolicyArtifactRef root, independent of ConfigurationSnapshotRef.
 
 These are separate responsibilities:
 
@@ -288,11 +288,11 @@ These are separate responsibilities:
 
 Embedding the mode-policy artifact inside the configuration snapshot's dependency closure would bind its hash transitively into `ConfigurationHash`. A mode-policy-only change would therefore change the configuration artifact's content hash, couple two independently versioned authorities and potentially force a new configuration snapshot even when the combat configuration itself is unchanged. It would also make a mode-specific policy an implicit dependency of a generic combat-configuration artifact.
 
-**Recommendation:** model the policy as a second, mandatory immutable root reference in `InputSet`, named `ModePolicyArtifactRef: ImmutableTypedPayloadReference`. It is independent of `ConfigurationSnapshotRef` and is included in `InputSetHash` by logical reference metadata/content hash, excluding its mutable physical locator. Its resolved artifact must declare `ModePolicyId` and `ModePolicyVersion` exactly equal to the InputSet's `VersionEnvelope` and to the pair pinned by the authoritative daily/event scope. `PayloadId` is the identity of the immutable artifact and is not assumed to equal `ModePolicyId`; `PayloadSchemaVersion` is distinct from semantic `ModePolicyVersion`; its `PayloadHash` is independent of `ConfigurationHash`.
+**Approved contract — IS-DEC-006:** the policy is a second, mandatory immutable root reference in `InputSet`, named `ModePolicyArtifactRef: ImmutableTypedPayloadReference`. It is independent of `ConfigurationSnapshotRef` and is included in `InputSetHash` by logical reference metadata/content hash, excluding its mutable physical locator. Its resolved artifact must declare `ModePolicyId` and `ModePolicyVersion` exactly equal to the InputSet's `VersionEnvelope` and to the pair pinned by the authoritative daily/event scope. `PayloadId` is the identity of the immutable artifact and is not assumed to equal `ModePolicyId`; `PayloadSchemaVersion` is distinct from semantic `ModePolicyVersion`; its `PayloadHash` is independent of `ConfigurationHash`.
 
 The mode-policy artifact has its own dependency closure. The complete execution dependency closure is the union of the configuration root's closure, the mode-policy root's closure and any other separately pinned execution roots. The configuration root must not silently absorb the mode-policy root. A shared immutable dependency may be referenced by both closures, provided its exact identity and hash match.
 
-**Daily-scope resolution gap:** the approved `FamilyBrawlDailyConfrontation` record pins only `ModePolicyId` / `ModePolicyVersion`. To avoid silently amending MOD-FB-004, the preferred proposal is an immutable versioned resolver/catalog mapping each exact pair to exactly one `ModePolicyArtifactRef`. The mapping must be immutable; a second artifact/hash for the same pair is an integrity conflict. The InputSet captures the resolved reference, so recovery does not consult the live catalog. If such a resolver cannot be guaranteed, an explicit reference field must be proposed as an amendment to MOD-FB-004 and separately approved.
+**Approved daily-scope resolution — IS-DEC-006:** the approved `FamilyBrawlDailyConfrontation` record continues to pin only `ModePolicyId` / `ModePolicyVersion`. Model A is normative: an immutable, version-locked resolver/catalog maps each exact pair to exactly one `ModePolicyArtifactRef`; the mapping cannot be changed or repointed. The authoritative scope resolves the pair at initialization, and each combat InputSet captures the exact reference. A conflicting mapping fails closed. Recovery does not consult a mutable current catalog. MOD-FB-004 is not amended.
 
 A mode-policy artifact reference is mandatory even when the policy declares `ModeInitializationInputs` forbidden or optional. The artifact reference is required to interpret the policy; the mode-initialization payload remains subject to its own required/optional/forbidden rule.
 
@@ -300,9 +300,9 @@ A mode-policy artifact reference is mandatory even when the policy declares `Mod
 
 ### 4.16 IS-AUD-016 — Dependency-manifest logical schema and recursive closure
 
-IS-DEC-002 approves deterministic dependency closure and requires the root configuration content to bind dependency identities, exact versions and content hashes. The current InputSet proposal does not yet define the logical shape of the dependency manifest, whether it lists direct or transitive dependencies, its canonical order, or how a dependency's own dependencies are bound.
+IS-DEC-002 approves deterministic dependency closure and requires the root configuration content to bind dependency identities, exact versions and content hashes. Before IS-DEC-007, the InputSet proposal did not define the logical shape of the dependency manifest, its direct-dependency semantics, canonical order or recursive verification. IS-DEC-007 closes this gap within its approved scope.
 
-**Recommendation:** each immutable typed artifact that has external dependencies carries an embedded `ImmutableDependencyManifest` containing an ordered collection of direct dependency identities:
+**Approved contract — IS-DEC-007:** each immutable typed artifact that has external dependencies carries an embedded `ImmutableDependencyManifest` containing an ordered collection of direct dependency identities:
 
 ~~~text
 ImmutableDependencyManifest
@@ -316,7 +316,7 @@ ImmutableDependencyManifest
         └── PayloadHash: HashDigest
 ~~~
 
-The proposed rules are:
+The approved rules are:
 
 1. Each entry identifies one required direct dependency. `DependencyKey` is a stable identifier of the dependency role/slot, is unique within the containing artifact and is assigned deterministically by the containing artifact schema; entries are canonically ordered by its canonical byte representation.
 2. The manifest contains logical artifact identity and integrity metadata, not physical storage locators. A resolver may change a physical location only if it still returns content matching the exact declared identity, type, schema, canonicalization and hash.
@@ -326,15 +326,15 @@ The proposed rules are:
 6. No execution-time dependency may be fetched through `latest`, current publication, a mutable alias or an unpinned lookup. A dependency required for deterministic execution must be in the recursively verified closure.
 7. An artifact with no external dependencies carries an explicit empty direct-dependency collection. Shared dependencies may be referenced by multiple roots, but the same logical artifact identity must resolve to the same exact hash.
 
-This is a proposed logical contract only. It does not choose JSON, binary encoding, a database schema, a content-addressing algorithm or a physical artifact registry.
+This is an approved logical contract within IS-DEC-007. It does not choose JSON, binary encoding, a database schema, a content-addressing algorithm or a physical artifact registry.
 
 **Disposition:** approved without reservation by IS-DEC-007. The direct-dependency manifest schema, canonical ordering, recursive closure, acyclicity and fail-closed verification rules are normative within the scope of that decision.
 
 ### 4.17 IS-AUD-017 — Artifact retention and no-dangling-reference guarantee
 
-A valid hash proves the integrity of content that is available; it does not guarantee that the content remains retrievable. The current proposal requires immutable, durable references but does not define the minimum retention relationship between an artifact and the durable records that depend on it.
+A valid hash proves the integrity of content that is available; it does not guarantee that the content remains retrievable. Before IS-DEC-008, the proposal required immutable, durable references but did not define the minimum retention relationship between an artifact and the durable records that depend on it. IS-DEC-008 closes this logical retention gap.
 
-**Recommendation:** define a logical no-dangling-reference invariant:
+**Approved contract — IS-DEC-008:** the logical no-dangling-reference invariant is:
 
 - Every root artifact and every artifact in its recursively verified dependency closure remains durably retrievable and verifiable for at least as long as any retained durable record that references or depends on it is within its recovery, replay, result-verification or audit-retention period.
 - An artifact must not be deleted or garbage-collected while it is reachable from any retained InputSet, daily/event scope, checkpoint, snapshot, candidate, result or other retained root that requires it.
@@ -423,7 +423,9 @@ This audit does not:
 | InputSet logical schema | missing in current CLF-016 draft |
 | IS-AUD-001 to IS-AUD-011 | recorded; owner review pending |
 | IS-AUD-012 to IS-AUD-014 | approved within IS-DEC-002 to IS-DEC-005; bounded sub-decisions remain open |
-| IS-AUD-015 | approved by CLF-016-IS-DEC-006 without reservation |\n| IS-AUD-016 | approved by CLF-016-IS-DEC-007 without reservation |\n| IS-AUD-017 | approved by CLF-016-IS-DEC-008 without reservation |
+| IS-AUD-015 | approved by CLF-016-IS-DEC-006 without reservation |
+| IS-AUD-016 | approved by CLF-016-IS-DEC-007 without reservation |
+| IS-AUD-017 | approved by CLF-016-IS-DEC-008 without reservation |
 | InputSet identity/version-envelope subset | approved by CLF-016-IS-DEC-001 |
 | ConfigurationSnapshotRef and RNG context/ledger/key subsets | approved by CLF-016-IS-DEC-002 to IS-DEC-005 |
 | ModePolicyArtifactRef, dependency manifest and no-dangling artifact retention | approved by CLF-016-IS-DEC-006 through IS-DEC-008 within their explicit scopes |
