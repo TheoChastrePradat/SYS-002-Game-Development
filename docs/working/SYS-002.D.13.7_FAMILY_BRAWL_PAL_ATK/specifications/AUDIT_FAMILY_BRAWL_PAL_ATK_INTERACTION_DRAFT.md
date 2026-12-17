@@ -2,8 +2,8 @@
 ## Audit of owner ATK inheritance, Family Brawl debuff eligibility and Pal snapshots
 
 **Audit ID:** FB-PAL-ATK-AUD-001  
-**Version:** 1.9  
-**Reference date:** 17 December 2026  
+**Version:** 1.10  
+**Reference date:** 18 December 2026  
 **Target product scope:** SYS-002 V1 — Family Brawl  
 **Source-game scope:** Legend of Mushroom, with region/version qualifiers  
 **Current target client:** Android, Europe, version `3.0.103.12637` (owner-reported 17 December 2026)  
@@ -464,7 +464,7 @@ MOD-FB-004 approves the functional owner-ATK eligibility rule for SYS-002. MOD-F
 
 ## 7. Owner ATK snapshot and temporal integration
 
-The cross-document audit in [FB-PAL-ATK-AUD-002 — Owner ATK Snapshot Contract](AUDIT_OWNER_ATK_SNAPSHOT_CONTRACT_DRAFT.md), the approved decisions [MOD-FB-005](../decisions/DECISION_SYS-002.D.13.7_FAMILY_BRAWL_MOD-FB-005_IMMUTABLE_OWNER_STAT_SNAPSHOT_REFERENCE_APPROVED.md) and [MOD-FB-006](../decisions/DECISION_SYS-002.D.13.7_FAMILY_BRAWL_MOD-FB-006_STAT_SNAPSHOT_SCHEMA_AND_PAL_REFERENCE_APPROVED.md), and [FB-PAL-ATK-TECH-001 v0.4.0](TECHNICAL_SPECIFICATION_PAL_OWNER_ATK_SNAPSHOT_REFERENCE_DRAFT.md) define the approved architecture/schema and the remaining implementation integration work.
+The cross-document audit in [FB-PAL-ATK-AUD-002 — Owner ATK Snapshot Contract](AUDIT_OWNER_ATK_SNAPSHOT_CONTRACT_DRAFT.md), the approved decisions [MOD-FB-005](../decisions/DECISION_SYS-002.D.13.7_FAMILY_BRAWL_MOD-FB-005_IMMUTABLE_OWNER_STAT_SNAPSHOT_REFERENCE_APPROVED.md) and [MOD-FB-006](../decisions/DECISION_SYS-002.D.13.7_FAMILY_BRAWL_MOD-FB-006_STAT_SNAPSHOT_SCHEMA_AND_PAL_REFERENCE_APPROVED.md), and [FB-PAL-ATK-TECH-001 v0.5.0](TECHNICAL_SPECIFICATION_PAL_OWNER_ATK_SNAPSHOT_REFERENCE_DRAFT.md) define the approved architecture/schema. The companion [FB-PAL-ATK-TECH-002 v0.1.0](TECHNICAL_SPECIFICATION_REVISION_OWNERSHIP_CACHE_INVALIDATION_DRAFT.md) proposes revision/cache semantics but is not owner-approved.
 
 ### 7.1 Capture timing constrained by existing contracts
 
@@ -499,7 +499,7 @@ The Character Stats Engine exposes a generic immutable StatSnapshot identified b
 
 The Pal OffensiveSnapshot contains the dedicated OwnerStatSnapshotId field whenever its approved damage formula consumes the owner's final_attack. It references the exact StatSnapshot.StatSnapshotId; it does not duplicate the owner's ATK value or point to mutable live owner state. A generic dependency-reference collection is not adopted for this scope.
 
-The detailed approved contract is recorded in [MOD-FB-006](../decisions/DECISION_SYS-002.D.13.7_FAMILY_BRAWL_MOD-FB-006_STAT_SNAPSHOT_SCHEMA_AND_PAL_REFERENCE_APPROVED.md) and [FB-PAL-ATK-TECH-001 v0.4.0](TECHNICAL_SPECIFICATION_PAL_OWNER_ATK_SNAPSHOT_REFERENCE_DRAFT.md). Revision mapping, concrete types/serialization, cache encoding, hash, retention and failure policy remain pending.
+The detailed approved contract is recorded in [MOD-FB-006](../decisions/DECISION_SYS-002.D.13.7_FAMILY_BRAWL_MOD-FB-006_STAT_SNAPSHOT_SCHEMA_AND_PAL_REFERENCE_APPROVED.md) and [FB-PAL-ATK-TECH-001 v0.5.0](TECHNICAL_SPECIFICATION_PAL_OWNER_ATK_SNAPSHOT_REFERENCE_DRAFT.md). Revision ownership/cache invalidation is proposed but not owner-approved in [FB-PAL-ATK-TECH-002 v0.1.0](TECHNICAL_SPECIFICATION_REVISION_OWNERSHIP_CACHE_INVALIDATION_DRAFT.md); concrete types/serialization, cache encoding, hash, retention and failure policy remain pending.
 
 ## 8. Owner arbitration — MOD-FB-004
 
@@ -527,7 +527,7 @@ MOD-FB-004 approves the following functional rules:
 - the separate Pal/companion coefficient and Pal-specific damage multiplier are not independently debuffed by the same group;
 - the same ATK reduction is applied exactly once through the owner-ATK dependency.
 
-The owner-ATK capture boundary follows the existing D.13.5/D.13.6 engagement snapshot contracts. MOD-FB-005 approves the immutable owner-stat snapshot-reference architecture, including contextual cache isolation and provenance invariants; MOD-FB-006 approves the StatSnapshot schema and dedicated OwnerStatSnapshotId binding. Revision mapping, cache-key representation, hash, retention and failure-policy details remain pending in [FB-PAL-ATK-TECH-001 v0.4.0](TECHNICAL_SPECIFICATION_PAL_OWNER_ATK_SNAPSHOT_REFERENCE_DRAFT.md).
+The owner-ATK capture boundary follows the existing D.13.5/D.13.6 engagement snapshot contracts. MOD-FB-005 approves the immutable owner-stat snapshot-reference architecture, including contextual cache isolation and provenance invariants; MOD-FB-006 approves the StatSnapshot schema and dedicated OwnerStatSnapshotId binding. Revision ownership and semantic cache invalidation are proposed, but not owner-approved, in [FB-PAL-ATK-TECH-002 v0.1.0](TECHNICAL_SPECIFICATION_REVISION_OWNERSHIP_CACHE_INVALIDATION_DRAFT.md). Concrete cache-key encoding, hash, retention and failure-policy details remain pending.
 
 **Rationale:** this follows the best-supported historical owner-ATK interpretation without applying the same debuff twice. Current Global/European source-game parity remains unverified.
 
@@ -602,7 +602,7 @@ The Japanese community guide is retained only as historical evidence that the in
 
 EVID-FB-001 remains the approved evidence-selection policy only. MOD-FB-004 is a separate explicit owner-approved mechanic decision that narrowly amends the owner-ATK eligibility provisions of MOD-FB-002 and MOD-FB-003. All non-conflicting provisions of those decisions remain authoritative; FB-DEC-04 and FB-DEC-05 are unchanged.
 
-The functional owner-ATK inheritance rule is approved by MOD-FB-004. The immutable owner-stat snapshot-reference architecture is approved by MOD-FB-005. The generic StatSnapshot schema and dedicated OwnerStatSnapshotId binding are approved by MOD-FB-006. Capture timing remains governed by D.13.5/D.13.6. Concrete types/serialization, revision mapping, cache-key representation, hash, retention and failure-policy details remain subject to FB-PAL-ATK-TECH-001 v0.4.0:
+The functional owner-ATK inheritance rule is approved by MOD-FB-004. The immutable owner-stat snapshot-reference architecture is approved by MOD-FB-005. The generic StatSnapshot schema and dedicated OwnerStatSnapshotId binding are approved by MOD-FB-006. Capture timing remains governed by D.13.5/D.13.6. Concrete types/serialization, revision mapping and semantic cache invalidation remain subject to the unapproved proposal FB-PAL-ATK-TECH-002 v0.1.0; cache-key encoding, hash, retention and failure-policy details remain open in FB-PAL-ATK-TECH-001 v0.5.0:
 - `FAMILY_BRAWL_ATTACK_DEBUFF` is eligible in `PAL_OWNER_ATTACK_REFERENCE`, but remains excluded as a direct Pal-source modifier;
 - the same debuff must not be applied again to Pal coefficients, Pal-specific multipliers or a separate Pal-damage penalty;
 - Asian official source records remain the best available source-game reference when specific Global first-party evidence is unavailable, under EVID-FB-001;
@@ -612,7 +612,9 @@ The functional owner-ATK inheritance rule is approved by MOD-FB-004. The immutab
 - tests remain `not_executed`;
 - canonical GDD v1.3.0 remains unchanged;
 - MOD-FB-005 is the approved architecture decision and MOD-FB-006 is the approved schema decision;
-- FB-PAL-ATK-TECH-001 v0.4.0 records the approved schema; implementation remains blocked pending implementation-detail closure.
+- FB-PAL-ATK-TECH-001 v0.5.0 records the approved schema.
+- FB-PAL-ATK-TECH-002 v0.1.0 is a revision/cache proposal only and is not owner-approved.
+- Implementation remains blocked pending approval and implementation-detail closure.
 
 ## 12. Source register
 
