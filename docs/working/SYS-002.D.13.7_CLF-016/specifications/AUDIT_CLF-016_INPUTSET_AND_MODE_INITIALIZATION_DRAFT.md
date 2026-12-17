@@ -261,9 +261,9 @@ The exact integrity value for an empty GENESIS ledger prefix, and the policy for
 
 The canonical GDD defines `CombatRandomDecisionKey` with the combat seed, RNG algorithm version, action identity, optional impact/trigger identity, decision kind, decision ordinal and optional target identity.
 
-The CLF-016 data-schema draft's `CommittedRandomDecisionRecord` currently types its `DecisionKey` field as `StableDecisionKey`, but does not define that type or establish its equivalence to the canonical GDD key.
+At the time of this finding, the CLF-016 data-schema draft typed `CommittedRandomDecisionRecord.DecisionKey` as `StableDecisionKey`, without defining that type or establishing equivalence to the canonical GDD key.
 
-**Required correction:** reuse `CombatRandomDecisionKey` for the durable ledger's logical decision key, or explicitly define `StableDecisionKey` as an exact alias with identical fields and semantics. No second decision-key model may be introduced.
+**Required correction — resolved:** IS-DEC-005 requires direct reuse of `CombatRandomDecisionKey`; the data-schema draft 1.3 now applies this type. No independent `StableDecisionKey` model or alias is introduced.
 
 The following identities must remain distinct:
 
