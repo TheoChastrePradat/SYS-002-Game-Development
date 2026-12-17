@@ -1,0 +1,55 @@
+# SYS-002.D.13.7 — Family Brawl Pal ATK Interaction
+
+**Working branch:** `docs/sys-002-family-brawl-pal-atk`  
+**Base:** `main`  
+**Base commit at branch creation:** `11c3aefa39bafa45cd9b28b403e5756ca1ad95e8`  
+**Audit status:** `under_audit`  
+**Owner approval for this audit:** `none`  
+**Implementation:** `not_started`  
+**Tests:** `not_executed`
+
+## Purpose
+
+This work package audits the interaction between the Family Brawl consecutive-win ATK debuff and Pal-originated damage, with particular attention to:
+
+- the owner-ATK dependency used by Pal damage;
+- actor/source/owner eligibility;
+- the distinction between an indirect owner-ATK reduction and a separate Pal-damage reduction;
+- the immutable offensive-snapshot boundary for Pal actions;
+- the possible divergence between SYS-002's approved decisions and historical Japanese Legend of Mushroom behavior.
+
+## Scope boundary
+
+This branch does not reopen the complete Pal damage formula, Pal critical mechanics, target DEF, Pal scheduling, or all Family Brawl rules. Those topics are considered only where they materially affect the owner-ATK dependency or snapshot boundary.
+
+No approved SYS-002 decision is amended by this audit. External game evidence is non-normative until the owner explicitly arbitrates it.
+
+## Baseline decision records
+
+The following already-approved decision records were migrated **without content changes** from the legacy CLF-016 working branch into this branch so the audit has its decision dependencies available from a clean `main` base:
+
+- `MOD-FB-001` — independent multiplicative modifier groups;
+- `MOD-FB-002` — Family Brawl modifier eligibility, Pal exclusion and snapshot boundary;
+- `MOD-FB-003` — contextual stat resolution;
+- `FB-DEC-04` — consecutive-win debuff mechanism;
+- `FB-DEC-05` — SYS-002 V1 debuff calibration and daily reset.
+
+Their original owner-approval dates and status fields are preserved. This migration is not a new approval and does not alter their normative content.
+
+## Documents
+
+- [Pal ATK interaction audit](specifications/AUDIT_FAMILY_BRAWL_PAL_ATK_INTERACTION_DRAFT.md)
+- [MOD-FB-001](decisions/DECISION_SYS-002.D.13.7_CLF-016_MOD_FB-001_INDEPENDENT_MULTIPLICATIVE_GROUPS_APPROVED.md)
+- [MOD-FB-002](decisions/DECISION_SYS-002.D.13.7_CLF-016_MOD_FB-002_ACTOR_SCOPE_PAL_EXCLUSION_AND_SNAPSHOT_APPROVED.md)
+- [MOD-FB-003](decisions/DECISION_SYS-002.D.13.7_CLF-016_MOD_FB-003_CONTEXTUAL_STAT_RESOLUTION_APPROVED.md)
+- [FB-DEC-04](decisions/DECISION_SYS-002.D.13.7_CLF-016_FAMILY_BRAWL_FB-DEC-04_CONSECUTIVE_WIN_DEBUFF_MECHANISM_APPROVED.md)
+- [FB-DEC-05](decisions/DECISION_SYS-002.D.13.7_CLF-016_FAMILY_BRAWL_FB-DEC-05_DEBUFF_CALIBRATION_AND_DAILY_RESET_APPROVED.md)
+
+## Repository rules
+
+1. Research observations, hypotheses, design proposals and owner-approved decisions remain separate.
+2. No amendment to MOD-FB-002 or MOD-FB-003 is made without explicit owner approval.
+3. No new Pal modifier group, snapshot field, stat-resolution purpose or calculation stage is assumed.
+4. The canonical GDD v1.3.0 on `main` remains unchanged while this branch is under review.
+5. Implementation remains `not_started`; tests remain `not_executed`.
+6. The branch is eligible for a Pull Request only after its audit and any resulting decision records have passed owner review and cross-document consistency checks.
