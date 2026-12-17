@@ -95,7 +95,7 @@ Reference:
 
 ### 3.4 Existing Family Brawl decisions
 
-The approved baseline records are available in the sibling `decisions/` directory and were migrated unchanged from the legacy CLF-016 working branch.
+The approved baseline records are available under `docs/working/SYS-002.D.13.7_CLF-016/decisions/` and were migrated unchanged from the legacy CLF-016 working branch.
 
 **MOD-FB-001 — modifier groups**
 
