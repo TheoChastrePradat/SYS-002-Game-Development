@@ -1,0 +1,415 @@
+# SYS-002.D.13.7 — CLF-016
+## Proposal — Immutable InputSet Schema and Mode-Specific Initialization Contract
+
+**Proposal ID:** CLF-016-IS-PROP-001  
+**Version:** 0.1  
+**Date:** 17 December 2026  
+**Status:** proposed_for_owner_review  
+**Approval:** pending  
+**Implementation:** not_started  
+**Tests:** not_executed  
+**Dependency:** CLF-016 InputSet audit 0.1; CP-AUD-002; SCHED-018; FB-DEC-07
+
+> This is a proposed logical data contract. It does not amend the canonical GDD v1.3.0, ratify CLF-016 globally, approve MOD-FB-005 or authorize implementation. All invariants and acceptance scenarios below are proposals until explicitly approved.
+
+## 1. Objective
+
+Define the immutable initial-input record referenced by CombatCheckpoint.DeterministicInputReference, then define one generic extension point for mode-specific initialization data.
+
+The contract must make a complete combat replay possible from:
+
+- the exact immutable initial state and configuration;
+- the exact rules, engine, scheduler and RNG versions;
+- the exact combat seed;
+- the exact initially scheduled operations and scheduler state;
+- the exact mode-specific initialization data, when required;
+- the exact append-only external-command stream and requested prefix.
+
+The design materializes the existing DeterministicCombatInput / SCHED-018 contract. It does not introduce a second deterministic-combat model.
+
+## 2. Design principles
+
+1. **One immutable source:** one InputSet is authoritative for the initial deterministic inputs of one CombatId.
+2. **No live reconstruction:** recovery never refreshes actor state, configuration, mode state, participant bindings or profiles from mutable sources.
+3. **Generic first, mode-specific second:** generic engine state is represented by generic fields; mode orchestration data is isolated in a typed extension.
+4. **Strict versioning:** InputSet schema, nested payload schema, gameplay policy, ruleset, engine, configuration, event ordering, RNG and canonicalization versions remain distinct.
+5. **Explicit references:** every external immutable artifact is identified and content-verified; a storage location alone is not proof of identity.
+6. **Closed-world validation:** unknown or incompatible required types/versions fail closed; no silent defaults or fallback to the current policy.
+7. **Deterministic representation:** all collections use declared canonical ordering, independent of dictionary, object, thread or Unity iteration order.
+8. **Recovery immutability:** the original InputSet and its hash are reused unchanged for every recovery attempt.
+
+## 3. Proposed logical schema
+
+### 3.1 InputSet
+
+~~~text
+InputSet
+├── InputSetId: OpaqueId
+├── CombatId: CombatId
+├── VersionEnvelope: VersionEnvelope
+│   ├── EngineVersion: VersionId
+│   ├── SchemaVersion: VersionId                  # equals InputSetSchemaVersion
+│   ├── ModePolicyId: OpaqueId
+│   ├── ModePolicyVersion: VersionId
+│   ├── OutcomeDeterminationPolicyVersion: Optional<VersionId>
+│   ├── RulesetVersion: VersionId
+│   ├── ConfigurationVersion: VersionId
+│   ├── ConfigurationHash: HashDigest
+│   ├── EventOrderingPolicyVersion: VersionId
+│   └── RngAlgorithmVersion: VersionId
+├── ConfigurationSnapshotRef: ImmutableConfigurationReference
+│   ├── ConfigurationId: OpaqueId
+│   └── PayloadReference: PayloadReference
+├── CombatRandomContext: CombatRandomContext
+│   ├── CombatSeed: DeterministicSeed
+│   └── DecisionLedgerId: OpaqueId
+├── InitialState: CombatInitialState
+│   ├── ActorStates: Collection<ActorStateSnapshot>
+│   ├── ActionStates: Collection<ActionStateSnapshot>
+│   ├── ResourceStates: Collection<ResourceStateSnapshot>
+│   ├── CooldownStates: Collection<CooldownStateSnapshot>
+│   ├── EffectInstances: Collection<EffectInstanceSnapshot>
+│   ├── EffectTickSchedules: Collection<EffectTickScheduleSnapshot>
+│   ├── ShieldInstances: Collection<ShieldInstanceSnapshot>
+│   ├── ModifierContributions: Collection<ModifierContributionSnapshot>
+│   ├── OffensiveSnapshots: Collection<ImmutableSnapshotReference>
+│   ├── PalAttackScheduleStates: Collection<PalAttackScheduleSnapshot>
+│   └── DomainExtensionStates: Collection<VersionedTypedPayload>
+├── InitialScheduledOperations: OrderedCollection<ScheduledOperation>
+├── InitialSchedulerState: InitialSchedulerState
+│   ├── LogicalTimeUs: LogicalTimeUs
+│   ├── CurrentPhase: SchedulerPhase
+│   ├── PhaseResumeCursor: PhaseResumeCursor
+│   ├── OperationGenerations: Collection<OperationGeneration>
+│   └── DeterministicSequenceCounters: Collection<SequenceCounter>
+├── InitialCausalQueue: OrderedCollection<PendingCausalOperationRef>
+├── ModeInitializationInputs: Optional<StrictVersionedTypedPayload>
+│   ├── PayloadType: OpaqueId
+│   ├── PayloadSchemaVersion: VersionId
+│   └── PayloadBody: TypedPayload
+├── CommandStreamId: OpaqueId
+└── Integrity: InputSetIntegrity
+    ├── CanonicalizationVersion: VersionId
+    ├── InputSetHash: HashDigest
+    └── PayloadReference: Optional<PayloadReference>
+~~~
+
+This shape is a logical proposal, not a commitment to an inline serialization or physical storage representation.
+
+### 3.2 Field semantics
+
+| Field | Contract |
+|---|---|
+| InputSetId | Stable identity of this immutable input set. |
+| CombatId | Exact combat instance to which the input set belongs. |
+| VersionEnvelope | Complete semantic/runtime version envelope needed to interpret and replay the inputs. |
+| ConfigurationSnapshotRef | Stable reference to the exact immutable combat configuration artifact. |
+| CombatSeed | Exact seed consumed by the deterministic RNG contract. |
+| DecisionLedgerId | Stable identity of the durable RNG decision ledger referenced by the GENESIS checkpoint. |
+| InitialState | Complete initial actor/action/resource/effect/modifier/snapshot state required to begin execution. |
+| InitialScheduledOperations | Complete initial set of scheduled operations, represented using the canonical ScheduledOperation contract. |
+| InitialSchedulerState | Initial logical clock, phase/cursor, operation-generation and deterministic sequence state. |
+| InitialCausalQueue | Exact initial causal queue. It is explicitly empty when no initial causal operation exists. |
+| ModeInitializationInputs | Optional, strictly typed mode-specific initialization payload. Its presence rule is declared by the pinned mode policy. |
+| CommandStreamId | Identity of the durable append-only command stream associated with this combat. |
+| Integrity | Canonicalization version, immutable input-set hash and optional physical payload reference. |
+
+The initial-state collections reuse the logical state contracts already present in CombatCheckpoint.StateSnapshot. They are the initial source from which the GENESIS checkpoint projection is validated; they are not a second mutable runtime store.
+
+The initial scheduled-operation records use the existing D.13.1.3 ScheduledOperation shape. Their canonical order must follow the approved scheduler ordering contract. InitialSchedulerState contains scheduler cursors/counters, not a second copy of the scheduled-operation bodies.
+
+### 3.3 InputSet schema version
+
+The VersionEnvelope.SchemaVersion inside the InputSet identifies the InputSet record schema. It is the value exposed as InputSetSchemaVersion in DeterministicInputReference.
+
+Therefore:
+
+~~~text
+InputSet.VersionEnvelope.SchemaVersion
+    == CombatCheckpoint.DeterministicInputReference.InputSetSchemaVersion
+~~~
+
+The VersionEnvelope.SchemaVersion inside CombatCheckpoint identifies the checkpoint record schema and is independent.
+
+## 4. Version separation and equality
+
+| Dimension | Authority | Must not be confused with |
+|---|---|---|
+| InputSetSchemaVersion | InputSet schema | Mode payload schema or checkpoint schema |
+| PayloadSchemaVersion | Nested mode payload schema | InputSet schema or mode policy |
+| ModePolicyId / ModePolicyVersion | Mode gameplay semantics | Payload schema or engine ruleset |
+| EngineVersion | Runtime/engine compatibility | Ruleset version |
+| RulesetVersion | Shared combat mechanics | Mode policy or calculation profile |
+| ConfigurationVersion / ConfigurationHash | Exact frozen configuration | Ruleset version or InputSet hash |
+| EventOrderingPolicyVersion | Scheduler ordering semantics | RNG version |
+| RngAlgorithmVersion | RNG algorithm | Combat seed |
+| CanonicalizationVersion | Canonical representation used for InputSetHash | Record schema or gameplay policy |
+
+### 4.1 Cross-record version rules
+
+1. The InputSet's ModePolicyId and ModePolicyVersion must match the policy pinned by the mode's authoritative daily/event scope.
+2. The checkpoint's semantic version fields must exactly match the InputSet's corresponding semantic fields: engine, mode policy, outcome-determination policy when present, ruleset, configuration, event ordering and RNG.
+3. The checkpoint's own VersionEnvelope.SchemaVersion remains the checkpoint schema version; it is not copied from the InputSet.
+4. The configuration artifact resolved through ConfigurationSnapshotRef must match ConfigurationVersion and ConfigurationHash.
+5. ModeInitializationInputs.PayloadSchemaVersion must be supported by the pinned ModePolicyVersion; schema compatibility does not imply policy compatibility.
+6. A version migration is permitted only through a separately versioned and explicitly approved compatibility/migration contract. No automatic fallback to the latest version is allowed.
+
+The canonical GDD's CombatEngineRulesetVersion maps to VersionEnvelope.RulesetVersion; it does not introduce a parallel ruleset-version field.
+
+## 5. Mode-specific initialization envelope
+
+### 5.1 Cardinality and presence
+
+The proposed generic field is:
+
+~~~text
+ModeInitializationInputs: Optional<StrictVersionedTypedPayload>
+~~~
+
+The pinned ModePolicyVersion declares whether the payload is:
+
+- required;
+- optional; or
+- forbidden.
+
+The generic engine must not infer the rule from whether a payload happens to be present. If the policy requires a payload and it is absent, preparation fails. If the policy forbids one and it is present, preparation fails. If the policy allows one, its type and schema must be declared compatible by that policy version.
+
+The V1 proposal permits at most one mode-initialization envelope per InputSet. A future requirement for multiple independently versioned mode extensions requires a separate design decision; it must not be simulated by unordered or duplicate payload fields.
+
+### 5.2 Typed envelope
+
+~~~text
+StrictVersionedTypedPayload
+├── PayloadType: OpaqueId
+├── PayloadSchemaVersion: VersionId
+└── PayloadBody: TypedPayload
+~~~
+
+- PayloadType is a stable discriminator identifying the domain payload family.
+- PayloadSchemaVersion identifies the exact schema of the body.
+- PayloadBody is validated against that exact type/version pair.
+- The wrapper and complete body are included in InputSetHash.
+- Unknown type, unsupported version, invalid body, missing required field or incompatible policy binding blocks admission.
+- Unknown fields cannot be silently discarded if doing so could alter meaning or deterministic execution.
+
+The field name PayloadBody is proposed to align with the approved FinalizationCandidate.OutcomePayload shape. The existing ModeOutcomeInputs.Payload naming requires a separate consistency review before being normalized.
+
+### 5.3 Separation of responsibilities
+
+The mode payload contains only mode-specific initialization metadata and bindings. It must not duplicate generic actor state, resources, configuration or the mode policy version.
+
+The generic InputSet owns the exact initial combat state. The mode payload may refer to generic actors by their ActorId, but it must validate those references against the generic actor registry.
+
+## 6. Command-stream boundary and hash semantics
+
+### 6.1 InputSetHash preimage
+
+The proposed canonical preimage includes:
+
+- InputSetId and CombatId;
+- the InputSet schema version and complete VersionEnvelope;
+- the exact configuration snapshot identity/content hash;
+- CombatSeed and DecisionLedgerId;
+- every initial-state field and collection;
+- every initial scheduled operation and its canonical order;
+- initial scheduler and causal-queue state;
+- the complete ModeInitializationInputs wrapper and body, when present;
+- CommandStreamId;
+- CanonicalizationVersion.
+
+The preimage excludes its own InputSetHash, physical storage location, write timestamps and diagnostic metadata. An external payload reference does not replace content verification: the referenced content must be immutable and its declared hash must be checked before use.
+
+### 6.2 Append-only command stream
+
+The command stream is a separate durable append-only record set.
+
+1. CommandStreamId is created and bound to the InputSet before the GENESIS checkpoint is published.
+2. The InputSet hash covers the stream identity, not commands appended after InputSet creation.
+3. Each command has a stable command identity, strictly ordered CommandOrdinal, logical timestamp, typed content and content hash.
+4. Accepted and applied command cursors remain distinct.
+5. A checkpoint records the exact accepted/applied cursor state.
+6. A recovery attempt records the exact accepted command prefix in CommandStreamBoundary.
+7. If no command has been accepted, the boundary's ordinal, command ID and hash are all absent.
+8. A command accepted but not applied remains durable and is available for recovery.
+9. The same command identity with different canonical content is an integrity conflict.
+
+This gives SCHED-018 a precise mapping without making the immutable InputSet hash change as the live command stream grows.
+
+## 7. GENESIS checkpoint consistency
+
+### 7.1 Preparation sequence
+
+The proposed logical sequence is:
+
+1. Resolve and pin all required versions and immutable configuration artifacts.
+2. Build the complete generic initial state and initial scheduled-operation set.
+3. Resolve the mode-specific payload requirement from the pinned ModePolicyVersion; validate the typed payload if required.
+4. Create the durable CommandStreamId and RNG decision-ledger identity.
+5. Canonicalize the complete InputSet and calculate InputSetHash.
+6. Persist the immutable InputSet and all referenced immutable artifacts; verify their hashes and availability.
+7. Construct and persist the GENESIS checkpoint from that exact InputSet.
+8. Verify the checkpoint's DeterministicInputReference and all initial-state equivalence checks.
+9. Only after the InputSet and usable GENESIS checkpoint are durable may the first-combat admission boundary approved by FB-DEC-07 succeed.
+10. Combat execution begins only after the admission boundary succeeds.
+
+A failed admission after preparation does not make the combat executable, does not mutate Family Brawl queues or streaks and does not create a gameplay result. The exact retention/cleanup of an unadmitted prepared InputSet remains a physical lifecycle policy and is not specified here.
+
+### 7.2 GENESIS equality rules
+
+The GENESIS checkpoint must reference the exact:
+
+- InputSetId;
+- InputSetHash;
+- InputSetSchemaVersion;
+- CommandStreamId.
+
+Its StateSnapshot, SchedulerSnapshot, CausalQueueSnapshot, RandomDecisionLedgerCursor, InputCommandCursor and semantic VersionEnvelope must be a deterministic projection of the InputSet and its exact command-stream boundary.
+
+At GENESIS:
+
+- CaptureBoundary.BoundaryKind = GENESIS;
+- no prior durable transaction or commit sequence exists;
+- JournalPosition.PositionKind = EMPTY;
+- the RNG decision ledger has no committed decisions, while its identity is already established;
+- the command cursor represents the exact accepted/applied prefix; when empty, all command ordinal/ID/hash fields are absent;
+- no runtime mutation or gameplay event has been executed.
+
+### 7.3 Lifecycle status at GENESIS
+
+The proposal recommends that the GENESIS checkpoint capture CombatLifecycleStatus = PREPARING, because it is durable before the first-combat admission boundary and before execution begins.
+
+The successful first-combat admission boundary should then atomically establish the combat's RUNNING status together with the Family Brawl daily transition READY → IN_PROGRESS. The GENESIS checkpoint remains immutable and continues to describe the pre-execution preparation boundary.
+
+This status mapping is a proposal requiring owner approval. It does not resolve the general CLF-016 disposition for invalid input before RUNNING.
+
+## 8. Family Brawl payload mapping
+
+### 8.1 Proposed payload body
+
+~~~text
+FamilyBrawlCombatInitializationPayload
+├── DailyConfrontationId: OpaqueId
+├── LaneSequenceId: OpaqueId
+├── ParticipantRosterSnapshotRef: ImmutableTypedPayloadReference
+└── ActiveDuelParticipants: OrderedCollection<FamilyBrawlParticipantCombatBinding>
+~~~
+
+Each binding retains the proposed MOD-FB-005 fields:
+
+~~~text
+FamilyBrawlParticipantCombatBinding
+├── ParticipantId: OpaqueId
+├── FamilyQueueId: OpaqueId
+├── ActorId: OpaqueId
+├── TeamId: OpaqueId
+├── ParticipantStateRevision: PositiveInteger
+├── ConsecutiveWins: NonNegativeInteger
+└── DerivedTier: NONE | TIER_1 | TIER_2 | TIER_3 | TIER_4
+~~~
+
+### 8.2 Roster snapshot reference
+
+The proposed ImmutableTypedPayloadReference is distinct from ImmutableInputReference:
+
+~~~text
+ImmutableTypedPayloadReference
+├── PayloadId: OpaqueId
+├── PayloadType: OpaqueId
+├── PayloadSchemaVersion: VersionId
+├── PayloadHash: HashDigest
+└── PayloadReference: PayloadReference
+~~~
+
+The roster snapshot reference must not contain a CommandStreamId. It must resolve the exact immutable roster and lane/queue membership pinned by the daily confrontation. Its content hash and schema version are verified before admission.
+
+The precise common reference type may be renamed or reused from a separately approved generic immutable-payload reference contract; the essential requirement is that an InputSet reference and a non-InputSet snapshot reference remain semantically distinct.
+
+### 8.3 Cross-validation against generic initial state
+
+1. Exactly two participant bindings are present for the approved 1v1 model.
+2. The bindings have distinct ParticipantId, ActorId and FamilyQueueId values.
+3. Both bindings share the same DailyConfrontationId and LaneSequenceId.
+4. The two queue IDs resolve to the two opposing queues in the referenced roster snapshot.
+5. Each ActorId resolves to exactly one primary player actor in the generic initial actor registry.
+6. Each binding's TeamId exactly matches that actor's generic team assignment; the two actors belong to opposing teams.
+7. The participant-state revision and consecutive-win count are captured from the authoritative daily state; recovery never refreshes them.
+8. DerivedTier is validated from ConsecutiveWins under the pinned ModePolicyVersion.
+9. The actual starting HP and all generic resources are carried only by the generic initial state. This proposal does not resolve the provenance of HP carried from a previous duel.
+10. Pal actors and their schedules remain generic combat actors/states. A Pal is not a Family Brawl participant binding; its owner reference resolves to the mapped primary actor.
+
+## 9. Proposed invariants
+
+| ID | Proposed invariant |
+|---|---|
+| IS-INV-001 | Exactly one immutable InputSet is authoritative for one CombatId. |
+| IS-INV-002 | Repeating the same InputSet identity and canonical content is idempotent; conflicting content under the same identity is an integrity error. |
+| IS-INV-003 | The InputSet contains every initial deterministic input required by SCHED-018 and CLF-016-R05. |
+| IS-INV-004 | All execution-relevant initial state is captured or referenced immutably; recovery performs no live-state reconstruction. |
+| IS-INV-005 | InputSet schema, nested payload schema, mode policy, ruleset, engine, configuration, event-ordering, RNG and canonicalization versions are distinct. |
+| IS-INV-006 | The InputSet schema version in the checkpoint reference exactly matches the referenced InputSet. |
+| IS-INV-007 | The InputSet hash covers all immutable initial content and the command-stream identity, but not subsequently appended command contents. |
+| IS-INV-008 | Every appended command is independently immutable, identified, ordered and hash-verifiable. |
+| IS-INV-009 | The command-stream identity in the InputSet exactly matches the identity in DeterministicInputReference. |
+| IS-INV-010 | Mode-initialization payload presence is determined by the pinned mode policy; its type and schema are strictly validated. |
+| IS-INV-011 | Unknown or incompatible required input types/versions fail closed; no silent fallback or default changes gameplay. |
+| IS-INV-012 | The GENESIS checkpoint is a deterministic projection of the exact InputSet and command-stream boundary. |
+| IS-INV-013 | The GENESIS checkpoint and InputSet semantic version fields are consistent; their record-schema versions remain independent. |
+| IS-INV-014 | The InputSet and usable GENESIS checkpoint are durable and verified before first-combat admission and execution. |
+| IS-INV-015 | Mode-specific actor bindings resolve exactly to generic initial actor identities and teams; neither identity domain replaces the other. |
+| IS-INV-016 | A failed pre-admission validation does not start execution or mutate mode state; its lifecycle disposition is separately defined and approved. |
+
+## 10. Proposed acceptance scenarios
+
+| ID | Scenario | Expected result |
+|---|---|---|
+| IS-T-001 | Valid complete InputSet for a mode without a mode payload | Accepted only if that pinned mode policy explicitly permits no payload. |
+| IS-T-002 | Mode policy requires a payload, but it is absent | Preparation rejected; no combat admission or execution. |
+| IS-T-003 | Mode policy forbids a payload, but one is present | Preparation rejected. |
+| IS-T-004 | Unknown PayloadType or unsupported PayloadSchemaVersion | Fail closed; no fallback to current schema. |
+| IS-T-005 | Unsupported InputSetSchemaVersion | InputSet cannot be used for recovery. |
+| IS-T-006 | InputSet version envelope differs from the pinned mode policy | Preparation rejected. |
+| IS-T-007 | Configuration artifact cannot be resolved or its hash differs | Preparation rejected; no mutable replacement. |
+| IS-T-008 | One initial actor/resource/effect/operation field changes after hashing | InputSet hash verification fails. |
+| IS-T-009 | CommandStreamId differs between InputSet and checkpoint reference | Integrity failure. |
+| IS-T-010 | New command is appended after InputSet creation | InputSetHash remains unchanged; command has its own ordinal/hash. |
+| IS-T-011 | Command accepted but not applied at interruption | Recovery finds the command in the append-only stream and uses the exact cursor/prefix. |
+| IS-T-012 | GENESIS checkpoint initial state differs from InputSet | Checkpoint is not usable. |
+| IS-T-013 | Same CombatId/InputSetId retried with identical canonical content | Existing immutable input identity is reused idempotently. |
+| IS-T-014 | Same CombatId/InputSetId supplied with different canonical content | Integrity conflict; no replacement or replay with changed inputs. |
+| IS-T-015 | Family Brawl roster reference uses an InputSet reference type | Schema validation rejects the semantically incorrect reference type. |
+| IS-T-016 | Family Brawl binding ActorId or TeamId differs from generic actor registry | Preparation rejected. |
+| IS-T-017 | Family Brawl DerivedTier disagrees with captured counter and pinned policy | Preparation rejected. |
+| IS-T-018 | Failure occurs before first-combat admission boundary | No execution, streak mutation, queue mutation or gameplay result; lifecycle disposition follows the separately approved preparation-failure rule. |
+
+These scenarios are proposed acceptance criteria. They are not ratified tests and have not been executed.
+
+## 11. Open decisions and boundaries
+
+The following items remain for explicit owner review:
+
+1. The exact generic initial-state substructure and whether any existing D.13.1–D.13.6 schema needs an explicit adapter rather than direct reuse.
+2. Whether the common typed-payload envelope uses PayloadBody everywhere; current TSS schema uses Payload.
+3. Whether a mode payload is optional-single with policy-declared presence, as proposed.
+4. The exact immutable configuration reference shape and retention guarantee.
+5. The GENESIS status mapping to PREPARING, followed by RUNNING at successful admission.
+6. The lifecycle/recording behavior for invalid inputs before RUNNING.
+7. The canonicalization specification and global integrity contract; this proposal names the versioned boundary but does not choose an algorithm.
+8. The exact initial command cursor rule if a command can be accepted before GENESIS.
+9. Physical payload representation, command-stream storage and retention; deliberately not selected here.
+
+## 12. Traceability
+
+- GDD D.13.1.3: ScheduledOperation and initial scheduled work.
+- GDD D.13.1.6 / SCHED-013 to SCHED-018: keyed RNG, deterministic combat inputs and replay equivalence.
+- GDD D.13.3: scheduler input registries and CombatRandomContext.
+- CLF-016-R05: verified checkpoint restore or full replay from immutable inputs and exact command prefix.
+- CP-AUD-002: immutable genesis input reference.
+- CLF-016 data-schema draft 1.2: DeterministicInputReference, checkpoint state/cursors and version envelope.
+- FB-DEC-07: first-combat admission requires durable immutable InputSet, verified hash and usable GENESIS checkpoint before execution.
+- MOD-FB-005: proposed Family Brawl mode-initialization payload and participant/actor binding; remains unapproved.
+
+**Proposal status:** proposed_for_owner_review  
+**Approval:** pending  
+**Implementation:** not_started  
+**Tests:** not_executed  
+**Canonical GDD v1.3.0:** unchanged
