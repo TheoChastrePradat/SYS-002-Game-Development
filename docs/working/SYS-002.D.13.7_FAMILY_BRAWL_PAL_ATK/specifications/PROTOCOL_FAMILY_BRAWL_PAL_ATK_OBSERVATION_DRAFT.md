@@ -145,7 +145,7 @@ No approved SYS-002 decision is amended until the owner reviews the evidence and
 - Replay-only quantitative Pal-hit test: **rejected as infeasible**.
 - Battle Report quantitative attribution: **unavailable; video-only**.
 - In-game source-attribution route: **closed for the current UI surfaces**.
-- Battle Report screen source-specific breakdown: **not yet verified**.
+- Battle Report source-specific breakdown: **owner-confirmed absent; video-only**.
 - Documentary research: **in progress**.
 - Owner-ATK pathway: **unresolved**.
 - Pal-coefficient pathway: **unresolved**.
