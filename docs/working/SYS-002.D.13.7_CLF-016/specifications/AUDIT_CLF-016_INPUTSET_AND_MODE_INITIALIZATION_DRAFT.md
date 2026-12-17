@@ -118,6 +118,7 @@ MOD-FB-005 proposes a typed ModeInitializationInputs wrapper inside the InputSet
 | IS-AUD-008 | High | Invalid input before RUNNING has no final lifecycle disposition. | explicitly open in CLF-016 |
 | IS-AUD-009 | High | The configuration hash is defined, but the exact immutable configuration artifact/reference and its resolvability are not fully represented in InputSet. | open |
 | IS-AUD-010 | Medium | The initial RNG seed and decision-ledger identity are not represented in a complete InputSet schema. | open |
+| IS-AUD-011 | Medium | The command-stream envelope and per-command payload schema versions are not explicitly pinned. | open |
 
 ### 4.1 IS-AUD-001 — Missing InputSet schema
 
@@ -161,12 +162,19 @@ The current draft correctly separates the immutable initial input set from the a
 
 - InputSetHash binds the complete immutable initial InputSet, including the CommandStreamId identity.
 - Commands appended after InputSet creation do not mutate InputSetHash.
-- Each command is immutable and carries its own stable identity, ordinal, logical timestamp and content hash.
+- Each command is immutable and carries its own stable identity, ordinal, logical timestamp, command type, payload schema version and content hash.
+- The command-stream record-envelope schema and each typed command-payload schema must be versioned and resolvable; a stream identity alone does not establish how old command records are interpreted.
 - A checkpoint's InputCommandCursor and a recovery attempt's CommandStreamBoundary identify the exact accepted/applied prefix.
 - DeterministicInputReference.CommandStreamId must exactly equal the stream identity in the referenced InputSet.
 - An empty command stream still has a durable identity; absence of a stream identity must not be interpreted as an empty stream.
 
 This reconciles SCHED-018's ExternalCommandSequence with CLF-016's append-only stream model.
+
+### 4.11 IS-AUD-011 — Command-stream schema version
+
+CLF-016 defines CommandStreamId, CommandOrdinal and command hashes/cursors, but does not yet identify a command-stream record-envelope schema or a per-command payload schema version. Without those versions, a retained command prefix could be reinterpreted after a schema evolution even when its IDs and hashes remain unchanged.
+
+**Required correction:** pin a CommandStreamSchemaVersion in the immutable InputSet/stream header and require each typed command record to identify its CommandType and CommandPayloadSchemaVersion. Both versions must be resolvable during recovery; unsupported or mismatched versions fail closed.
 
 ### 4.5 IS-AUD-005 — GENESIS checkpoint derivation
 
@@ -248,6 +256,7 @@ The owner must explicitly decide the following before the proposed schema can be
 5. Approve a distinct immutable typed-payload reference for the Family Brawl roster snapshot; reject the use of ImmutableInputReference for that purpose.
 6. Decide the pre-RUNNING invalid-input disposition and confirm the proposed GENESIS preparation status.
 7. Approve or amend the common typed-payload body field naming.
+8. Approve the command-stream schema-version boundary: immutable stream-envelope version plus explicit per-command payload type/schema version.
 
 ## 8. Explicit non-decisions
 
@@ -268,7 +277,7 @@ This audit does not:
 |---|---|
 | Existing deterministic-input baseline | identified in canonical GDD |
 | InputSet logical schema | missing in current CLF-016 draft |
-| Audit findings IS-AUD-001 to IS-AUD-010 | recorded; owner review pending |
+| Audit findings IS-AUD-001 to IS-AUD-011 | recorded; owner review pending |
 | Proposed InputSet contract | draft; not approved |
 | MOD-FB-005 | proposed; not approved |
 | Implementation | not_started |
