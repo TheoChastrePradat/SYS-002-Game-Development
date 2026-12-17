@@ -358,4 +358,4 @@ These details must be resolved through the existing Character Stats / Modifier /
 7. MOD-FB-005 — Immutable owner-stat snapshot dependency.
 8. MOD-FB-006 — Generic StatSnapshot schema and dedicated Pal reference.
 9. FB-PAL-ATK-AUD-001 — Family Brawl Pal ATK interaction audit.
-9. FB-PAL-ATK-AUD-002 — Owner ATK snapshot contract audit.
+10. FB-PAL-ATK-AUD-002 — Owner ATK snapshot contract audit.
