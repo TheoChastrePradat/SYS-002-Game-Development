@@ -62,7 +62,7 @@
 - `specifications/PROPOSAL_SYS-002.D.13.7_CLF-016_MOD_FB-005_FAMILY_BRAWL_COMBAT_INITIALIZATION_CONTRACT.md` — proposition MOD-FB-005 : payload initial immuable Family Brawl, liaison ParticipantId/FamilyQueueId/ActorId, capture des révisions et paliers ; la référence de roster a été corrigée dans le draft vers un type de payload immuable distinct d'ImmutableInputReference. La dépendance de cycle de vie est résolue par FB-DEC-07, mais la proposition reste non approuvée et sa revue de compatibilité CLF-016 dépend du contrat générique InputSet.
 - `specifications/AUDIT_CLF-016_INPUTSET_AND_MODE_INITIALIZATION_DRAFT.md` — audit 0.6 ; IS-DEC-001 à IS-DEC-008 approuvées ; IS-AUD-015 à IS-AUD-017 clôturés dans les limites des décisions ; les autres questions du contrat générique InputSet restent ouvertes.
 - `specifications/PROPOSAL_CLF-016_INPUTSET_SCHEMA_AND_MODE_INITIALIZATION_CONTRACT.md` — proposition 0.6 ; approbation partielle IS-DEC-001 à IS-DEC-008 ; les invariants IS-INV-018 à IS-INV-020 sont approuvés ; le schéma InputSet complet et MOD-FB-005 restent non approuvés.
-- `specifications/AUDIT_FAMILY_BRAWL_RESEARCH_DRAFT.md` — audit de recherche draft 1.3 ; FB-DEC-01 à FB-DEC-07 et MOD-FB-001/002/003/004 approuvées ; MOD-FB-005 proposée mais non approuvée. Identité lane/file et sémantique d'admission quotidienne résolues ; prédicat de terminaison quotidienne, provenance des PV reportés, pont de snapshot ATK propriétaire D.7, réaffectations de voie et cas sans vainqueur restent ouverts. Les incertitudes sur le jeu source Legend of Mushroom restent distinctes des règles normatives SYS-002.
+- `specifications/AUDIT_FAMILY_BRAWL_RESEARCH_DRAFT.md` — audit de recherche draft 1.4 ; revue versionnée des sources Legend of Mushroom ajoutée au 17 décembre 2026. Les décisions FB-DEC-01 à FB-DEC-07 et MOD-FB-001/002/003/004 restent approuvées ; MOD-FB-005 reste non approuvée. Les nouvelles observations externes ne créent aucune règle SYS-002 : divergences de debuff selon région/version, interaction ATK des Pals, HP carry-over historique, scheduler, troisième voie et ressources persistantes sont tracés avec leur niveau de preuve.
 - `decisions/DECISION_SYS-002.D.13.7_CLF-016_FINALIZATIONCANDIDATE_FC-DEC-06_APPROVED.md` — décision propriétaire formalisée.
 - `decisions/DECISION_SYS-002.D.13.7_CLF-016_FINALIZATIONCANDIDATE_FC-DEC-05_APPROVED.md` — décision propriétaire formalisée.
 - `decisions/DECISION_SYS-002.D.13.7_CLF-016_FINALIZATIONCANDIDATE_FC-DEC-04_APPROVED.md` — décision propriétaire formalisée.
@@ -115,7 +115,7 @@
 | MOD-FB-004 — participant daily-state schema and idempotent lane transitions | `approved; lifecycle extended by FB-DEC-07` |
 | MOD-FB-005 — Family Brawl combat initialization payload and participant/actor binding | `proposed_for_owner_review; not_approved; lane_queue_identity_resolved_by_FB-DEC-06` |
 | Audit détaillé Family Brawl | `under_audit` |
-| Family Brawl research audit draft 1.3 | `working_draft; FB-DEC-01_to_FB-DEC-07_approved; MOD-FB-001_002_003_004_approved; MOD-FB-005_proposed_not_approved; lane_queue_identity_resolved; lifecycle_admission_semantics_approved; completion_predicate_open; HP_carry_over_provenance_open; D.7_owner_snapshot_bridge_open` |
+| Family Brawl research audit draft 1.4 | `working_draft; version_aware_external_evidence_review_added; no_new_owner_decisions; MOD-FB-005_proposed_not_approved; current_Global_debuff_values_unverified; Pal_ATK_source_divergence_flagged; cross_duel_resource_persistence_open; completion_predicate_open` |
 | FC-INV-009 à FC-INV-030 | `approved` |
 | `FinalizationCandidate` draft 1.2 | `owner_decisions_approved; snapshot_hash_mapping_integrated; candidate_commit_identity_integrated; mode_payload_traceability_pending; coherence_review_pending` |
 | `CombatResult` | `pending_audit` |
@@ -232,3 +232,31 @@ Les trois décisions sont formalisées individuellement dans decisions/. L'audit
 Poursuivre l'audit des points génériques InputSet qui restent ouverts : couverture complète de l'état initial et mapping vers les schémas D.13.1–D.13.6, cardinalité et règle de présence du payload de mode, préimage complète InputSetHash/canonicalisation, contrat de CommandStream, curseurs GENESIS, et disposition des erreurs avant RUNNING. Ne pas approuver MOD-FB-005 avant clôture et revue de compatibilité de ce contrat générique.
 
 La recherche Legend of Mushroom constitue un axe de travail distinct : ses observations restent des preuves externes versionnées/régionalisées et ne deviennent des règles SYS-002 qu'après arbitrage propriétaire explicite.
+
+
+## 12. Reprise du 17 décembre 2026 — revue de recherche Legend of Mushroom
+
+L'audit de recherche Family Brawl passe en draft 1.4. Une revue externe versionnée a été ajoutée à partir des sources Global/English et japonaises disponibles. Cette revue est non normative : elle ne crée ni ne modifie aucune décision propriétaire SYS-002.
+
+### Faits et indices nouvellement documentés
+
+- Le listing App Store Global/English affiche la version 2.0.89 au 17 décembre 2026. Les notes visibles ne signalent pas de changement Family Brawl spécifique ; cela ne prouve pas l'absence de changements serveur ou de règles non publiées.
+- Le guide Altema mis à jour le 1er septembre 2026 confirme le seuil de 20 membres, la photographie d'appartenance au lundi 24:00, les combats du mercredi au vendredi de 20:00 à 22:00, trois voies et la victoire quotidienne à deux voies sur trois.
+- Le guide de chef de clan japonais du 9 mars 2024 décrit des duels initiaux lancés à intervalles d'une minute, puis la poursuite immédiate de la séquence des survivants après le dernier duel initial. Cette cadence reste historique et non vérifiée sur Global/Europe actuel.
+- Un guide japonais du 27 mars 2024 affirme explicitement que le vainqueur conserve ses PV courants pour le duel suivant. L'applicabilité à Global/Europe actuel et le reset entre journées ne sont pas confirmés.
+- Les sources japonaises donnent des paliers de debuff divergents (3/4/5 victoires = 30/50/80 % sur un wiki mis à jour en août 2025 ; d'autres guides plus anciens listent 3/5/7/10). Un fil Reddit Global de juillet 2025 donne des valeurs anecdotiques 15/25 % pour les 3e/4e victoires, sans preuve suffisante. Les valeurs actuelles Global/Europe restent inconnues.
+- Un changelog japonais du 23 janvier 2025 indique que les attaques de Pals sont affectées par les changements d'ATK du personnage en combat et que la réduction distincte de dégâts Pal causée par le debuff a été supprimée en Family Brawl et Mushroom Parking. Cette observation peut diverger de MOD-FB-002, qui exclut actuellement les attaques Pal du groupe Family Brawl ATK. La décision approuvée n'est pas modifiée.
+- Altema indique que gagner les trois voies rapporte plus de points que d'en gagner deux. Cela suggère que la troisième voie conserve une valeur après que la condition de victoire à deux voies est atteinte ; le prédicat COMPLETED et l'agrégation restent ouverts.
+- Aucune source fiable n'établit la persistance entre duels des boucliers, énergie, cooldowns, invocations, effets temporaires, schedules Pal, ni les règles ordinaires de timeout/draw/abort.
+
+### Prochaines questions à arbitrer séparément
+
+1. Vérification actuelle Global/Europe du carry-over PV et des resets journaliers.
+2. Calibration source du debuff (seuils, magnitudes, paliers, reset) et comparaison avec FB-DEC-05.
+3. Décision éventuelle d'amendement ou de divergence assumée pour le traitement des attaques Pal sous Family Brawl ATK debuff, en tenant compte de MOD-FB-002/003.
+4. Ressources et effets persistants entre duels et journées.
+5. Complétion de la troisième voie, scoring et finalisation quotidienne.
+6. Cadence exacte du scheduler et cas sans vainqueur.
+7. Capacité actuelle des voies/familles et règles d'assignation automatique sur Global/Europe.
+
+Les décisions déjà approuvées restent inchangées. Implémentation not_started ; tests not_executed ; GDD canonique v1.3.0 et branche main inchangés.
