@@ -496,7 +496,7 @@ The following items remain for explicit owner review:
 **Decision record:** `decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-001_INPUTSET_IDENTITY_AND_VERSION_ENVELOPE_APPROVED.md`.
 
 **Proposal status:** proposed_for_owner_review  
-**Approval:** pending  
+**Approval:** partial — CLF-016-IS-DEC-001 approved; remaining contract decisions pending  
 **Implementation:** not_started  
 **Tests:** not_executed  
 **Canonical GDD v1.3.0:** unchanged
