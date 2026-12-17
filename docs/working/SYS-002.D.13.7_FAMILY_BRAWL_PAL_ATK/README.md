@@ -5,8 +5,8 @@
 **Base commit at branch creation:** `11c3aefa39bafa45cd9b28b403e5756ca1ad95e8`  
 **Main advancement since branch creation:** PR #2 and PR #3 merged; `main` is 2 commits ahead of this branch. The intervening changes are confined to repository workflow files; this branch's seven existing files are under `docs/working/` and do not overlap. Final PR mergeability will be checked before integration.  
 **Audit status:** `under_audit`  
-**Audit version:** `0.6`  
-**Observation protocol:** `FB-PAL-ATK-TEST-001 v0.4` (documentary research only)  
+**Audit version:** `0.7`  
+**Observation protocol:** `FB-PAL-ATK-TEST-001 v0.5` (documentary research only; regional provenance enforced)  
 **Current target client:** Android Europe `3.0.103.12637` (owner-reported 17 December 2026)  
 **Owner approval for this audit:** `none`  
 **Implementation:** `not_started`  
@@ -49,6 +49,19 @@ Their original owner-approval dates and status fields are preserved. This migrat
 - [MOD-FB-003](../SYS-002.D.13.7_CLF-016/decisions/DECISION_SYS-002.D.13.7_CLF-016_MOD_FB-003_CONTEXTUAL_STAT_RESOLUTION_APPROVED.md)
 - [FB-DEC-04](../SYS-002.D.13.7_CLF-016/decisions/DECISION_SYS-002.D.13.7_CLF-016_FAMILY_BRAWL_FB-DEC-04_CONSECUTIVE_WIN_DEBUFF_MECHANISM_APPROVED.md)
 - [FB-DEC-05](../SYS-002.D.13.7_CLF-016/decisions/DECISION_SYS-002.D.13.7_CLF-016_FAMILY_BRAWL_FB-DEC-05_DEBUFF_CALIBRATION_AND_DAILY_RESET_APPROVED.md)
+
+## Chinese first-party historical findings
+
+The owner has approved three historical research conclusions, recorded in the audit as:
+- `CHN-FB-001`: the 17 November 2023 Chinese official update states that in-combat companion damage is affected by the consecutive-win battle debuff.
+- `CHN-FB-002`: the 10 January 2025 Chinese official update confirms that a previous balance adjustment had made companion attacks respond to the character's in-combat ATK changes; the date/version of that earlier adjustment is unspecified.
+- `CHN-FB-003`: the same announcement states that the separate debuff-caused reduction of companion damage in Mushroom Parking and Clan Brawl was removed, effective after the 3 January 2025 hot update.
+
+These are Chinese-service historical findings only. They do not automatically establish equivalent behavior or rollout dates in South Korea, Japan, Taiwan, Southeast Asia or the Global ecosystem (Europe/Americas). China is the first research priority; each other region and client version is tracked separately.
+
+Official sources:
+- https://bbs.4399.cn/thread-view-tid-42218246
+- https://bbs.4399.cn/thread-view-tid-47594736
 
 ## Owner-confirmed replay limitation
 
