@@ -558,6 +558,21 @@ The next approval must explicitly select an owner-ATK eligibility policy and its
 12. **4399 official forum — `〖更新〗家族多人副本升级-雪国危机玩法上线！` (posted 9 January 2025; maintenance scheduled for 10 January 2025):** retrospectively confirms that a previous balance adjustment made companion attacks respond to the character's in-combat ATK changes, and states that the separate debuff-caused companion-damage reduction in Mushroom Parking and Clan Brawl was removed, effective after the 3 January 2025 hot update. The announcement does not explicitly identify the earlier ATK-linkage adjustment by date/version.  
     https://bbs.4399.cn/thread-view-tid-47594736
 
+13. **4399 official game-news portal — `〖更新公告〗新增跨服排位赛段位、跨服竞技场模式！` (published 20 November 2023; recaps the 17 November maintenance):** repeats the statement that in-combat companion damage is affected by the consecutive-win battle debuff. This is an additional official publishing surface for the same update record, not an independent controlled test.  
+    https://mxdzz.4399sy.com/site2020mb/news/index?classify_id=81&id=1291
+
+14. **Korean Apple App Store — `버섯커 키우기` version history:** records versions 2.0.40 (2 January 2025), 2.0.41 (17 January 2025) and 2.0.42 (26 January 2025; Snowland Crisis family content). The visible release notes do not mention the Pal owner-ATK interaction or the separate Pal-damage reduction. Platform release history only; not mechanic-level evidence.  
+    https://apps.apple.com/kr/app/id6467117398
+
+15. **Taiwan Apple App Store — `菇勇者傳說` version history:** records version 2.0.24 on 21 January 2025 and version 2.0.23 on 20 December 2024. The visible release notes do not mention the Pal owner-ATK interaction or the separate Pal-damage reduction. Platform release history only; not mechanic-level evidence.  
+    https://apps.apple.com/tw/app/id6466405648
+
+16. **Southeast Asia Apple App Store — `Legend of Mushroom: Rush - SEA` version history:** records version 2.0.22 on 26 January 2025 (generic performance optimization) and version 2.0.21 on 31 December 2024. The visible release notes do not mention the Pal owner-ATK interaction or the separate Pal-damage reduction. Platform release history only; not mechanic-level evidence.  
+    https://apps.apple.com/sg/app/legend-of-mushroom-rush-sea/id6473259128
+
+17. **Theria Games — Global-facing update/leak digest, 24 January 2025 section:** documents a contemporaneous Global-facing content/optimization update, but the material located does not explicitly confirm the Pal owner-ATK interaction or removal of the separate debuff-caused Pal-damage reduction. Third-party digest; absence is not proof of non-deployment.  
+    https://theriagames.com/legend-of-mushroom/guides/leaks
+
 **Research status:** in-game source-attribution routes assessed as unavailable; Chinese first-party records establish the 2023 companion/debuff interaction, the 22 November 2024 owner-ATK linkage and the 3 January 2025 removal of the separate companion-damage reduction; Japan has corroborating 2025 removal evidence; South Korea, Taiwan, Southeast Asia and Global have version chronology but no mechanic-level confirmation located in this pass. Current European behavior, exact regional rollout dates, calculation path and snapshot timing remain unresolved.  
 **Owner decision:** pending.  
 **Implementation:** `not_started`.  
