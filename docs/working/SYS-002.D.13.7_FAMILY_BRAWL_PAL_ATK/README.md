@@ -103,7 +103,7 @@ This does **not** make the Pal the modifier subject or apply the debuff directly
 - the Family Brawl ATK group contributes once through the owner's ATK reference;
 - it is not applied again to the Pal attack-final coefficient, Pal-specific damage multiplier or a separate Pal-damage penalty.
 
-MOD-FB-004 narrowly amends MOD-FB-002 and MOD-FB-003 for functional eligibility. Capture timing follows the existing D.13.5/D.13.6 engagement snapshot contracts, MOD-FB-005 approves the immutable owner-stat snapshot-reference architecture, and MOD-FB-006 approves its semantic schema and dedicated reference. The approved StatSnapshot schema and OwnerStatSnapshotId binding, plus remaining revision mapping and cache integration, are tracked in [FB-PAL-ATK-TECH-001 v0.4.0](specifications/TECHNICAL_SPECIFICATION_PAL_OWNER_ATK_SNAPSHOT_REFERENCE_DRAFT.md). Implementation remains `not_started`; tests remain `not_executed`.
+MOD-FB-004 narrowly amends MOD-FB-002 and MOD-FB-003 for functional eligibility. Capture timing follows the existing D.13.5/D.13.6 engagement snapshot contracts, MOD-FB-005 approves the immutable owner-stat snapshot-reference architecture, and MOD-FB-006 approves its semantic schema and dedicated reference. The approved StatSnapshot schema and OwnerStatSnapshotId binding are recorded in [FB-PAL-ATK-TECH-001 v0.4.0](specifications/TECHNICAL_SPECIFICATION_PAL_OWNER_ATK_SNAPSHOT_REFERENCE_DRAFT.md). Revision ownership and cache invalidation are proposed, not approved, in [FB-PAL-ATK-TECH-002 v0.1.0](specifications/TECHNICAL_SPECIFICATION_REVISION_OWNERSHIP_CACHE_INVALIDATION_DRAFT.md). Implementation remains `not_started`; tests remain `not_executed`.
 
 Decision record: [MOD-FB-004 — Pal owner-ATK debuff inheritance](decisions/DECISION_SYS-002.D.13.7_FAMILY_BRAWL_MOD-FB-004_PAL_OWNER_ATK_DEBUFF_INHERITANCE_APPROVED.md).
 
@@ -129,6 +129,8 @@ Decision record: [MOD-FB-006 — StatSnapshot schema and dedicated Pal reference
 
 Technical specification: [FB-PAL-ATK-TECH-001 v0.4.0](specifications/TECHNICAL_SPECIFICATION_PAL_OWNER_ATK_SNAPSHOT_REFERENCE_DRAFT.md).
 
+Revision/cache proposal: [FB-PAL-ATK-TECH-002 v0.1.0](specifications/TECHNICAL_SPECIFICATION_REVISION_OWNERSHIP_CACHE_INVALIDATION_DRAFT.md) — draft, not owner-approved.
+
 ## Regional evidence status
 
 The audit now contains a region-by-region deployment evidence matrix:
@@ -148,7 +150,7 @@ The owner confirms that replays display damage (red) and regeneration (green), b
 1. Research observations, hypotheses, design proposals and owner-approved decisions remain separate.
 2. Apply EVID-FB-001 when selecting source-game evidence; preserve region/version provenance and do not infer Global parity.
 3. MOD-FB-004 is the explicit owner-approved amendment to the narrow owner-ATK eligibility clauses in MOD-FB-002/003. MOD-FB-005 approves the immutable dependency architecture; MOD-FB-006 approves its StatSnapshot semantic schema and dedicated OwnerStatSnapshotId binding. Any further normative change requires a separate owner-approved decision.
-4. No new Pal modifier group, stat-resolution purpose or calculation stage is introduced. Concrete language types, serialization, revision mapping, cache encoding, hash, retention and failure policy remain pending.
+4. No new Pal modifier group, stat-resolution purpose or calculation stage is introduced. Revision ownership and cache invalidation are proposed in FB-PAL-ATK-TECH-002 v0.1.0 but remain unapproved. Concrete language types, serialization, cache encoding, hash, retention and failure policy remain pending.
 5. The canonical GDD v1.3.0 on `main` remains unchanged while this branch is under review.
 6. Implementation remains `not_started`; tests remain `not_executed`.
 7. The branch is eligible for a Pull Request only after its audit and any resulting decision records have passed owner review and cross-document consistency checks.
