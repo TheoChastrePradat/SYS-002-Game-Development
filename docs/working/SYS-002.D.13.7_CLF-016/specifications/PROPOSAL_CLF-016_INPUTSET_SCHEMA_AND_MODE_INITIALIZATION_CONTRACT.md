@@ -155,7 +155,9 @@ The following constraints are proposed:
 7. An ineligible decision does not exist and consumes no RNG result. Re-evaluation of the same decision key must reuse the same result and must not create a second committed decision.
 8. `DecisionOrdinal` in the logical decision key is distinct from `DecisionLedgerOrdinal`, which orders committed records in the durable ledger.
 
-The CLF-016 data-schema draft currently types `CommittedRandomDecisionRecord.DecisionKey` as `StableDecisionKey`, while the canonical GDD names the logical key `CombatRandomDecisionKey`. The final schema must reuse `CombatRandomDecisionKey` or define `StableDecisionKey` as an exact alias with identical fields and semantics. `DecisionKey`, `DecisionId`, `DecisionOrdinal` and `DecisionLedgerOrdinal` are distinct identities/order values.\n\nThe exact integrity representation of an empty GENESIS ledger prefix and the seed-generation policy are not selected here. They require separate specification; no implicit default is permitted.
+The CLF-016 data-schema draft currently types `CommittedRandomDecisionRecord.DecisionKey` as `StableDecisionKey`, while the canonical GDD names the logical key `CombatRandomDecisionKey`. The final schema must reuse `CombatRandomDecisionKey` or define `StableDecisionKey` as an exact alias with identical fields and semantics. `DecisionKey`, `DecisionId`, `DecisionOrdinal` and `DecisionLedgerOrdinal` are distinct identities/order values.
+
+The exact integrity representation of an empty GENESIS ledger prefix and the seed-generation policy are not selected here. They require separate specification; no implicit default is permitted.
 
 The initial-state collections reuse the logical state contracts already present in CombatCheckpoint.StateSnapshot. They are the initial source from which the GENESIS checkpoint projection is validated; they are not a second mutable runtime store.
 
@@ -261,7 +263,8 @@ The proposed canonical preimage includes:
 
 - InputSetId and CombatId;
 - the InputSet schema version and complete VersionEnvelope;
-- the configuration snapshot's logical reference identity and type/schema/canonicalization/content-hash metadata (including `PayloadId`, `PayloadType`, `PayloadSchemaVersion`, `CanonicalizationVersion` and `PayloadHash`), with `PayloadReference` physical location excluded;\n- the exact configuration snapshot content hash, equal to `VersionEnvelope.ConfigurationHash`;
+- the configuration snapshot's logical reference identity and type/schema/canonicalization/content-hash metadata (including `PayloadId`, `PayloadType`, `PayloadSchemaVersion`, `CanonicalizationVersion` and `PayloadHash`), with `PayloadReference` physical location excluded;
+- the exact configuration snapshot content hash, equal to `VersionEnvelope.ConfigurationHash`;
 - CombatSeed and DecisionLedgerId;
 - every initial-state field and collection;
 - every initial scheduled operation and its canonical order;
@@ -475,7 +478,10 @@ The following items remain for explicit owner review:
 8. The exact initial command cursor rule if a command can be accepted before GENESIS.
 9. The exact initial scheduler phase/cursor and the command-stream cursor boundary at GENESIS, including whether commands may be accepted before execution begins.
 10. The exact command-stream header and per-command payload envelope, including how their schema and canonicalization versions are published and retained.
-11. The integrity representation for the empty GENESIS RNG-ledger prefix.\n12. The policy for generating a new CombatSeed; the exact seed is captured in InputSet, but its generation policy is not selected here.\n13. Alignment of the durable ledger's `StableDecisionKey` field with the canonical `CombatRandomDecisionKey` type, including the exact uniqueness mapping between `DecisionKey` and `DecisionId`.\n14. Physical payload representation, command-stream storage and retention; deliberately not selected here.
+11. The integrity representation for the empty GENESIS RNG-ledger prefix.
+12. The policy for generating a new CombatSeed; the exact seed is captured in InputSet, but its generation policy is not selected here.
+13. Alignment of the durable ledger's `StableDecisionKey` field with the canonical `CombatRandomDecisionKey` type, including the exact uniqueness mapping between `DecisionKey` and `DecisionId`.
+14. Physical payload representation, command-stream storage and retention; deliberately not selected here.
 
 ## 12. Traceability
 
