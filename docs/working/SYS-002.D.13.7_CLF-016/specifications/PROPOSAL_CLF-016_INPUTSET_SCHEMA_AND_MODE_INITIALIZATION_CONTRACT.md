@@ -2,13 +2,13 @@
 ## Proposal — Immutable InputSet Schema and Mode-Specific Initialization Contract
 
 **Proposal ID:** CLF-016-IS-PROP-001  
-**Version:** 0.4  
+**Version:** 0.5  
 **Date:** 17 December 2026  
 **Status:** proposed_for_owner_review  
 **Approval:** partial — CLF-016-IS-DEC-001 through IS-DEC-005 approved; remaining contract decisions pending  
 **Implementation:** not_started  
 **Tests:** not_executed  
-**Dependency:** CLF-016 InputSet audit 0.4; CP-AUD-002; SCHED-018; FB-DEC-07
+**Dependency:** CLF-016 InputSet audit 0.5; CP-AUD-002; SCHED-018; FB-DEC-07
 
 > This is a proposed logical data contract. It does not amend the canonical GDD v1.3.0, ratify CLF-016 globally, approve MOD-FB-005 or authorize implementation. All invariants and acceptance scenarios below remain proposals except the subsets explicitly approved in CLF-016-IS-DEC-001 through IS-DEC-005.
 
@@ -58,6 +58,7 @@ InputSet
 │   ├── EventOrderingPolicyVersion: VersionId
 │   └── RngAlgorithmVersion: VersionId
 ├── ConfigurationSnapshotRef: ImmutableTypedPayloadReference
+├── ModePolicyArtifactRef: ImmutableTypedPayloadReference
 ├── CombatRandomContext: CombatRandomContext
 │   ├── CombatSeed: DeterministicSeed
 │   └── DecisionLedgerId: OpaqueId
@@ -104,7 +105,8 @@ This shape is a logical proposal, not a commitment to an inline serialization or
 | InputSetId | Stable identity of this immutable input set. |
 | CombatId | Exact combat instance to which the input set belongs. |
 | VersionEnvelope | Complete semantic/runtime version envelope needed to interpret and replay the inputs. |
-| ConfigurationSnapshotRef | Stable reference to the exact immutable combat configuration artifact. |
+| ConfigurationSnapshotRef | Stable reference to the exact immutable combat configuration artifact and its own dependency closure. |
+| ModePolicyArtifactRef | Mandatory stable reference to the exact immutable mode-policy artifact and its own dependency closure; its semantic identity/version must match VersionEnvelope. |
 | CombatSeed | Exact seed consumed by the deterministic RNG contract. |
 | DecisionLedgerId | Stable identity of the durable RNG decision ledger referenced by the GENESIS checkpoint. |
 | InitialState | Complete initial actor/action/resource/effect/modifier/snapshot state required to begin execution. |
@@ -133,11 +135,38 @@ The reference contract is proposed to require:
 8. The root snapshot's immutable content must bind the deterministic dependency-closure manifest: every external dependency's stable identity, exact version/schema and content hash must be covered by the verified root content.
 9. The InputSet hash binds the configuration artifact identity and content hash, not a mutable physical storage locator.
 
-The exact `ModePolicyId` / `ModePolicyVersion` artifact must also be resolvable immutably. Whether its content belongs to this snapshot's dependency closure or is separately referenced remains an explicit open decision. Its semantic identity/version remains authoritative in `VersionEnvelope`.
+The ModePolicy artifact is a separate semantic authority and is not included in this configuration root's dependency closure. The InputSet carries a separate mandatory \`ModePolicyArtifactRef\`, defined in section 3.2.2. The configuration root's manifest binds only configuration dependencies. If a dependency is independently required by both roots, each root may reference the same immutable artifact identity/hash in its own closure.
 
-**Owner-approved scope — IS-DEC-002:** the `ImmutableTypedPayloadReference` logical fields and integrity semantics above, equality of `PayloadHash` with `VersionEnvelope.ConfigurationHash`, dependency-closure completeness, and exclusion of the physical locator from `InputSetHash` are approved. The dependency-manifest schema/serialization, operational retention guarantee and ModePolicy artifact placement remain open.
+**Owner-approved scope — IS-DEC-002:** the \`ImmutableTypedPayloadReference\` logical fields and integrity semantics above, equality of \`PayloadHash\` with \`VersionEnvelope.ConfigurationHash\`, dependency-closure completeness, and exclusion of the physical locator from \`InputSetHash\` are approved. The dependency-manifest schema/serialization and operational retention guarantee remain proposed; IS-DEC-002 does not approve the separate ModePolicyArtifactRef field or its resolution mechanism.
 
-### 3.2.2 CombatRandomContext — reviewed constraints
+### 3.2.2 ModePolicyArtifactRef — proposed separate immutable root
+
+The InputSet adds:
+
+~~~text
+ModePolicyArtifactRef: ImmutableTypedPayloadReference
+~~~
+
+This reference identifies the exact immutable artifact whose content defines the mode policy selected by \`VersionEnvelope.ModePolicyId\` and \`VersionEnvelope.ModePolicyVersion\`. It is a separate root from \`ConfigurationSnapshotRef\`; it is not nested inside the configuration snapshot's dependency manifest.
+
+Proposed constraints:
+
+1. \`PayloadId\` identifies the exact immutable mode-policy artifact. It is not assumed to equal \`ModePolicyId\`; the former identifies the artifact instance, while the latter identifies the semantic policy family.
+2. \`PayloadType\` is a registered, stable discriminator for the mode-policy artifact family.
+3. \`PayloadSchemaVersion\` identifies the policy artifact's data schema. It is distinct from \`ModePolicyVersion\`, which identifies the semantic gameplay rules.
+4. \`CanonicalizationVersion\` identifies the canonical representation used to verify this artifact's own \`PayloadHash\`; it is independent of both the configuration artifact and InputSet canonicalization versions.
+5. The resolved artifact content must declare \`ModePolicyId\` and \`ModePolicyVersion\` exactly equal to the corresponding \`VersionEnvelope\` fields. For a mode with an authoritative daily/event scope, those values must also equal the pair pinned by that scope.
+6. \`PayloadHash\` verifies the exact immutable policy artifact content, including its dependency manifest. It is independent of \`VersionEnvelope.ConfigurationHash\`; no equality between the two hashes is implied.
+7. \`PayloadReference\` resolves the exact durable immutable content. Its mutable physical locator is excluded from the InputSet hash; the logical reference metadata and \`PayloadHash\` are included.
+8. The policy artifact's own dependency closure is verified recursively under section 8.3. It is not silently folded into the configuration root's closure.
+9. The artifact reference is mandatory whenever \`VersionEnvelope.ModePolicyId\` and \`ModePolicyVersion\` are mandatory, even if the policy declares \`ModeInitializationInputs\` forbidden or optional. The artifact is needed to interpret the policy; the mode payload has a separate presence rule.
+10. The InputSet captures the exact resolved reference. Recovery verifies that reference and its content; it does not resolve a newer policy or consult a mutable current-policy alias.
+
+**Daily-scope resolution proposal:** the approved MOD-FB-004 \`FamilyBrawlDailyConfrontation\` currently pins \`ModePolicyId\` / \`ModePolicyVersion\` but has no artifact-reference field. To preserve its approved record shape, a version-locked immutable policy-artifact resolver is proposed: each exact pair maps to one and only one \`ImmutableTypedPayloadReference\`, and the mapping can never be changed or repointed. At daily-scope initialization, the pair is resolved; each combat InputSet in that scope captures the same exact reference. A conflicting mapping or a different reference for the same daily scope fails closed. If this resolver guarantee is not adopted, adding the reference to \`FamilyBrawlDailyConfrontation\` requires a separately approved MOD-FB-004 amendment.
+
+This section is proposed and is not approved by IS-DEC-002. It does not approve MOD-FB-005.
+
+### 3.2.3 CombatRandomContext — reviewed constraints
 
 The proposed context remains:
 
@@ -195,6 +224,7 @@ The VersionEnvelope.SchemaVersion inside CombatCheckpoint identifies the checkpo
 | PayloadSchemaVersion | Schema of the typed payload identified by its local envelope, including mode payloads and referenced typed artifacts | InputSet schema or semantic mode/configuration version |
 | CommandCanonicalizationVersion | Canonical representation for append-only command hashes | InputSet canonicalization unless explicitly declared identical |
 | ModePolicyId / ModePolicyVersion | Mode gameplay semantics | Payload schema or engine ruleset |
+| ModePolicyArtifactRef | Exact immutable mode-policy artifact content and integrity reference | ConfigurationSnapshotRef, ConfigurationVersion or ModePolicyVersion itself |
 | EngineVersion | Runtime/engine compatibility | Ruleset version |
 | RulesetVersion | Shared combat mechanics | Mode policy or calculation profile |
 | ConfigurationVersion / ConfigurationHash | Exact frozen configuration | Ruleset version or InputSet hash |
@@ -211,6 +241,9 @@ The VersionEnvelope.SchemaVersion inside CombatCheckpoint identifies the checkpo
 5. ModeInitializationInputs.PayloadSchemaVersion must be supported by the pinned ModePolicyVersion; schema compatibility does not imply policy compatibility.
 6. CommandStreamSchemaVersion and CommandCanonicalizationVersion in the InputSet must exactly match the immutable command-stream header. Each command payload must declare a supported command type and payload schema version.
 7. A version migration is permitted only through a separately versioned and explicitly approved compatibility/migration contract. No automatic fallback to the latest version is allowed.
+8. The resolved `ModePolicyArtifactRef` content must declare the exact `ModePolicyId` / `ModePolicyVersion` pair in `VersionEnvelope`; for a mode with a daily/event scope, it must also match the pair pinned by that scope.
+9. The exact `(ModePolicyId, ModePolicyVersion)` pair resolves to one immutable policy artifact reference. Repointing the pair to a different artifact identity or hash is an integrity conflict.
+10. `ModePolicyArtifactRef` is a required immutable root even when the mode-initialization payload itself is forbidden or absent.
 
 The canonical GDD's CombatEngineRulesetVersion maps to VersionEnvelope.RulesetVersion; it does not introduce a parallel ruleset-version field.
 
@@ -270,6 +303,7 @@ The proposed canonical preimage includes:
 - the InputSet schema version and complete VersionEnvelope;
 - the configuration snapshot's logical reference identity and type/schema/canonicalization/content-hash metadata (including `PayloadId`, `PayloadType`, `PayloadSchemaVersion`, `CanonicalizationVersion` and `PayloadHash`), with `PayloadReference` physical location excluded;
 - the exact configuration snapshot content hash, equal to `VersionEnvelope.ConfigurationHash`;
+- the mode-policy artifact's logical reference identity and type/schema/canonicalization/content-hash metadata, with its `PayloadReference` physical location excluded;
 - CombatSeed and DecisionLedgerId;
 - every initial-state field and collection;
 - every initial scheduled operation and its canonical order;
@@ -408,7 +442,36 @@ The roster snapshot reference must not contain a CommandStreamId. It must resolv
 
 The logical `ImmutableTypedPayloadReference` field set is approved for `ConfigurationSnapshotRef` by IS-DEC-002. Its reuse for the Family Brawl roster reference remains subject to MOD-FB-005 approval; this decision does not approve MOD-FB-005. A non-InputSet snapshot reference remains semantically distinct from `ImmutableInputReference`.
 
-### 8.3 Cross-validation against generic initial state
+### 8.3 Immutable dependency manifest — proposed logical contract
+
+Each immutable typed root artifact that has external dependencies carries an embedded manifest of its required direct dependencies:
+
+~~~text
+ImmutableDependencyManifest
+└── DirectDependencies: OrderedCollection<ImmutableArtifactDependency>
+    ├── DependencyKey: OpaqueId
+    ├── PayloadId: OpaqueId
+    ├── PayloadType: OpaqueId
+    ├── PayloadSchemaVersion: VersionId
+    ├── CanonicalizationVersion: VersionId
+    └── PayloadHash: HashDigest
+~~~
+
+Proposed constraints:
+
+1. Every entry identifies one required direct dependency. \`DependencyKey\` is unique within the containing artifact and identifies the dependency role/slot.
+2. Entries are ordered canonically by \`DependencyKey\`; dictionary, filesystem, database or Unity iteration order is never authoritative. An artifact with no external dependencies carries an explicit empty collection.
+3. The manifest contains logical artifact identity and integrity metadata, not physical storage locators. A resolver locates content by the exact logical identity and must verify the declared type, schema, canonicalization and hash before use.
+4. The manifest is part of the containing artifact's canonical payload and is covered by that artifact's \`PayloadHash\`. Its structural schema is covered by the containing artifact's \`PayloadSchemaVersion\`; no separate manifest version is introduced in this proposal.
+5. Each dependency artifact carries its own manifest when it has further dependencies. The transitive closure is verified recursively: the root hash binds direct dependency hashes, and each dependency hash binds its own direct dependency hashes.
+6. The dependency graph is acyclic. A missing, unresolved, mutable, unversioned, unsupported, cyclic or hash-mismatched required dependency fails closed.
+7. Every dependency required for deterministic execution must be present in the recursively verified closure. Runtime resolution through \`latest\`, current publication, mutable aliases or other unpinned lookups is forbidden.
+8. A shared immutable dependency may be referenced by multiple roots. Every occurrence must resolve to the same exact logical identity and hash; conflicting content under one identity is an integrity failure.
+9. \`ConfigurationSnapshotRef\` and \`ModePolicyArtifactRef\` are independent roots with independent manifests. Their combined execution dependency closure is the union of both recursive closures and any other separately pinned execution roots. The ModePolicy root is not silently nested inside the configuration root.
+
+The physical resolver, storage representation and encoding are deliberately unspecified. This is a proposed logical schema and is not yet owner-approved.
+
+### 8.4 Cross-validation against generic initial state
 
 1. Exactly two participant bindings are present for the approved 1v1 model.
 2. The bindings have distinct ParticipantId, ActorId and FamilyQueueId values.
@@ -442,6 +505,9 @@ The logical `ImmutableTypedPayloadReference` field set is approved for `Configur
 | IS-INV-015 | Mode-specific actor bindings resolve exactly to generic initial actor identities and teams; neither identity domain replaces the other. |
 | IS-INV-016 | A failed pre-admission validation does not start execution or mutate mode state; its lifecycle disposition is separately defined and approved. |
 | IS-INV-017 | CommandStreamSchemaVersion and CommandCanonicalizationVersion are pinned by the InputSet and match the immutable stream header; each command payload is explicitly typed and versioned. |
+| IS-INV-018 | ModePolicyArtifactRef resolves to one immutable artifact whose ModePolicyId / ModePolicyVersion exactly match VersionEnvelope and the authoritative daily/event scope. |
+| IS-INV-019 | Configuration and ModePolicy roots bind their required direct dependencies in canonical manifests; recursive closure is complete, acyclic and fully verified before admission/recovery. |
+| IS-INV-020 | No required immutable artifact or transitive dependency is deleted while any retained durable root/record references it; no dangling reference is permitted. |
 
 ## 10. Proposed acceptance scenarios
 
@@ -466,6 +532,12 @@ The logical `ImmutableTypedPayloadReference` field set is approved for `Configur
 | IS-T-017 | Family Brawl DerivedTier disagrees with captured counter and pinned policy | Preparation rejected. |
 | IS-T-018 | Failure occurs before first-combat admission boundary | No execution, streak mutation, queue mutation or gameplay result; lifecycle disposition follows the separately approved preparation-failure rule. |
 | IS-T-019 | Command-stream header, command-payload schema or command canonicalization version is unsupported or mismatched | Full replay is rejected; no implicit command-schema fallback or reinterpretation is allowed. |
+| IS-T-020 | ModePolicyArtifactRef content declares a different ModePolicyId or ModePolicyVersion from VersionEnvelope or the daily scope | Preparation rejected as a version/identity mismatch. |
+| IS-T-021 | The same ModePolicyId / ModePolicyVersion resolves to a different artifact identity or hash | Integrity conflict; the mapping is not overwritten and no combat is admitted. |
+| IS-T-022 | ModePolicy artifact is missing, unavailable, unsupported or hash-mismatched | Preparation/recovery fails closed; no current-policy fallback. |
+| IS-T-023 | A configuration or ModePolicy dependency is missing, unversioned, cyclic, unsupported or hash-mismatched | Closure verification fails; no admission or replay. |
+| IS-T-024 | A dependency manifest is presented in a different insertion order but has the same DependencyKey/value set | Canonical representation is identical after ordering by DependencyKey. |
+| IS-T-025 | Garbage collection is requested while a retained InputSet, daily scope or other retained root still reaches an artifact | Deletion is blocked; no dangling reference is created. |
 
 These scenarios are proposed acceptance criteria. They are not ratified tests and have not been executed.
 
@@ -476,16 +548,18 @@ The following items remain for explicit owner review:
 1. The exact generic initial-state substructure and whether any existing D.13.1–D.13.6 schema needs an explicit adapter rather than direct reuse.
 2. Whether the common typed-payload envelope uses `PayloadBody` everywhere; current TSS schema uses `Payload`.
 3. Whether a mode payload is optional-single with policy-declared presence, as proposed.
-4. The exact dependency-manifest schema/serialization and operational retention guarantee for the configuration snapshot and all transitive dependencies; determine whether the immutable ModePolicy artifact is included in that closure or separately pinned.
-5. The GENESIS status mapping to PREPARING, followed by RUNNING at successful admission.
-6. The lifecycle/recording behavior for invalid inputs before RUNNING.
-7. The complete canonicalization specification and global integrity contract; the logical hash boundaries approved in IS-DEC-002 do not select a cryptographic algorithm.
-8. The exact initial command cursor rule if a command can be accepted before GENESIS.
-9. The exact initial scheduler phase/cursor and the command-stream cursor boundary at GENESIS, including whether commands may be accepted before execution begins.
-10. The exact command-stream header and per-command payload envelope, including how their schema and canonicalization versions are published and retained.
-11. The integrity representation for the empty GENESIS RNG-ledger prefix.
-12. The policy for generating a new `CombatSeed`; the exact seed is captured in InputSet, but its generation policy is not selected here.
+4. Approve or amend the separate mandatory `ModePolicyArtifactRef`; determine whether the exact semantic pair is resolved by an immutable versioned policy-artifact catalog or whether MOD-FB-004 must be amended to pin the reference directly.
+5. Approve the `ImmutableDependencyManifest` logical schema, direct-dependency semantics, canonical ordering, recursive closure, identity consistency and cycle rejection.
+6. Approve the no-dangling-reference retention invariant and determine operational retention durations, archival requirements and availability guarantees outside the logical schema.
+7. The GENESIS status mapping to PREPARING, followed by RUNNING at successful admission.
+8. The lifecycle/recording behavior for invalid inputs before RUNNING.
+9. The complete canonicalization specification and global integrity contract; the logical hash boundaries approved in IS-DEC-002 do not select a cryptographic algorithm.
+10. The exact initial command cursor rule if a command can be accepted before GENESIS.
+11. The exact initial scheduler phase/cursor and the command-stream cursor boundary at GENESIS, including whether commands may be accepted before execution begins.
+12. The exact command-stream header and per-command payload envelope, including how their schema and canonicalization versions are published and retained.
 13. Physical payload representation, command-stream storage and retention; deliberately not selected here.
+
+The empty GENESIS RNG-ledger prefix integrity representation and the policy for generating a new `CombatSeed` remain explicit open sub-decisions under IS-DEC-003/004; they are not implicit defaults.
 
 ## 12. Traceability
 
@@ -496,6 +570,7 @@ The following items remain for explicit owner review:
 - CP-AUD-002: immutable genesis input reference.
 - CLF-016 data-schema draft 1.2: DeterministicInputReference, checkpoint state/cursors and version envelope.
 - FB-DEC-07: first-combat admission requires durable immutable InputSet, verified hash and usable GENESIS checkpoint before execution.
+- MOD-FB-004: authoritative Family Brawl daily scope and pinned ModePolicyId / ModePolicyVersion.
 - MOD-FB-005: proposed Family Brawl mode-initialization payload and participant/actor binding; remains unapproved.
 
 ## 13. Owner decision log
