@@ -2,7 +2,7 @@
 ## Audit of owner ATK inheritance, Family Brawl debuff eligibility and Pal snapshots
 
 **Audit ID:** FB-PAL-ATK-AUD-001  
-**Version:** 0.2  
+**Version:** 0.3  
 **Reference date:** 17 December 2026  
 **Target product scope:** SYS-002 V1 — Family Brawl  
 **Source-game scope:** Legend of Mushroom, with region/version qualifiers  
@@ -64,6 +64,22 @@ Consequences for evidence handling:
 - They must not be treated as proof of the behavior in European Android `3.0.103.12637`.
 - Any future Japanese-client evidence must retain its own region and version labels.
 - A conclusion about the target client requires direct observation on `3.0.103.12637`, or a reliable release note explicitly covering that build/region.
+
+## 2.4 Replay observability — owner report and supplied screenshots
+
+On 17 December 2026, the owner confirmed that Family Brawl replays allow individual duels to be reviewed and display numeric combat events. The owner identifies red numbers as damage and green numbers as regeneration.
+
+Two owner-supplied screenshots show the French mode label `Bataille de clans`, a replay in progress, dense overlapping combat numbers and multiple concurrent combat/status labels (including Combo, Évasion and Blocage). The visible timers are 01:59 and 01:53. The screenshots were supplied in the context of the reported Android Europe target client, but the version string is not visible within the images themselves.
+
+The owner reports that the replay does not make it practical to distinguish player-originated damage from Pal-originated damage because the numeric overlays overlap. No source-specific tag or legend identifying the attacking actor is visible in the supplied captures.
+
+**Observation ID:** `OBS-FB-UI-001`  
+**Evidence class:** direct evidence of replay presentation and an owner-reported observability limitation.  
+**Supported conclusion:** replay damage numbers can be observed, but the supplied UI does not reliably attribute an individual number to the player or a Pal in dense combat.  
+**Not supported:** any conclusion about the Pal damage formula, owner-ATK inheritance, coefficient eligibility, modifier application or snapshot timing.
+
+Color identifies the event category reported by the owner (damage versus regeneration); it does not identify the source actor. Temporal proximity between a Pal animation and a displayed number is not sufficient attribution when other attacks or effects overlap.
+
 
 ## 3. Authoritative SYS-002 baseline
 
@@ -326,18 +342,11 @@ Represent owner-ATK and Pal/companion-coefficient eligibility as explicit mode-p
 
 ## 9. Proposed observational protocol
 
-The following are proposed research observations, not ratified tests and not executed.
+The detailed protocol is maintained separately in [PROTOCOL_FAMILY_BRAWL_PAL_ATK_OBSERVATION_DRAFT.md](PROTOCOL_FAMILY_BRAWL_PAL_ATK_OBSERVATION_DRAFT.md), version 0.1. It is a research proposal, not an approved game rule, not an executed test and not a basis for amending the current decision baseline.
 
-| Observation | Controlled comparison | Question answered |
-|---|---|---|
-| PAL-ATK-OBS-001 | Compare the same owner/Pal build at 0–2 wins and at an active streak tier, using matched targets and non-critical Pal hits | Does Pal damage change with the streak tier? |
-| PAL-ATK-OBS-002 | Record the player's in-combat ATK value and player-originated hit alongside Pal damage before/after the tier change | Does Pal damage track the owner's in-content ATK change proportionally? |
-| PAL-ATK-OBS-003 | Isolate an owner ATK buff that changes the character's in-content ATK while keeping Pal, target and Pal-damage bonuses fixed | Does the Pal's owner-ATK dependency follow the changed owner ATK? |
-| PAL-ATK-OBS-004 | Isolate a Pal/companion damage-coefficient buff while owner ATK remains unchanged | Can the Pal coefficient change independently of owner ATK? |
-| PAL-ATK-OBS-005 | Compare an already-engaged Pal action whose impact occurs after an owner-stat or coefficient change | Which values are captured at engagement versus read at impact? |
-| PAL-ATK-OBS-006 | Repeat the controlled observations on Android Europe `3.0.103.12637` in Family Brawl | Does the Japanese 2025 behavior apply to the target client? |
+The owner-confirmed replay limitation is now a mandatory constraint: a numeric damage event is attributable to a Pal only when its source can be isolated by a distinct Pal action and a non-overlapping impact window. A number that merely appears near a Pal animation remains `probable` or `unassigned`, not confirmed.
 
-For each observation, record the owner/Pal/target setup, in-content buffs, streak count, visible owner ATK, Pal-damage bonuses, target DEF, combat mode, client region/version, hit type (critical/non-critical) and damage log. Prefer matched non-critical hits against the same target or targets with verified identical DEF. A single uncontrolled damage comparison is insufficient.
+The first experiment is therefore a **feasibility pilot** to determine whether the current client and a reduced combat loadout produce enough isolated Pal events to support measurement. If not, the replay UI alone cannot resolve the owner-ATK versus Pal-coefficient question; the audit must record the result as inconclusive rather than infer a mechanism from aggregate damage.
 
 ## 10. Findings and open questions
 
