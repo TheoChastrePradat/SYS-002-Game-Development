@@ -258,7 +258,7 @@ This option is acceptable only if the scalar is explicitly defined as an action-
 
 ### Option B — Reference an immutable owner-stat snapshot (approved architecture)
 
-The Pal `OffensiveSnapshot` shall retain an immutable reference to the exact owner-stat snapshot/result that supplied `final_attack`, as approved by MOD-FB-005. A candidate field name is `OwnerStatSnapshotId`; it is not approved.
+The Pal `OffensiveSnapshot` shall retain an immutable reference to the exact owner-stat snapshot/result that supplied `final_attack`, as approved by MOD-FB-005. The dedicated field name OwnerStatSnapshotId and its semantic binding to StatSnapshot.StatSnapshotId are approved by MOD-FB-006.
 
 The Damage Calculator would resolve `final_attack` from that immutable referenced snapshot, not from mutable live owner state.
 
