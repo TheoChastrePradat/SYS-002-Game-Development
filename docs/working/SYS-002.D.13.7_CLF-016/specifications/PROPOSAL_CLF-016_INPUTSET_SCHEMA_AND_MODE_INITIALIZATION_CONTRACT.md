@@ -116,7 +116,13 @@ This shape is a logical proposal, not a commitment to an inline serialization or
 
 The initial-state collections reuse the logical state contracts already present in CombatCheckpoint.StateSnapshot. They are the initial source from which the GENESIS checkpoint projection is validated; they are not a second mutable runtime store.
 
-The initial scheduled-operation records use the existing D.13.1.3 ScheduledOperation shape. Their canonical order must follow the approved scheduler ordering contract. InitialSchedulerState contains scheduler cursors/counters, not a second copy of the scheduled-operation bodies.
+The initial scheduled-operation records use the existing D.13.1.3 ScheduledOperation shape. Their canonical order must follow the approved scheduler ordering contract. InitialSchedulerState contains scheduler cursors/counters, not a second copy of the scheduled-operation bodies. Its pending-operation references are a deterministic projection of InitialScheduledOperations, not a second collection of operation bodies.
+
+The actor/action/effect entries must be complete enough to reconstruct the scheduler's required CombatActorRegistry, CombatActionRegistry and CombatEffectRegistry. In particular, actor entries must preserve combat-scoped ActorId, actor kind, team, owner, source-definition identity, capabilities and initial state; action entries must preserve action identity, actor/owner binding, action kind, origin definition, state and targeting context; effect entries must preserve effect-instance identity, definition, source/owner/target binding, lifetime and tick state. Static definitions and profiles must resolve through the pinned immutable configuration artifact. The exact adapters to the D.13.1–D.13.6 records remain subject to coherence review; these fields are coverage requirements, not a new competing actor/action model.
+
+DeterministicSeed is proposed as an immutable opaque byte sequence. Its allowed length and interpretation are governed by the pinned RngAlgorithmVersion. Recovery reuses the exact seed and never generates a replacement.
+
+All collections, including actor/action/effect registries, initial operations, modifier contributions, snapshots and extension states, use their declared canonical ordering. An empty initial causal queue is represented as an explicit empty collection, not as an absent or inferred value.
 
 ### 3.3 InputSet schema version
 
