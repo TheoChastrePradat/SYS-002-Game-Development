@@ -2,7 +2,7 @@
 ## Audit of owner ATK inheritance, Family Brawl debuff eligibility and Pal snapshots
 
 **Audit ID:** FB-PAL-ATK-AUD-001  
-**Version:** 0.3  
+**Version:** 0.4  
 **Reference date:** 17 December 2026  
 **Target product scope:** SYS-002 V1 — Family Brawl  
 **Source-game scope:** Legend of Mushroom, with region/version qualifiers  
@@ -73,10 +73,17 @@ Two owner-supplied screenshots show the French mode label `Bataille de clans`, a
 
 The owner reports that the replay does not make it practical to distinguish player-originated damage from Pal-originated damage because the numeric overlays overlap. No source-specific tag or legend identifying the attacking actor is visible in the supplied captures.
 
+The owner further confirms that **one Pal can be left equipped**, but doing so does not solve the attribution problem: too many numeric combat indicators remain visible to determine reliably which values belong to the Pal. The proposed single-Pal isolation therefore does not make replay-based hit attribution quantitatively viable.
+
 **Observation ID:** `OBS-FB-UI-001`  
-**Evidence class:** direct evidence of replay presentation and an owner-reported observability limitation.  
-**Supported conclusion:** replay damage numbers can be observed, but the supplied UI does not reliably attribute an individual number to the player or a Pal in dense combat.  
-**Not supported:** any conclusion about the Pal damage formula, owner-ATK inheritance, coefficient eligibility, modifier application or snapshot timing.
+**Evidence class:** direct evidence of replay presentation and owner-reported observability limitation.  
+**Supported conclusion:** replay damage numbers can be observed, but the supplied UI does not reliably attribute an individual number to the player or a Pal in dense combat.
+
+**Observation ID:** `OBS-FB-UI-002`  
+**Evidence class:** owner-reported feasibility constraint for the proposed one-Pal configuration.  
+**Supported conclusion:** reducing the equipped Pals to one still leaves too many overlapping numeric indicators for reliable player-versus-Pal attribution; the proposed replay-only quantitative experiment is not feasible under the described interface conditions.
+
+**Not supported by either observation:** any conclusion about the Pal damage formula, owner-ATK inheritance, coefficient eligibility, modifier application or snapshot timing.
 
 Color identifies the event category reported by the owner (damage versus regeneration); it does not identify the source actor. Temporal proximity between a Pal animation and a displayed number is not sufficient attribution when other attacks or effects overlap.
 
@@ -340,13 +347,15 @@ Represent owner-ATK and Pal/companion-coefficient eligibility as explicit mode-p
 
 **Anti-duplication constraint:** do not apply the same Family Brawl debuff through both owner ATK and the Pal/companion coefficient, or through either path plus a separate Pal-damage penalty, unless controlled evidence demonstrates that the source game intentionally stacks distinct effects.
 
-## 9. Proposed observational protocol
+## 9. Observational protocol and feasibility disposition
 
-The detailed protocol is maintained separately in [PROTOCOL_FAMILY_BRAWL_PAL_ATK_OBSERVATION_DRAFT.md](PROTOCOL_FAMILY_BRAWL_PAL_ATK_OBSERVATION_DRAFT.md), version 0.1. It is a research proposal, not an approved game rule, not an executed test and not a basis for amending the current decision baseline.
+The detailed protocol is maintained separately in [PROTOCOL_FAMILY_BRAWL_PAL_ATK_OBSERVATION_DRAFT.md](PROTOCOL_FAMILY_BRAWL_PAL_ATK_OBSERVATION_DRAFT.md), version 0.2.
 
-The owner-confirmed replay limitation is now a mandatory constraint: a numeric damage event is attributable to a Pal only when its source can be isolated by a distinct Pal action and a non-overlapping impact window. A number that merely appears near a Pal animation remains `probable` or `unassigned`, not confirmed.
+Following the owner's confirmation that even a one-Pal configuration leaves too many overlapping numeric indicators, **replay-only quantitative hit attribution is classified as infeasible** for the current interface. The proposed feasibility pilot and hit-sampling plan are withdrawn; the owner is not asked to perform them.
 
-The first experiment is therefore a **feasibility pilot** to determine whether the current client and a reduced combat loadout produce enough isolated Pal events to support measurement. If not, the replay UI alone cannot resolve the owner-ATK versus Pal-coefficient question; the audit must record the result as inconclusive rather than infer a mechanism from aggregate damage.
+Replays remain usable for qualitative observations of combat flow, visible effects and event timing, provided those observations are not presented as source-attributed damage measurements. A candidate number cannot be classified as a Pal hit solely by proximity to a Pal animation.
+
+A separate Japanese community guide documents both post-battle replay footage and a distinct Battle Report screen, but does not describe a player-versus-Pal damage breakdown. The existence of that screen is therefore only a lead for interface verification, not evidence that it solves the attribution problem.
 
 ## 10. Findings and open questions
 
@@ -361,9 +370,12 @@ The first experiment is therefore a **feasibility pilot** to determine whether t
 - KinokoPost's damage-formula research describes a separate Pal/companion final attack coefficient affected by in-combat buffs, so owner-ATK inheritance and Pal-coefficient modification must be treated as distinct candidate mechanisms.
 - KinokoPost's in-combat ATK research includes consecutive-battle debuffs in the percentage attack-buff layer, but qualifies Family Brawl equivalence as probable rather than verified.
 - The current Android Europe target is owner-reported as `3.0.103.12637`; public metadata corroborates the `3.0.103` version family but not the complete build suffix.
+- Owner-confirmed UI evidence shows that reducing the loadout to one Pal does not make replay damage numbers attributable with sufficient reliability; replay-only quantitative hit measurement is infeasible under the described interface conditions.
+- A Japanese community guide documents a separate Battle Report screen after the replay flow, but the consulted text does not establish that it exposes damage by source actor.
 
 ### 10.2 Open questions
 
+- Does the Battle Report screen available in the owner's European Android client expose a per-source damage breakdown, or only battle outcome/summary information?
 - Does the current Global/European Android client `3.0.103.12637` preserve the Japanese 2025 companion-attack interaction?
 - Does the Family Brawl ATK tier modify the owner-ATK dependency, the Pal/companion final damage coefficient, or both?
 - Is the relevant dependency/coefficient captured at Pal action engagement or at another boundary?
@@ -409,7 +421,10 @@ The next approval must explicitly select an owner-ATK eligibility policy and its
 8. **AAPKs — Android package metadata:** lists Legend of Mushroom `v3.0.103 (424)`, updated 10 October 2026; third-party metadata only and does not verify the owner's full `3.0.103.12637` build string.  
    https://aapks.com/apk/legend-of-mushroom/
 
-**Research status:** Japanese source evidence refined; current European Android behavior, exact calculation path and snapshot timing remain unverified.  
+9. **兼杜いちろう — Guide for Clan Leaders: How to Fight in Clan Brawl (9 March 2024):** documents that completed battles can be replayed and labels separate overall battle, detailed battle and Battle Report screens. The article does not describe a per-source player-versus-Pal damage breakdown; it is a lead for checking the current client's report UI, not proof of such a feature.  
+   https://note.com/ichiro2077/n/n8f3583268378?hl=en
+
+**Research status:** replay-only quantitative hit attribution assessed as infeasible based on owner-reported interface behavior; Battle Report contents remain unverified; current European Android behavior, exact calculation path and snapshot timing remain unresolved.  
 **Owner decision:** pending.  
 **Implementation:** `not_started`.  
 **Tests:** `not_executed`.
