@@ -102,7 +102,7 @@ This does **not** make the Pal the modifier subject or apply the debuff directly
 - the Family Brawl ATK group contributes once through the owner's ATK reference;
 - it is not applied again to the Pal attack-final coefficient, Pal-specific damage multiplier or a separate Pal-damage penalty.
 
-MOD-FB-004 narrowly amends MOD-FB-002 and MOD-FB-003. The capture timing follows the existing D.13.5/D.13.6 engagement snapshot contracts. The immutable owner-stat snapshot reference representation and cache integration are under audit in [FB-PAL-ATK-AUD-002](specifications/AUDIT_OWNER_ATK_SNAPSHOT_CONTRACT_DRAFT.md). Implementation remains `not_started`; tests remain `not_executed`.
+MOD-FB-004 narrowly amends MOD-FB-002 and MOD-FB-003 for functional eligibility. Capture timing follows the existing D.13.5/D.13.6 engagement snapshot contracts, and MOD-FB-005 approves the immutable owner-stat snapshot-reference architecture. The concrete reference schema, revision mapping and cache integration are tracked in [FB-PAL-ATK-TECH-001](specifications/TECHNICAL_SPECIFICATION_PAL_OWNER_ATK_SNAPSHOT_REFERENCE_DRAFT.md). Implementation remains `not_started`; tests remain `not_executed`.
 
 Decision record: [MOD-FB-004 — Pal owner-ATK debuff inheritance](decisions/DECISION_SYS-002.D.13.7_FAMILY_BRAWL_MOD-FB-004_PAL_OWNER_ATK_DEBUFF_INHERITANCE_APPROVED.md).
 
