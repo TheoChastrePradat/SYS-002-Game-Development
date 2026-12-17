@@ -127,7 +127,7 @@ Its scope is:
 
 **CombatId + StatResolutionContext + canonical requested statistic set**
 
-It versions the effective eligible contribution set, including the semantic contribution identities and payload used by the resolver. An identity field is relevant when it affects eligibility, stacking, aggregation, provenance or the resolved result; an incidental runtime identifier is not automatically a cache distinction:
+It versions the effective eligible contribution set and the relevant dependency-state provenance used to evaluate that set. It includes semantic contribution identities and payloads; an identity field is relevant when it affects eligibility, stacking, aggregation, provenance or the resolved result, while an incidental runtime identifier is not automatically a cache distinction:
 
 - active/eligible membership;
 - source, owner and target identity;
@@ -143,7 +143,7 @@ Increment rule:
 
 - Increment once per committed transaction and affected context/statistic scope when the effective eligible set or one of its relevant payload values changes.
 - Do not increment for a modifier that is ineligible in that context.
-- Do not increment merely because a dynamic modifier was reevaluated if its effective contribution payload is unchanged.
+- Do not increment merely because an evaluation was invoked. If the complete dependency-state token changes for an input that is part of the requested result's calculation/provenance, increment the affected set revision even when the resulting magnitude happens to remain equal.
 - Do not increment for a change that cannot affect the requested statistic set.
 - Do not use a revision from one context as a substitute for another context.
 
@@ -174,10 +174,10 @@ Because DependencyIds[] may contain multiple independently changing inputs, the 
 
 After a successful reevaluation:
 
-- update LastEvaluatedStateRevision to the dependency state actually consumed;
+- update LastEvaluatedStateRevision to the complete dependency state actually consumed;
 - compare the new effective payload with the previous payload;
 - increment ModifierRevision only if the effective payload changed;
-- propagate an EligibleModifierSetRevision change only where the changed payload is eligible and relevant.
+- increment EligibleModifierSetRevision for affected contexts when either the effective payload changes or a relevant dependency-state token changes and forms part of the result provenance.
 
 The concrete encoding of a multi-dependency watermark remains an implementation detail.
 
@@ -300,7 +300,7 @@ The proposed mechanism is versioned cache identity. Old cache entries may remain
 | Eligible owner modifier is removed/expired | Increment affected EligibleModifierSetRevision | New owner result required |
 | Eligible modifier becomes ineligible or eligible due to a state change | Increment affected EligibleModifierSetRevision | Context-specific cache entry changes |
 | Dynamic modifier dependency changes and effective magnitude changes | Update LastEvaluatedStateRevision; increment ModifierRevision; increment affected EligibleModifierSetRevision | New result required for affected contexts |
-| Dynamic modifier is reevaluated but effective payload is unchanged | Update LastEvaluatedStateRevision only | No stat cache invalidation required |
+| Dynamic modifier is reevaluated to the same magnitude after a relevant dependency-state change | Update LastEvaluatedStateRevision; keep ModifierRevision unchanged; increment EligibleModifierSetRevision when that dependency token is part of the result provenance | New cache identity preserves the changed source provenance |
 | Family Brawl streak tier changes | Update the affected contribution payload/revision and affected EligibleModifierSetRevision | New owner result required for future actions, including PAL_OWNER_ATTACK_REFERENCE |
 | Action-activation effect changes a requested statistic | Update affected modifier/set revision before snapshot capture | Same action must resolve against the post-activation state |
 | Effect is refreshed without changing current eligible contribution payload | Increment EffectGeneration; no immediate stat revision change | Current stat result remains reusable until the eligible state changes |
@@ -403,7 +403,7 @@ These are documentary acceptance criteria. No implementation or test execution i
 | RVC-004 | An eligible owner modifier is applied | Affected EligibleModifierSetRevision increments |
 | RVC-005 | An eligible owner modifier expires or is removed | Affected EligibleModifierSetRevision increments |
 | RVC-006 | A dynamic modifier's dependencies change its magnitude | LastEvaluatedStateRevision, ModifierRevision and affected set revision update in the defined order |
-| RVC-007 | A dynamic modifier is reevaluated to the same magnitude | Only the dependency watermark changes; no contribution/set revision increment |
+| RVC-007 | A dynamic modifier is reevaluated to the same magnitude after a relevant dependency revision changes | LastEvaluatedStateRevision and the affected EligibleModifierSetRevision change; ModifierRevision remains unchanged |
 | RVC-008 | An effect is refreshed with duration-only replacement | EffectGeneration increments; no unnecessary immediate statistical revision increment |
 | RVC-009 | A refreshed effect reaches its new expiry | Its eligible contribution is removed and the affected set revision increments |
 | RVC-010 | An effect refresh changes effective magnitude | ModifierRevision and affected set revision increment |
