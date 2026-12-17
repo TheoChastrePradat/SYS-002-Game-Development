@@ -3,12 +3,12 @@
 ## Replay observability assessment and alternative evidence route
 
 **Protocol ID:** FB-PAL-ATK-TEST-001  
-**Version:** 0.2  
+**Version:** 0.3  
 **Reference date:** 17 December 2026  
 **Target client:** Legend of Mushroom — Android, Europe, `3.0.103.12637` (owner-reported)  
 **Mode label observed:** `Bataille de clans` (French client; owner identifies this as Family Brawl)  
-**Status:** `replay_only_quantitative_method_infeasible`  
-**Owner confirmation:** replay attribution limitation confirmed; one-Pal reduction does not resolve it  
+**Status:** `in_game_source_attribution_unavailable`  
+**Owner confirmation:** replay attribution limitation confirmed; one-Pal reduction does not resolve it; Battle Report is video-only  
 **Execution status:** `no quantitative replay test executed`  
 **Results:** no source-attributed Pal damage samples
 
@@ -75,27 +75,28 @@ A replay may still be used for qualitative observations of:
 
 Such observations must not be reported as source-attributed damage values.
 
-## 4. External evidence about the Battle Report screen
+## 4. Battle Report functionality — owner-confirmed
 
-A Japanese community guide dated 9 March 2024 documents that completed Clan Brawl battles can be replayed and labels separate overall battle, detailed battle and Battle Report screens. The text does not describe a per-source player-versus-Pal damage breakdown.
+The owner confirms that the post-battle **Battle Report** screen provides only a video replay of the combat. It does not expose a per-source damage breakdown, Pal-specific damage totals or another statistical decomposition that would distinguish player-originated damage from Pal-originated damage.
+
+**Observation ID:** `OBS-FB-UI-003`  
+**Evidence class:** owner-confirmed functionality of the current European Android client.  
+**Disposition:** the Battle Report does not overcome the replay attribution limitation. The in-game report-screen investigation is closed.
+
+A Japanese community guide dated 9 March 2024 documents a Battle Report/replay interface in its historical client context. It does not establish a per-source damage breakdown and does not override the owner's direct confirmation of the current target client.
 
 Source:
 - `[Legend of Mushroom] Guide for Clan Leaders: How to Fight in Clan Brawl`
 - https://note.com/ichiro2077/n/n8f3583268378?hl=en
 
-**Disposition:** the separate Battle Report screen is an unverified interface lead. Its existence must not be treated as evidence that it exposes Pal-specific damage statistics.
+## 5. In-game measurement disposition
 
-## 5. Remaining interface verification
+No additional replay-based hit sampling or Battle Report inspection is requested. Under the currently available interface:
+- replay numbers are visually overlapping and not source-tagged;
+- reducing the loadout to one Pal does not make the numbers attributable;
+- the Battle Report is video-only and supplies no source-specific statistics.
 
-Before designing another in-game measurement, inspect the post-battle **Battle Report** screen available in the owner's European Android client.
-
-The only question to resolve is whether it exposes:
-- damage totals separated by source actor (player versus Pal); or
-- only outcome, participants, combat power, lane results or other aggregate information.
-
-If a per-source damage breakdown is present, preserve a screenshot and record the exact labels and definitions before using it. If it is absent, mark the current game UI as lacking an accessible source-specific damage report for this purpose.
-
-No additional replay-based hit sampling should be attempted unless a new UI feature or independent source-attribution mechanism is identified.
+Therefore **in-game quantitative attribution of player-versus-Pal damage is unavailable** through the tested UI surfaces. This conclusion is scoped to the owner's current European Android client and may be revisited only if a new UI feature or independent source-attribution mechanism is identified.
 
 ## 6. Alternative evidence routes — constraints
 
@@ -128,6 +129,8 @@ No approved SYS-002 decision is amended until the owner reviews the evidence and
 - Replay UI limitation: **owner-confirmed**.
 - One-Pal replay isolation: **owner-confirmed insufficient**.
 - Replay-only quantitative Pal-hit test: **rejected as infeasible**.
+- Battle Report quantitative attribution: **unavailable; video-only**.
+- In-game source-attribution route: **closed for the current UI surfaces**.
 - Battle Report screen source-specific breakdown: **not yet verified**.
 - Documentary research: **in progress**.
 - Owner-ATK pathway: **unresolved**.
