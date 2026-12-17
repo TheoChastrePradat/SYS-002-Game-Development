@@ -2,13 +2,13 @@
 ## Audit of owner ATK inheritance, Family Brawl debuff eligibility and Pal snapshots
 
 **Audit ID:** FB-PAL-ATK-AUD-001  
-**Version:** 1.1  
+**Version:** 1.2  
 **Reference date:** 17 December 2026  
 **Target product scope:** SYS-002 V1 — Family Brawl  
 **Source-game scope:** Legend of Mushroom, with region/version qualifiers  
 **Current target client:** Android, Europe, version `3.0.103.12637` (owner-reported 17 December 2026)  
 **Audit status:** `under_audit`  
-**Owner approval:** `none`  
+**Owner approval:** `EVID-FB-001 approved (source-evidence policy only); mechanic-level arbitration pending`  
 **Implementation:** `not_started`  
 **Tests:** `not_executed`
 
@@ -91,6 +91,20 @@ The owner further confirms that **one Pal can be left equipped**, but doing so d
 
 Color identifies the event category reported by the owner (damage versus regeneration); it does not identify the source actor. Temporal proximity between a Pal animation and a displayed number is not sufficient attribution when other attacks or effects overlap.
 
+
+## 2.5 Owner-approved regional evidence arbitration
+
+The owner approved **EVID-FB-001** on 17 December 2026. When no sufficiently specific first-party Global source is available for a source-game mechanic, the best available first-party official Asian records shall be used as the reference for reconstructing that mechanic.
+
+Application of the policy:
+- China is the primary historical reference for the original Chinese-service chronology.
+- Japan, South Korea, Taiwan and Southeast Asia remain independent regional evidence streams; their records may corroborate or qualify a finding but are not assumed to describe identical implementations.
+- Specific first-party Global evidence takes precedence for claims about Global deployment when it becomes available.
+- Regional conflicts, version differences, mode scope and rollout uncertainty must remain explicit.
+
+**Decision boundary:** EVID-FB-001 approves source selection only. It does not establish Global/European parity and does not amend MOD-FB-001, MOD-FB-002, MOD-FB-003, FB-DEC-04 or FB-DEC-05. In particular, MOD-FB-002 remains authoritative until a separate mechanic-level amendment is explicitly approved.
+
+Decision record: [EVID-FB-001 — Asian official-source fallback policy](../decisions/DECISION_SYS-002.D.13.7_FAMILY_BRAWL_EVID-FB-001_ASIAN_OFFICIAL_SOURCE_FALLBACK_APPROVED.md).
 
 ## 3. Authoritative SYS-002 baseline
 
@@ -510,11 +524,12 @@ The Japanese community guide is retained only as historical evidence that the in
 
 ## 11. Decision and implementation boundary
 
-This audit creates no new owner decision and does not amend MOD-FB-001, MOD-FB-002, MOD-FB-003, FB-DEC-04 or FB-DEC-05.
+EVID-FB-001 is an approved owner decision for evidence selection only. It does not amend MOD-FB-001, MOD-FB-002, MOD-FB-003, FB-DEC-04 or FB-DEC-05.
 
-The next approval must explicitly select an owner-ATK eligibility policy and its snapshot boundary. Until then:
-- the existing approved SYS-002 decisions remain authoritative;
-- this audit's source-game interpretation remains a research finding;
+The next mechanic-level approval must explicitly select an owner-ATK eligibility policy and its snapshot boundary. Until then:
+- the existing approved SYS-002 mechanic decisions remain authoritative;
+- Asian official source records are the best available source-game reference when specific Global first-party evidence is unavailable, under EVID-FB-001;
+- this source-game evidence does not establish Global/European parity;
 - no new modifier group or snapshot field is approved;
 - implementation remains `not_started`;
 - tests remain `not_executed`;
@@ -577,6 +592,7 @@ The next approval must explicitly select an owner-ATK eligibility policy and its
     https://gm-db.com/kinoden_jp/30490
 
 **Research status:** in-game source-attribution routes assessed as unavailable; China has first-party evidence for the 2023 companion/debuff interaction, the 22 November 2024 owner-ATK linkage and the 3 January 2025 removal of the separate companion-damage reduction. Japan has secondary update records for owner-ATK linkage (14 January 2025) and removal (23 January 2025), plus an official App Store record corroborating removal on 14 February. South Korea, Taiwan, Southeast Asia and Global have version chronology but no mechanic-level confirmation located in this pass. Current European behavior, exact regional rollout dates, calculation path and snapshot timing remain unresolved.  
-**Owner decision:** pending.  
+**Evidence policy:** EVID-FB-001 approved.  
+**Mechanic-level owner decision:** pending.  
 **Implementation:** `not_started`.  
 **Tests:** `not_executed`.
