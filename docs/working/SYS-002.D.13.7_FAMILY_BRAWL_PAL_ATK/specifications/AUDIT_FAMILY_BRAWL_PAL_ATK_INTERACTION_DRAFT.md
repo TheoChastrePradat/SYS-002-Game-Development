@@ -2,7 +2,7 @@
 ## Audit of owner ATK inheritance, Family Brawl debuff eligibility and Pal snapshots
 
 **Audit ID:** FB-PAL-ATK-AUD-001  
-**Version:** 0.9  
+**Version:** 1.0  
 **Reference date:** 17 December 2026  
 **Target product scope:** SYS-002 V1 — Family Brawl  
 **Source-game scope:** Legend of Mushroom, with region/version qualifiers  
@@ -258,7 +258,21 @@ Source: [4399 official announcement — 10 January 2025 update](https://bbs.4399
 
 **Combined historical reading:** the Chinese official record documents (a) an explicit companion-damage interaction with the consecutive-win debuff in November 2023; (b) by 22 November 2024, companion damage responding to changes in the protagonist's ATK; and (c) removal of the separate debuff-caused companion-damage reduction effective after the 3 January 2025 hot update. The 10 January 2025 announcement retrospectively confirms that a previous balance adjustment had introduced the ATK linkage, but does not explicitly identify the 22 November announcement as that exact adjustment. This sequence is consistent with the system moving toward owner in-combat ATK dependency while removing an additional companion-damage penalty. The notices do not expose enough implementation detail to prove the exact calculation path or whether the debuff remains effective solely through the owner-ATK dependency.
 
-### 4.2 Japanese update summary for the 23 January 2025 maintenance
+### 4.2 Japanese owner-ATK linkage — 14 January 2025 update record
+
+A GameDB update summary dated 14 January 2025 for the Japanese service reports the following under "Other adjustments":
+
+> 戦闘中の仲間ダメージは、キャラの攻撃変化に影響されます。
+
+Translation: “During combat, companion damage is affected by changes in the character's ATK.”
+
+**Evidence class:** secondary Japanese update summary; the page reports the 14 January maintenance but is not a first-party publisher notice.  
+**Supported conclusion:** by the Japanese 14 January 2025 update record, companion damage was documented as responding to changes in the character's ATK. This is the earliest Japanese update record located so far for the owner-ATK linkage.  
+**Limit:** the source does not reveal the exact internal calculation path, and the 23 January summary's phrase "previous battle-balance adjustment" does not explicitly identify the 14 January update as that adjustment. Treat the connection as consistent, not proven.
+
+Source: [攻略DB — 14 January 2025 Japanese update summary](https://gm-db.com/kinoden_jp/30490).
+
+### 4.3 Japanese update summary for the 23 January 2025 maintenance
 
 A GameDB summary published on 22 January 2025 for the 23 January maintenance states:
 
@@ -273,7 +287,7 @@ Important precision:
 
 Source: [攻略DB — 1/23 maintenance summary, published 22 January 2025](https://gm-db.com/kinoden_jp/31119).
 
-### 4.3 Japanese App Store version 2.0.34
+### 4.4 Japanese App Store version 2.0.34
 
 The Japanese App Store release history for version 2.0.34, dated 14 February 2025, independently records removal of the debuff-caused Pal-damage reduction effect in Mushroom Parking and Family Brawl.
 
@@ -281,7 +295,7 @@ This is a first-party platform release-note record for the Japanese client. It c
 
 Source: [Japanese App Store — Legend of Mushroom version history](https://apps.apple.com/jp/app/id6473767344).
 
-### 4.4 Community damage-formula research
+### 4.5 Community damage-formula research
 
 KinokoPost's damage-formula research, initially published 20 January 2025 and updated 2 July 2025, documents the following base-damage structure for most attack types:
 
@@ -298,7 +312,7 @@ This gives the audit a three-layer calculation model rather than a binary owner-
 
 Source: [KinokoPost — Legend of Mushroom damage formula](https://kinoko-wiki.com/post/2025/01/20/1963/).
 
-### 4.5 In-combat ATK formula research
+### 4.6 In-combat ATK formula research
 
 KinokoPost's in-combat ATK formula article (published 11 January 2025; updated 15 January and 10 May 2025) classifies percentage buffs/debuffs—including consecutive-battle debuffs—as a category aggregated into the in-combat ATK calculation. It distinguishes these percentage effects from separate additive attack adjustments.
 
@@ -306,7 +320,7 @@ The author states that the calculation was verified in Mushroom Parking and was 
 
 Source: [KinokoPost — in-combat ATK formula](https://kinoko-wiki.com/post/2025/01/11/1865/).
 
-### 4.6 Other Pal attribute synchronization
+### 4.7 Other Pal attribute synchronization
 
 Theria Games' 4 September 2024 update summary says that Pal attributes synchronize with the player's Skill DMG, Skill Crit Rate, Skill Crit DMG and Boss DMG attributes when battle starts.
 
@@ -314,7 +328,7 @@ ATK is not listed in that particular synchronization statement. This omission mu
 
 Source: [Theria Games — update/leak compilation](https://theriagames.com/legend-of-mushroom/guides/leaks).
 
-### 4.7 Regional deployment evidence matrix
+### 4.8 Regional deployment evidence matrix
 
 This matrix separates evidence about a mechanic from evidence that an app version was published. It records public evidence located during this research pass; it is not a complete archive of every server-side deployment.
 
@@ -323,7 +337,7 @@ This matrix separates evidence about a mechanic from evidence that an app versio
 | Region / service | Dated evidence located | What it establishes | What remains unproven |
 |---|---|---|---|
 | **China** | 17 Nov 2023 maintenance (recapped 20 Nov); 22 Nov 2024 update; 3 Jan 2025 hot update, described in the 9 Jan 2025 announcement | First-party Chinese records document the consecutive-win debuff affecting companion damage, companion damage responding to protagonist ATK changes, and later removal of the separate debuff-caused companion-damage reduction in Mushroom Parking and Clan Brawl. | Exact internal calculation path; whether 22 Nov 2024 was the first deployment of owner-ATK linkage. |
-| **Japan** | GameDB summary published 22 Jan 2025 for a 23 Jan maintenance; Japanese App Store version 2.0.34 dated 14 Feb 2025 | The secondary January summary reports the owner-ATK linkage and removal of the separate companion-damage reduction in Mushroom Parking and Family Brawl. The Japanese App Store release note independently records the removal. | Exact server-side effective date; exact introduction date of owner-ATK linkage; whether the January summary's planned maintenance and the February store release correspond to the same deployment stage. |
+| **Japan** | GameDB update summary dated 14 Jan 2025 documents companion damage responding to character ATK changes; another GameDB summary published 22 Jan reports a 23 Jan maintenance removing the separate reduction; Japanese App Store version 2.0.34 dated 14 Feb 2025 also records the removal. | The earliest Japanese update record located documents owner-ATK linkage on 14 Jan. The 23 Jan summary describes a previous ATK-linkage adjustment and the removal of the separate companion-damage reduction; the App Store record later corroborates the removal. | The 14 Jan source is secondary; the 23 Jan summary does not explicitly identify the 14 Jan adjustment as its antecedent; exact server-side effective date of the removal remains unproven. |
 | **South Korea** | Korean App Store history: 2.0.40 (2 Jan 2025), 2.0.41 (17 Jan), 2.0.42 (26 Jan; Snowland Crisis family content) | Establishes a dated client-release sequence around the Chinese/Japanese changes. | The listed release notes do not mention the Pal owner-ATK interaction or the debuff-caused Pal-damage reduction. No direct mechanic confirmation located. |
 | **Taiwan** | Taiwan App Store history: 2.0.23 (20 Dec 2024), 2.0.24 (21 Jan 2025; Frozen Wonderland version) | Establishes a dated client-release sequence. | The listed release notes do not mention either Pal mechanic. No direct mechanic confirmation located. |
 | **Southeast Asia** | SEA App Store history: 2.0.21 (31 Dec 2024), 2.0.22 (26 Jan 2025; generic performance optimization) | Establishes a dated client-release sequence. | The listed release notes do not mention either Pal mechanic. No direct mechanic confirmation located. |
@@ -336,7 +350,7 @@ This matrix separates evidence about a mechanic from evidence that an app versio
 - Global/Europe currently has no direct public mechanic-level confirmation in the sources reviewed.
 - These gaps are **unknown**, not evidence that a region did not receive the change.
 
-### 4.8 Current Global/European applicability
+### 4.9 Current Global/European applicability
 The target client for this work package is Android Europe `3.0.103.12637`, reported by the owner on 17 December 2026. This identifies the compatibility target but does not resolve the interaction.
 
 The regional matrix above shows that Chinese and Japanese evidence cannot establish Global deployment. The Global-facing Theria Games digest is a third-party source and is not a complete or first-party record of combat-rule rollout. The official Android store listing confirms the product and distribution channel but does not publish a readable historical, version-specific Family Brawl rule changelog.
@@ -470,7 +484,7 @@ The Japanese community guide is retained only as historical evidence that the in
 - A 20 November 2023 4399 official game-news recap independently presents the 17 November update record and repeats the consecutive-win/companion-damage interaction; it corroborates the publication record but is not a separate gameplay experiment.
 - `CHN-FB-002`: a 22 November 2024 Chinese official update explicitly documents companion damage responding to changes in the protagonist's ATK. A 10 January 2025 announcement retrospectively confirms a previous ATK-linkage adjustment, but does not explicitly identify the November announcement as that adjustment.
 - `CHN-FB-003`: the 10 January 2025 Chinese official update confirms that the separate debuff-caused companion-damage reduction in Mushroom Parking and Clan Brawl was removed, effective after the 3 January 2025 hot update.
-- A January 2025 Japanese update summary independently describes the owner in-combat ATK linkage and removal of the separate companion-damage reduction in Family Brawl and Mushroom Parking.
+- A 14 January 2025 Japanese GameDB update summary documents companion damage responding to character ATK changes; a separate 23 January update summary reports removal of the debuff-caused companion-damage reduction in Family Brawl and Mushroom Parking. Both are secondary summaries, while the Japanese App Store 2.0.34 release note later corroborates the removal.
 - Japanese App Store version 2.0.34 independently confirms removal of the separate companion-damage reduction effect.
 - KinokoPost's damage formula distinguishes attacker ATK, the attack-final coefficient for companion damage, and a Pal-specific damage multiplier; the sources support treating these as three separate terms. The Family Brawl streak debuff is most directly linked to the in-content ATK term; no source reviewed proves that it also modifies the other two.
 - KinokoPost's in-combat ATK research includes consecutive-battle debuffs in the percentage attack-buff layer, but qualifies Family Brawl equivalence as probable rather than verified.
@@ -485,6 +499,7 @@ The Japanese community guide is retained only as historical evidence that the in
 ### 10.2 Open questions
 
 - Does the current Global/European Android client `3.0.103.12637` preserve the owner-ATK interaction documented in the Chinese/Japanese 2025 records?
+- Does the Japanese 23 January 2025 note's reference to a previous ATK-linkage adjustment refer specifically to the 14 January 2025 update record, or was the change introduced earlier?
 - What were the exact effective dates and client/server versions for the Japanese, South Korean, Taiwanese and Southeast Asian deployments, if the changes reached those services?
 - After the January 2025 Chinese change, does the consecutive-win debuff continue to affect Pal damage only through the owner's in-combat ATK dependency, or was its effect on companion damage fully removed?
 - Is there evidence that the Family Brawl ATK tier additionally modifies the Pal attack-final coefficient or Pal-specific damage multiplier?
@@ -558,7 +573,10 @@ The next approval must explicitly select an owner-ATK eligibility policy and its
 17. **Theria Games — Global-facing update/leak digest, 24 January 2025 section:** documents a contemporaneous Global-facing content/optimization update, but the material located does not explicitly confirm the Pal owner-ATK interaction or removal of the separate debuff-caused Pal-damage reduction. Third-party digest; absence is not proof of non-deployment.  
     https://theriagames.com/legend-of-mushroom/guides/leaks
 
-**Research status:** in-game source-attribution routes assessed as unavailable; Chinese first-party records establish the 2023 companion/debuff interaction, the 22 November 2024 owner-ATK linkage and the 3 January 2025 removal of the separate companion-damage reduction; Japan has corroborating 2025 removal evidence; South Korea, Taiwan, Southeast Asia and Global have version chronology but no mechanic-level confirmation located in this pass. Current European behavior, exact regional rollout dates, calculation path and snapshot timing remain unresolved.  
+18. **攻略DB — Japanese 14 January 2025 update summary:** reports `戦闘中の仲間ダメージは、キャラの攻撃変化に影響されます` (“during combat, companion damage is affected by changes in the character's ATK”). Secondary update summary; earliest Japanese record located for this owner-ATK linkage, not proof of the exact first deployment.  
+    https://gm-db.com/kinoden_jp/30490
+
+**Research status:** in-game source-attribution routes assessed as unavailable; China has first-party evidence for the 2023 companion/debuff interaction, the 22 November 2024 owner-ATK linkage and the 3 January 2025 removal of the separate companion-damage reduction. Japan has secondary update records for owner-ATK linkage (14 January 2025) and removal (23 January 2025), plus an official App Store record corroborating removal on 14 February. South Korea, Taiwan, Southeast Asia and Global have version chronology but no mechanic-level confirmation located in this pass. Current European behavior, exact regional rollout dates, calculation path and snapshot timing remain unresolved.  
 **Owner decision:** pending.  
 **Implementation:** `not_started`.  
 **Tests:** `not_executed`.
