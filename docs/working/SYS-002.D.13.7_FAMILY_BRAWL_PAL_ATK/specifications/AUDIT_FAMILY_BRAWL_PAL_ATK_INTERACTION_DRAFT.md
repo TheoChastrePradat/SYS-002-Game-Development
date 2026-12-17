@@ -2,13 +2,13 @@
 ## Audit of owner ATK inheritance, Family Brawl debuff eligibility and Pal snapshots
 
 **Audit ID:** FB-PAL-ATK-AUD-001  
-**Version:** 1.4  
+**Version:** 1.5  
 **Reference date:** 17 December 2026  
 **Target product scope:** SYS-002 V1 — Family Brawl  
 **Source-game scope:** Legend of Mushroom, with region/version qualifiers  
 **Current target client:** Android, Europe, version `3.0.103.12637` (owner-reported 17 December 2026)  
 **Audit status:** `under_audit`  
-**Owner approval:** `EVID-FB-001 approved (source-evidence policy only); mechanic-level arbitration pending`  
+**Owner approval:** `EVID-FB-001 approved; MOD-FB-004 approved for functional owner-ATK inheritance; snapshot/cache specification pending`  
 **Implementation:** `not_started`  
 **Tests:** `not_executed`
 
@@ -450,46 +450,41 @@ The Japanese in-combat ATK research classifies consecutive-battle debuffs within
 
 ## 6. Identified SYS-002 divergence
 
-The current SYS-002 decisions explicitly:
-- exclude `FAMILY_BRAWL_ATTACK_DEBUFF` from direct Pal-originated action-source eligibility; and
-- exclude `FAMILY_BRAWL_ATTACK_DEBUFF` from `PAL_OWNER_ATTACK_REFERENCE`.
+Before MOD-FB-004, MOD-FB-002/003 excluded `FAMILY_BRAWL_ATTACK_DEBUFF` both from direct Pal-source eligibility and from `PAL_OWNER_ATTACK_REFERENCE`.
 
-The source-game evidence now supports a more precise comparison:
-- the Japanese update wording indicates that companion attacks respond to the character's in-content ATK changes;
-- the best-supported reading is therefore an indirect owner-ATK dependency;
-- the separate Pal/companion attack-final coefficient and Pal-specific damage multiplier exist as additional formula factors, but no evidence currently shows that this Family Brawl ATK debuff is applied to either factor.
+The owner has now approved MOD-FB-004, which narrowly amends the second exclusion. The normative SYS-002 rule is now:
+- the participating player's own eligible attacks receive the Family Brawl ATK reduction;
+- Pal-originated attacks do not receive the modifier directly as a Pal-source modifier;
+- the owner's ATK dependency consumed by Pal damage includes the Family Brawl ATK reduction through `PAL_OWNER_ATTACK_REFERENCE`;
+- the Family Brawl ATK reduction is not applied again to the Pal attack-final coefficient, Pal-specific damage multiplier or a separate Pal-damage penalty.
 
-Therefore the current SYS-002 behavior remains:
-- the player character's own eligible attacks receive the Family Brawl ATK reduction;
-- Pal-originated attacks do not receive the modifier directly;
-- the owner-ATK dependency consumed by Pal damage excludes the Family Brawl ATK reduction;
-- explicit eligibility for the separate Pal attack-final coefficient and Pal-specific damage multiplier remains unspecified in the current audit baseline.
+The source-game evidence provides the rationale for this choice: Japanese update wording indicates that companion attacks respond to the character's in-content ATK changes, and the historical Japanese in-game hint explicitly lists an ATK reduction in Family Brawl. The Chinese official chronology independently documents companion damage responding to protagonist ATK changes, although the January 2024 Family Brawl notice does not enumerate the attenuated attributes.
 
-A **potential source-game divergence is now specifically identified at the owner-ATK dependency**, rather than being treated as an equally supported choice between owner ATK and Pal coefficient. It remains unverified for the current European Android build.
+MOD-FB-004 approves the functional owner-ATK eligibility rule for SYS-002. It does not establish current Global/European source-game parity and does not resolve the owner-ATK snapshot or cache boundary.
 
 ## 7. Snapshot and temporal integration questions
 
-The source evidence does not settle the following engineering questions:
+The owner-approved MOD-FB-004 resolves functional eligibility but deliberately does not choose the owner-ATK capture boundary. The source evidence does not settle the following engineering questions:
 
 1. Is the owner-ATK dependency read once when the combat instance is initialized, once when the Pal action is engaged, dynamically at impact, or at another defined boundary?
 2. If the owner receives an ATK buff/debuff during a duel, which subsequent Pal actions use the changed owner-ATK value?
 3. If a Pal action is already engaged but its impact is delayed, must it retain the owner-ATK value captured at engagement?
 4. Is the owner-ATK dependency embedded in the Pal's `OffensiveSnapshot`, referenced by immutable snapshot identity, or supplied as a separate versioned dependency?
 5. Does the current D.13.6 Pal snapshot include the owner-ATK dependency required by the chapter 09 damage formula, or is that dependency still underspecified?
-6. If the Family Brawl ATK group becomes eligible for `PAL_OWNER_ATTACK_REFERENCE`, how do we guarantee it is applied exactly once and never duplicated as a separate Pal-damage reduction?
+6. How do we guarantee that the approved `PAL_OWNER_ATTACK_REFERENCE` contribution is applied exactly once and never duplicated as a separate Pal-damage reduction?
 7. How do modifier cache keys and invalidation account for a changed owner-ATK eligibility context without mutating existing Pal snapshots?
 
 The 12 July 2024 Chinese official notice documents battle-start synchronization for four named Pal attributes but does not name ATK. The 22 November 2024 notice documents the owner-ATK dependency without stating when it is captured. Therefore, a battle-start snapshot for owner ATK must not be inferred from the four-attribute synchronization list.
 
-A candidate source-faithful model would resolve the owner-ATK dependency at each Pal action's engagement and include the resolved value in that action's immutable offensive snapshot. This is only a candidate for analysis; it is not approved by this audit.
+Resolving the owner-ATK dependency at each Pal action's engagement and including it in that action's immutable offensive snapshot remains one candidate integration model. MOD-FB-004 does not approve this timing or representation; it requires a separate snapshot/cache specification before implementation.
 
-## 8. Design alternatives for owner arbitration
+## 8. Owner arbitration — MOD-FB-004
 
-No option is selected in this draft.
+The owner selected **Option B — Source-faithful owner-ATK application** on 17 December 2026 for its functional eligibility rule. This selection is recorded normatively in [MOD-FB-004](../decisions/DECISION_SYS-002.D.13.7_FAMILY_BRAWL_MOD-FB-004_PAL_OWNER_ATK_DEBUFF_INHERITANCE_APPROVED.md). The snapshot/cache boundary remains open and is not included in the approval.
 
-### Option A — Preserve current exclusions and explicitly exclude the Pal coefficient
+### Option A — Preserve current exclusions and explicitly exclude the Pal coefficient — rejected
 
-Keep the existing owner-reference exclusion and define that the Family Brawl ATK group is also ineligible for any separate Pal/companion final damage coefficient.
+This option would keep the owner-reference exclusion and define that the Family Brawl ATK group is also ineligible for any separate Pal/companion final damage coefficient. The owner did not select this option.
 
 - Player-originated attacks receive the debuff.
 - Pal-originated attacks remain excluded.
@@ -500,28 +495,29 @@ Keep the existing owner-reference exclusion and define that the Family Brawl ATK
 **Advantages:** preserves the current owner-reference rule and closes the currently underspecified coefficient eligibility.  
 **Trade-off:** may differ from the historical Japanese source-game behavior.
 
-### Option B — Source-faithful owner-ATK application
+### Option B — Source-faithful owner-ATK application — approved for functional eligibility
 
-Amend MOD-FB-002/003 so that:
+MOD-FB-004 approves the following functional rules:
 - the Family Brawl ATK group remains ineligible as a direct Pal-source modifier;
-- the group becomes eligible in the owner's ATK dependency consumed by Pal damage;
+- the group is eligible in the owner's ATK dependency consumed by Pal damage through `PAL_OWNER_ATTACK_REFERENCE`;
 - the separate Pal-specific damage-reduction effect remains absent;
-- the owner-ATK value is resolved and captured at a formally specified Pal action snapshot boundary;
-- the separate Pal/companion coefficient is not independently debuffed by the same group unless separately evidenced.
+- the separate Pal/companion coefficient and Pal-specific damage multiplier are not independently debuffed by the same group;
+- the same ATK reduction is applied exactly once through the owner-ATK dependency.
 
-**Advantages:** matches one plausible interpretation of the Chinese/Japanese update wording without applying the same debuff twice.  
-**Trade-off:** requires explicit amendment and a precise snapshot/cache contract; the source calculation path and current Global/European behavior remain unverified.
+The exact owner-ATK capture boundary, immutable snapshot representation and cache integration remain pending a separate technical specification. They are not approved by MOD-FB-004.
 
-### Option C — Independent Pal-coefficient debuff (non-source-faithful extension)
+**Rationale:** this follows the best-supported historical owner-ATK interpretation without applying the same debuff twice. Current Global/European source-game parity remains unverified.
 
-Keep `FAMILY_BRAWL_ATTACK_DEBUFF` ineligible for `PAL_OWNER_ATTACK_REFERENCE`, but deliberately apply it to the Pal/companion attack-final coefficient.
+### Option C — Independent Pal-coefficient debuff (non-source-faithful extension) — not approved
+
+This option would keep `FAMILY_BRAWL_ATTACK_DEBUFF` ineligible for `PAL_OWNER_ATTACK_REFERENCE`, but deliberately apply it to the Pal/companion attack-final coefficient. The owner did not approve this option.
 
 **Advantages:** offers a distinct SYS-002 balance choice if the design intentionally wants to debuff the Pal damage channel independently of owner ATK.  
 **Trade-off:** this is **not supported as source-faithful behavior** by the evidence reviewed. The existence of a separate Pal coefficient does not prove that the Family Brawl ATK debuff modifies it. It would require an explicit design rationale and a new eligibility rule.
 
-### Option D — Explicitly versioned mode policy
+### Option D — Explicitly versioned mode policy — not selected
 
-Represent owner-ATK and Pal/companion-coefficient eligibility as explicit mode-policy choices, allowing source-faithful and SYS-002-balance profiles.
+This option would represent owner-ATK and Pal/companion-coefficient eligibility as explicit mode-policy choices, allowing source-faithful and SYS-002-balance profiles. The owner did not select this additional policy/versioning layer.
 
 **Advantages:** makes divergence configurable and explicit.  
 **Trade-off:** introduces policy/versioning complexity and is unjustified unless the product genuinely requires multiple balance profiles.
@@ -547,7 +543,7 @@ The Japanese community guide is retained only as historical evidence that the in
 - The SYS-002 chapter 09 model uses owner final ATK as a dependency in the Pal base-damage formula.
 - D.13.5 requires offensive snapshots to be immutable after action engagement.
 - D.13.6 gives Pal actions their own offensive snapshots and preserves the distinction between Pal source and owner.
-- MOD-FB-002/003 explicitly exclude the Family Brawl ATK group from the owner-ATK reference used by Pal damage.
+- The original MOD-FB-002/003 baseline excluded the Family Brawl ATK group from the Pal owner-ATK reference; MOD-FB-004 now explicitly supersedes that narrow exclusion and approves the group in `PAL_OWNER_ATTACK_REFERENCE`.
 - `CHN-FB-001`: a 17 November 2023 Chinese official update explicitly states that in-combat companion damage is affected by the consecutive-win battle debuff; the calculation path and the exact mode scope are not specified by that bullet.
 - A 20 November 2023 4399 official game-news recap independently presents the 17 November update record and repeats the consecutive-win/companion-damage interaction; it corroborates the publication record but is not a separate gameplay experiment.
 - `CHN-FB-002`: a 22 November 2024 Chinese official update explicitly documents companion damage responding to changes in the protagonist's ATK. A 10 January 2025 announcement retrospectively confirms a previous ATK-linkage adjustment, but does not explicitly identify the November announcement as that adjustment.
@@ -563,7 +559,7 @@ The Japanese community guide is retained only as historical evidence that the in
 - Owner-confirmed UI evidence shows that reducing the loadout to one Pal does not make replay damage numbers attributable with sufficient reliability; replay-only quantitative hit measurement is infeasible under the described interface conditions.
 - The owner confirms that the Battle Report screen only replays the combat video and provides no per-source damage statistics; the current-client report-screen lead is closed.
 - KinokoPost's published formula distinguishes attacker ATK, a separate attack-final coefficient for companion damage, and a Pal-specific damage multiplier; these are three distinct calculation layers.
-- The combined Chinese/Japanese update history is most consistent with companion attacks using the character's in-content ATK while the separate debuff-caused companion-damage attenuation was removed. If the Family Brawl streak tier changes that same owner ATK, Pal damage likely remains indirectly affected; the official record does not explicitly prove this exact linkage after 3 January 2025. No source establishes that the streak debuff also modifies the Pal attack-final coefficient or Pal-specific multiplier.
+- The combined Chinese/Japanese update history is most consistent with companion attacks using the character's in-content ATK while the separate debuff-caused companion-damage attenuation was removed. The precise post-3 January 2025 source-game linkage remains qualified; SYS-002 has nevertheless adopted indirect owner-ATK inheritance as its functional design rule through MOD-FB-004. No source establishes that the streak debuff also modifies the Pal attack-final coefficient or Pal-specific multiplier.
 - The regional release-history comparison provides dated version chronology for South Korea, Taiwan and Southeast Asia around January 2025, but those store records do not mention the Pal owner-ATK interaction or debuff-caused Pal-damage reduction; they are not mechanic-level confirmation.
 - No first-party Global/European source located in this pass confirms deployment of the Chinese/Japanese interaction to the current Android Europe target `3.0.103.12637`.
 
@@ -575,20 +571,20 @@ The Japanese community guide is retained only as historical evidence that the in
 - What were the exact effective dates and client/server versions for the Japanese, South Korean, Taiwanese and Southeast Asian deployments, if the changes reached those services?
 - Does the Family Brawl consecutive-win tier's ATK component specifically alter the owner in-content ATK value consumed by Pal damage after the separate debuff-caused companion-damage attenuation was removed on 3 January 2025? The 26 January 2024 official note confirms attribute attenuation but does not name the attributes.
 - Is there evidence that the Family Brawl ATK tier additionally modifies the Pal attack-final coefficient or Pal-specific damage multiplier?
-- Is the owner-ATK dependency captured at Pal action engagement or at another boundary?
+- At which boundary is the approved owner-ATK dependency captured for a Pal action, and how is it represented or referenced by the immutable Pal `OffensiveSnapshot`?
 - Does the D.13.6 Pal snapshot formally include the owner-ATK dependency, the Pal attack-final coefficient and the Pal-specific damage multiplier as distinct snapshot inputs?
-- Does SYS-002 intentionally exclude the streak debuff from the owner-ATK dependency, or should MOD-FB-002/003 be amended?
-- If amended, what exact contract prevents duplicate application through owner ATK and any separate Pal-damage penalty?
+- What cache identity and invalidation contract ensures the owner-ATK reference is distinct from `PLAYER_OFFENSE` while preserving already-created immutable Pal snapshots?
 
 ## 11. Decision and implementation boundary
 
-EVID-FB-001 is an approved owner decision for evidence selection only. It does not amend MOD-FB-001, MOD-FB-002, MOD-FB-003, FB-DEC-04 or FB-DEC-05.
+EVID-FB-001 remains the approved evidence-selection policy only. MOD-FB-004 is a separate explicit owner-approved mechanic decision that narrowly amends the owner-ATK eligibility provisions of MOD-FB-002 and MOD-FB-003. All non-conflicting provisions of those decisions remain authoritative; FB-DEC-04 and FB-DEC-05 are unchanged.
 
-The next mechanic-level approval must explicitly select an owner-ATK eligibility policy and its snapshot boundary. Until then:
-- the existing approved SYS-002 mechanic decisions remain authoritative;
-- Asian official source records are the best available source-game reference when specific Global first-party evidence is unavailable, under EVID-FB-001;
+The functional owner-ATK inheritance rule is approved. The owner-ATK snapshot timing, immutable representation and cache integration remain subject to a separate technical specification. Until those contracts are specified and approved:
+- `FAMILY_BRAWL_ATTACK_DEBUFF` is eligible in `PAL_OWNER_ATTACK_REFERENCE`, but remains excluded as a direct Pal-source modifier;
+- the same debuff must not be applied again to Pal coefficients, Pal-specific multipliers or a separate Pal-damage penalty;
+- Asian official source records remain the best available source-game reference when specific Global first-party evidence is unavailable, under EVID-FB-001;
 - this source-game evidence does not establish Global/European parity;
-- no new modifier group or snapshot field is approved;
+- no new modifier group, snapshot field or resolution purpose is approved;
 - implementation remains `not_started`;
 - tests remain `not_executed`;
 - canonical GDD v1.3.0 remains unchanged.
@@ -660,8 +656,8 @@ The next mechanic-level approval must explicitly select an owner-ATK eligibility
     Screenshot: https://assets.st-note.com/img/1709921448136-0fIaWI1Tzd.png?width=1200
 
 
-**Research status:** in-game source-attribution routes assessed as unavailable; China has first-party evidence for a Family Brawl-specific consecutive-win attribute debuff (26 January 2024), battle-start synchronization of four named Pal attributes (12 July 2024), owner-ATK linkage (22 November 2024) and removal of the debuff-caused companion-damage attenuation effective after 3 January 2025. The 26 January notice does not enumerate the attenuated attributes; the July sync list does not name ATK. Japan has a 9 March 2024 in-game hint screenshot reproduced by a player guide that explicitly shows Family Brawl ATK/DEF tiers, plus secondary 2025 update records for owner-ATK linkage and removal and an official App Store record corroborating removal. South Korea, Taiwan, Southeast Asia and Global have version chronology but no mechanic-level confirmation located in this pass. The likely indirect owner-ATK effect, current European behavior, exact regional rollout dates, calculation path and snapshot timing remain unresolved.  
+**Research status:** in-game source-attribution routes assessed as unavailable; China has first-party evidence for a Family Brawl-specific consecutive-win attribute debuff (26 January 2024), battle-start synchronization of four named Pal attributes (12 July 2024), owner-ATK linkage (22 November 2024) and removal of the debuff-caused companion-damage attenuation effective after 3 January 2025. The 26 January notice does not enumerate the attenuated attributes; the July sync list does not name ATK. Japan has a 9 March 2024 in-game hint screenshot reproduced by a player guide that explicitly shows Family Brawl ATK/DEF tiers, plus secondary 2025 update records for owner-ATK linkage and removal and an official App Store record corroborating removal. South Korea, Taiwan, Southeast Asia and Global have version chronology but no mechanic-level confirmation located in this pass. SYS-002 functional owner-ATK inheritance is approved by MOD-FB-004; current European source-game behavior, exact regional rollout dates, source-game calculation path and SYS-002 snapshot timing remain unresolved.  
 **Evidence policy:** EVID-FB-001 approved.  
-**Mechanic-level owner decision:** pending.  
+**Mechanic-level owner decision:** MOD-FB-004 functional owner-ATK inheritance approved; snapshot/cache specification pending.  
 **Implementation:** `not_started`.  
 **Tests:** `not_executed`.
