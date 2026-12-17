@@ -4,11 +4,12 @@
 **Decision ID:** MOD-FB-004  
 **Status:** approved  
 **Owner approval:** 16 December 2026  
+**Lifecycle extension:** FB-DEC-07 approved 17 December 2026  
 **Normative decision record:** `decisions/DECISION_SYS-002.D.13.7_CLF-016_MOD_FB-004_PARTICIPANT_DAILY_STATE_AND_IDEMPOTENT_LANE_TRANSITIONS_APPROVED.md`  
 **Implementation:** not_started  
 **Tests:** not_executed
 
-> The owner approved this proposal in its entirety on 16 December 2026. The linked decision record is the normative source of truth and resolves the proposal's approval status. The explicit follow-up boundaries in Sections 8 and 7 of the decision remain open; approval does not authorize implementation.
+> The owner approved this proposal in its entirety on 16 December 2026. FB-DEC-07 was subsequently approved on 17 December 2026 to define the `READY` → `IN_PROGRESS` first-admission transition, later-duel admission gate and `COMPLETED` admission prohibition. The linked decision records are the normative sources of truth. Explicit follow-up boundaries remain open; approval does not authorize implementation.
 
 ## 1. Objective
 
@@ -49,7 +50,7 @@ FamilyBrawlDailyConfrontation
 └── LifecycleStatus: INITIALIZING | READY | IN_PROGRESS | COMPLETED
 ~~~
 
-The DailyConfrontationId identifies one daily scope. The mode policy/version and participant roster are pinned for that scope. A new daily confrontation receives a new ID; it does not overwrite the previous day's state.
+The DailyConfrontationId identifies one daily scope. The mode policy/version and participant roster are pinned for that scope. A new daily confrontation receives a new ID; it does not overwrite the previous day's state. The lifecycle transition semantics for this record are specified by FB-DEC-07.
 
 ### 3.2 FamilyBrawlParticipantDailyState
 
@@ -96,6 +97,18 @@ This immutable record is the approved idempotency/audit marker that a committed 
 7. Wednesday, Thursday and Friday are represented by distinct DailyConfrontationId values. A new daily scope starts at zero; previous daily records remain unchanged and auditable.
 
 This models reset as creation of a new daily state scope rather than mutation/deletion of the previous day's record.
+
+### 4.1 Daily lifecycle after initialization — FB-DEC-07
+
+- `READY` means all required daily participant-state records are durable and verified, and no duel has yet been admitted.
+- The first duel may be admitted only from `READY`, after its immutable `InputSet`, verified `InputSetHash` and usable `GENESIS` checkpoint are durable.
+- First-combat admission and the transition `READY → IN_PROGRESS` form one logical atomic and idempotent boundary. If the boundary does not succeed, the daily scope remains `READY`.
+- While `IN_PROGRESS`, subsequent eligible duels may be admitted in any of the three lanes. This rule does not prescribe global ordering or interleaving between lanes.
+- A later duel in a lane uses the latest lane queue state whose preceding committed result has been applied.
+- A technical failure after first admission does not revert the daily scope to `READY` and does not itself mutate streaks or queues.
+- `COMPLETED` forbids new duel admissions. The exact completion predicate remains outside FB-DEC-07 and requires separate approval.
+
+The physical persistence and transaction technology remain unspecified. See the normative decision record for FB-DEC-07.
 
 ## 5. Approved exactly-once result transition
 
@@ -152,6 +165,8 @@ For deterministic recovery/recreation, the immutable initial combat input refere
 | FB-STATE-INV-008 | A tier reached by a duel result affects only subsequent CombatInstance creation. |
 | FB-STATE-INV-009 | The daily ModePolicyVersion is pinned; every duel in that daily scope uses a compatible version. |
 | FB-STATE-INV-010 | Daily streak state is not stored as authoritative mutable state in CombatCheckpoint, TerminalStateSnapshot or CombatResult. |
+| FB-STATE-INV-011 | First-combat admission and READY → IN_PROGRESS form one logical atomic and idempotent boundary under FB-DEC-07. |
+| FB-STATE-INV-012 | Subsequent eligible duels are admitted only while IN_PROGRESS; COMPLETED forbids further admissions under FB-DEC-07. |
 
 ## 8. Boundaries and unresolved questions
 
@@ -172,5 +187,6 @@ The durable ParticipantId to per-combat ActorId mapping must be explicitly resol
 
 - FB-DEC-02: ordered survivor queues and winner re-enqueue / loser removal.
 - FB-DEC-04 / FB-DEC-05: participant streak counter, tier replacement, next-duel application and daily reset.
+- FB-DEC-07: daily lifecycle transition, first-combat admission gate and subsequent-duel admission semantics.
 - MOD-FB-001 / MOD-FB-002 / MOD-FB-003: modifier groups, actor/target eligibility, Pal exclusion, contextual stat resolution and snapshot/cache invariants.
 - SYS-002.D.13.7 CLF-016: per-combat checkpoint, immutable terminal snapshot, committed CombatResult, version pinning, deterministic input reference and idempotent commit principles.
