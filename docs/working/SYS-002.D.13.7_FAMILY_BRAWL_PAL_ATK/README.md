@@ -5,10 +5,10 @@
 **Base commit at branch creation:** `11c3aefa39bafa45cd9b28b403e5756ca1ad95e8`  
 **Main advancement since branch creation:** PR #2 and PR #3 merged; `main` is 2 commits ahead of this branch. The intervening changes are confined to repository workflow files; this branch's seven existing files are under `docs/working/` and do not overlap. Final PR mergeability will be checked before integration.  
 **Audit status:** `under_audit`  
-**Audit version:** `1.4`  
-**Observation protocol:** `FB-PAL-ATK-TEST-001 v1.2` (documentary research only; regional provenance enforced)  
+**Audit version:** `1.5`  
+**Observation protocol:** `FB-PAL-ATK-TEST-001 v1.3` (documentary research only; regional provenance enforced)  
 **Current target client:** Android Europe `3.0.103.12637` (owner-reported 17 December 2026)  
-**Owner approval:** `EVID-FB-001 approved (source-evidence policy only); mechanic-level arbitration pending`  
+**Owner approval:** `EVID-FB-001 and MOD-FB-004 approved; owner-ATK snapshot/cache specification pending`  
 **Implementation:** `not_started`  
 **Tests:** `not_executed`
 
@@ -26,7 +26,7 @@ This work package audits the interaction between the Family Brawl consecutive-wi
 
 This branch does not reopen the complete Pal damage formula, Pal critical mechanics, target DEF, Pal scheduling, or all Family Brawl rules. Those topics are considered only where they materially affect the owner-ATK dependency or snapshot boundary.
 
-No approved SYS-002 mechanic decision is amended by this audit. Under owner-approved EVID-FB-001, first-party Asian official records are the source-game reference when sufficiently specific Global first-party evidence is unavailable. This evidence-selection policy does not establish Global parity and does not amend MOD-FB-002 or any other mechanic-level decision.
+This audit's research does not itself amend approved decisions. EVID-FB-001 selects the best available regional source-game evidence but does not amend mechanic rules. MOD-FB-004 is a separate, explicit owner-approved decision that narrowly amends the owner-ATK eligibility clauses in MOD-FB-002 and MOD-FB-003; all non-conflicting provisions remain in force. Neither the research nor MOD-FB-004 establishes current Global/European source-game parity.
 
 ## Baseline decision records
 
@@ -40,11 +40,14 @@ The following already-approved decision records were migrated **without content 
 
 Their original owner-approval dates and status fields are preserved. This migration is not a new approval and does not alter their normative content.
 
+A separate owner-approved amendment, **MOD-FB-004**, was created on this branch on 17 December 2026. It supersedes only the prior exclusion of `FAMILY_BRAWL_ATTACK_DEBUFF` from `PAL_OWNER_ATTACK_REFERENCE`; the direct Pal-source exclusion remains. See the decision record for exact precedence and boundaries.
+
 ## Documents
 
 - [Pal ATK interaction audit](specifications/AUDIT_FAMILY_BRAWL_PAL_ATK_INTERACTION_DRAFT.md)
 - [Replay observation protocol — draft](specifications/PROTOCOL_FAMILY_BRAWL_PAL_ATK_OBSERVATION_DRAFT.md)
 - [EVID-FB-001 — Asian official-source fallback policy](decisions/DECISION_SYS-002.D.13.7_FAMILY_BRAWL_EVID-FB-001_ASIAN_OFFICIAL_SOURCE_FALLBACK_APPROVED.md)
+- [MOD-FB-004 — Pal owner-ATK debuff inheritance](decisions/DECISION_SYS-002.D.13.7_FAMILY_BRAWL_MOD-FB-004_PAL_OWNER_ATK_DEBUFF_INHERITANCE_APPROVED.md)
 - [MOD-FB-001](../SYS-002.D.13.7_CLF-016/decisions/DECISION_SYS-002.D.13.7_CLF-016_MOD_FB-001_INDEPENDENT_MULTIPLICATIVE_GROUPS_APPROVED.md)
 - [MOD-FB-002](../SYS-002.D.13.7_CLF-016/decisions/DECISION_SYS-002.D.13.7_CLF-016_MOD_FB-002_ACTOR_SCOPE_PAL_EXCLUSION_AND_SNAPSHOT_APPROVED.md)
 - [MOD-FB-003](../SYS-002.D.13.7_CLF-016/decisions/DECISION_SYS-002.D.13.7_CLF-016_MOD_FB-003_CONTEXTUAL_STAT_RESOLUTION_APPROVED.md)
@@ -84,6 +87,22 @@ Japanese App Store release note:
 
 **EVID-FB-001 — approved 17 December 2026.** If sufficiently specific first-party Global evidence is unavailable for a mechanic, official Asian records are the best available source-game reference for SYS-002. China is the primary historical reference; Japan, South Korea, Taiwan and Southeast Asia are tracked independently. This policy does not imply Global/European parity and does not amend the existing mechanic-level decisions, including MOD-FB-002.
 
+## Owner-approved mechanic decision — MOD-FB-004
+
+**Status:** approved 17 December 2026.
+
+The Family Brawl consecutive-win ATK debuff is eligible in the Pal owner's `PAL_OWNER_ATTACK_REFERENCE` stat-resolution context. Therefore, Pal damage is indirectly affected through the owner's effective ATK.
+
+This does **not** make the Pal the modifier subject or apply the debuff directly to Pal-originated actions:
+- the Pal remains `ActionSourceActorId`;
+- the owner remains `ActionOwnerActorId`;
+- the Family Brawl ATK group contributes once through the owner's ATK reference;
+- it is not applied again to the Pal attack-final coefficient, Pal-specific damage multiplier or a separate Pal-damage penalty.
+
+MOD-FB-004 narrowly amends MOD-FB-002 and MOD-FB-003. The owner-ATK snapshot boundary, immutable snapshot representation and cache integration remain pending a separate technical specification. Implementation remains `not_started`; tests remain `not_executed`.
+
+Decision record: [MOD-FB-004 — Pal owner-ATK debuff inheritance](decisions/DECISION_SYS-002.D.13.7_FAMILY_BRAWL_MOD-FB-004_PAL_OWNER_ATK_DEBUFF_INHERITANCE_APPROVED.md).
+
 ## Regional evidence status
 
 The audit now contains a region-by-region deployment evidence matrix:
@@ -96,13 +115,13 @@ Store publication dates are not treated as server-side effective dates. Missing 
 
 ## Owner-confirmed replay limitation
 
-The owner confirms that replays display damage (red) and regeneration (green), but overlapping combat numbers do not reliably identify whether a hit came from the player or a Pal. The owner also confirms that even a one-Pal loadout leaves too many numeric indicators for reliable attribution. These are recorded as `OBS-FB-UI-001` and `OBS-FB-UI-002`. Replay-only quantitative Pal-hit measurement is therefore classified as infeasible; replays remain qualitative evidence only. The owner confirms that the Battle Report in the current European client only replays the combat video and provides no source-specific damage statistics. This is recorded as `OBS-FB-UI-003`; the replay and report-screen routes are both closed for quantitative player-versus-Pal damage attribution. The research therefore proceeds through regional update notes and documented formula studies. The Chinese first-party chronology is most consistent with Pal damage using the character's in-content ATK while a separate debuff-caused companion-damage attenuation was removed. A Japanese in-game hint screenshot reproduced by a player guide explicitly shows that the historical Japanese Family Brawl streak debuff reduces both ATK and DEF (30/50/80/99% at 3/5/7/10+ wins). This strengthens the interpretation that Pal damage can remain indirectly affected through owner ATK after removal of the separate Pal-damage attenuation. However, the Chinese official January 2024 notice does not name the attenuated attributes, and the Japanese screenshot does not prove identical Chinese values or current Global behavior. The exact post-3 January linkage and snapshot boundary remain unresolved. The damage formula distinguishes attacker ATK, the Pal/companion attack-final coefficient and the Pal-specific damage multiplier as separate terms; the current European build's exact behavior remains unverified.
+The owner confirms that replays display damage (red) and regeneration (green), but overlapping combat numbers do not reliably identify whether a hit came from the player or a Pal. The owner also confirms that even a one-Pal loadout leaves too many numeric indicators for reliable attribution. These are recorded as `OBS-FB-UI-001` and `OBS-FB-UI-002`. Replay-only quantitative Pal-hit measurement is therefore classified as infeasible; replays remain qualitative evidence only. The owner confirms that the Battle Report in the current European client only replays the combat video and provides no source-specific damage statistics. This is recorded as `OBS-FB-UI-003`; the replay and report-screen routes are both closed for quantitative player-versus-Pal damage attribution. The research therefore proceeds through regional update notes and documented formula studies. The Chinese first-party chronology is most consistent with Pal damage using the character's in-content ATK while a separate debuff-caused companion-damage attenuation was removed. A Japanese in-game hint screenshot reproduced by a player guide explicitly shows that the historical Japanese Family Brawl streak debuff reduces both ATK and DEF (30/50/80/99% at 3/5/7/10+ wins). These findings informed the owner's approval of indirect owner-ATK inheritance for SYS-002 in MOD-FB-004. The Chinese official January 2024 notice does not name the attenuated attributes, and the Japanese screenshot does not prove identical Chinese values or current Global behavior. The exact source-game post-3 January linkage remains qualified; the SYS-002 snapshot boundary and cache integration remain unresolved. The damage formula distinguishes attacker ATK, the Pal/companion attack-final coefficient and the Pal-specific damage multiplier as separate terms; the current European build's exact behavior remains unverified.
 
 ## Repository rules
 
 1. Research observations, hypotheses, design proposals and owner-approved decisions remain separate.
 2. Apply EVID-FB-001 when selecting source-game evidence; preserve region/version provenance and do not infer Global parity.
-3. No amendment to MOD-FB-002 or MOD-FB-003 is made without a separate explicit mechanic-level owner approval.
+3. MOD-FB-004 is the explicit owner-approved amendment to the narrow owner-ATK eligibility clauses in MOD-FB-002/003; any further amendment requires a separate explicit mechanic-level owner approval.
 4. No new Pal modifier group, snapshot field, stat-resolution purpose or calculation stage is assumed.
 5. The canonical GDD v1.3.0 on `main` remains unchanged while this branch is under review.
 6. Implementation remains `not_started`; tests remain `not_executed`.
