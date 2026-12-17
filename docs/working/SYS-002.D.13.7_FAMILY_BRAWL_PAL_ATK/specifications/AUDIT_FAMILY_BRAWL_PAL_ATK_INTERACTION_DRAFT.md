@@ -543,7 +543,7 @@ This option would represent owner-ATK and Pal/companion-coefficient eligibility 
 
 ## 9. Observational protocol and feasibility disposition
 
-The detailed protocol is maintained separately in [PROTOCOL_FAMILY_BRAWL_PAL_ATK_OBSERVATION_DRAFT.md](PROTOCOL_FAMILY_BRAWL_PAL_ATK_OBSERVATION_DRAFT.md), version 1.3.
+The detailed protocol is maintained separately in [PROTOCOL_FAMILY_BRAWL_PAL_ATK_OBSERVATION_DRAFT.md](PROTOCOL_FAMILY_BRAWL_PAL_ATK_OBSERVATION_DRAFT.md), version 1.4.
 
 Following the owner's confirmation that even a one-Pal configuration leaves too many overlapping numeric indicators, **replay-only quantitative hit attribution is classified as infeasible** for the current interface. The proposed feasibility pilot and hit-sampling plan are withdrawn; the owner is not asked to perform them.
 
