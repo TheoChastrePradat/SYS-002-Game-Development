@@ -2,7 +2,7 @@
 ## Technical specification of the approved immutable dependency architecture
 
 **Specification ID:** FB-PAL-ATK-TECH-001  
-**Version:** 0.4.0  
+**Version:** 0.5.0  
 **Reference date:** 17 December 2026  
 **Scope:** SYS-002 V1 — Family Brawl / Pal damage  
 **Architecture decision:** MOD-FB-005 — approved 17 December 2026  
@@ -317,9 +317,9 @@ The schema field names, semantic meanings, generic result type and dedicated Pal
 
 1. Concrete language-level value types, nullability representation and serialization encoding for each approved field.
 2. Whether StatSnapshotId is generated, content-addressed or otherwise encoded; stable, unambiguous identity is required, but the identifier mechanism is not selected.
-3. Exact ownership and increment semantics for SubjectStatRevision and EligibleModifierSetRevision.
+3. Revision ownership and increment semantics are proposed, but not approved, in [FB-PAL-ATK-TECH-002 v0.1.0](TECHNICAL_SPECIFICATION_REVISION_OWNERSHIP_CACHE_INVALIDATION_DRAFT.md).
 4. Exact ConfigurationVersion mapping to the existing configuration snapshot/version model.
-5. Exact serialized cache-key representation and the complete mapping of action-activation effects into cache identity.
+5. The semantic cache-identity and invalidation model is proposed, but not approved, in [FB-PAL-ATK-TECH-002 v0.1.0](TECHNICAL_SPECIFICATION_REVISION_OWNERSHIP_CACHE_INVALIDATION_DRAFT.md); exact cache-key serialization and action-activation input encoding remain pending.
 6. Canonical serialization ordering and exact SnapshotHash algorithm/composition, including the dependency reference in the Pal OffensiveSnapshot hash.
 7. Post-combat retention, garbage collection and historical trace retention policy for referenced StatSnapshot results.
 8. Transaction/failure behavior when a stat result cannot be resolved or its reference is unavailable.
@@ -336,7 +336,8 @@ These details must be resolved through the existing Character Stats / Modifier /
 - Generic StatSnapshot semantic schema: approved by MOD-FB-006.
 - Dedicated OwnerStatSnapshotId field and conditional presence rule: approved by MOD-FB-006.
 - Concrete language types/serialization: pending.
-- Revision ownership, cache-key encoding and activation-effect identity: pending.
+- Revision ownership and semantic invalidation: draft, not owner-approved in FB-PAL-ATK-TECH-002 v0.1.0.
+- Concrete cache-key encoding and action-activation input serialization: pending.
 - Hash, retention and failure policy: pending.
 - Implementation: not_started.
 - Tests: not_executed.
@@ -359,3 +360,5 @@ These details must be resolved through the existing Character Stats / Modifier /
 8. MOD-FB-006 — Generic StatSnapshot schema and dedicated Pal reference.
 9. FB-PAL-ATK-AUD-001 — Family Brawl Pal ATK interaction audit.
 10. FB-PAL-ATK-AUD-002 — Owner ATK snapshot contract audit.
+11. FB-PAL-ATK-TECH-001 v0.5.0 — Pal owner-ATK snapshot reference.
+12. FB-PAL-ATK-TECH-002 v0.1.0 — revision ownership and cache invalidation proposal (draft, not owner-approved).
