@@ -33,7 +33,7 @@ This directory contains **working drafts and audit records** for the Recoverable
 | Family Brawl MOD-FB-002 | approved player-action ATK scope, Pal offensive exclusion, player-target DEF scope and snapshot boundary |
 | Family Brawl MOD-FB-003 | approved `StatResolutionContext`, three resolution purposes, eligibility-by-context and effective-stat cache isolation |
 | Family Brawl MOD-FB-004 | approved participant daily-state contracts, daily initialization/reset gate, derived tier and exactly-once atomic lane-result application; lifecycle transition semantics extended by FB-DEC-07 |
-| Family Brawl MOD-FB-005 | proposed versioned combat-initialization payload with ParticipantId-to-FamilyQueueId-to-ActorId binding; full owner approval and CLF-016 compatibility review pending; lane/queue identity resolved by FB-DEC-06 |
+| Family Brawl MOD-FB-005 | proposed versioned combat-initialization payload with ParticipantId-to-FamilyQueueId-to-ActorId binding; roster reference corrected in draft to a distinct immutable typed-payload reference; owner approval and CLF-016 compatibility review pending |
 | Family Brawl research audit draft 1.3 | FB-DEC-01/02/03/04/05/06/07 and MOD-FB-001/002/003/004 approved; MOD-FB-005 proposed, not approved; lane/queue identity and admission lifecycle resolved; completion predicate, HP carry-over provenance, D.7 Pal owner-snapshot bridge, lane reassignment and no-winner edge cases remain open |
 | CLF-016 InputSet audit 0.1 | under_audit; IS-AUD-001 to IS-AUD-010 recorded; generic InputSet schema missing from current data-schema draft |
 | CLF-016 InputSet proposal 0.1 | proposed_for_owner_review; not approved; not integrated into the data-schema draft |
