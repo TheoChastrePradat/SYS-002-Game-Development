@@ -652,12 +652,13 @@ The next mechanic-level approval must explicitly select an owner-ATK eligibility
 19. **4399 official forum — `1月26日不停服更新公告` (posted 25 January 2024 for the 26 January update):** explicitly names Family Brawl and states that its consecutive-win Debuff received HP decay and more granular attribute-attenuation tiers from 3 to 21 consecutive wins. The notice does not list the attenuated attributes or percentages.  
     https://bbs.4399.cn/thread-view-tid-43016685
 
+20. **4399 official forum — `天空一声巨响，驭魂师闪亮登场！` (posted 12 July 2024):** states that companions synchronize the player's Skill DMG, Skill Crit Rate, Skill Crit DMG and Boss DMG attribute values at battle start. ATK is not among the named attributes; this does not prove the absence of a separate owner-ATK dependency.  
+    https://bbs.4399.cn/thread-view-tid-45500549
+
 21. **兼杜いちろう — Guide for Clan Leaders: How to Fight in Clan Brawl (9 March 2024):** reproduces an in-game Japanese Family Brawl hint screenshot explicitly listing ATK and DEF reductions of 30%, 50%, 80% and 99% at 3, 5, 7 and 10+ consecutive wins. The guide is a secondary publication; the screenshot is a direct in-game artifact for the historical Japanese client, not a first-party update notice.  
     https://note.com/ichiro2077/n/n8f3583268378?hl=en  
     Screenshot: https://assets.st-note.com/img/1709921448136-0fIaWI1Tzd.png?width=1200
 
-20. **4399 official forum — `天空一声巨响，驭魂师闪亮登场！` (posted 12 July 2024):** states that companions synchronize the player's Skill DMG, Skill Crit Rate, Skill Crit DMG and Boss DMG attribute values at battle start. ATK is not among the named attributes; this does not prove the absence of a separate owner-ATK dependency.  
-    https://bbs.4399.cn/thread-view-tid-45500549
 
 **Research status:** in-game source-attribution routes assessed as unavailable; China has first-party evidence for a Family Brawl-specific consecutive-win attribute debuff (26 January 2024), battle-start synchronization of four named Pal attributes (12 July 2024), owner-ATK linkage (22 November 2024) and removal of the debuff-caused companion-damage attenuation effective after 3 January 2025. The 26 January notice does not enumerate the attenuated attributes; the July sync list does not name ATK. Japan has secondary update records for owner-ATK linkage and removal, plus an official App Store record corroborating removal. South Korea, Taiwan, Southeast Asia and Global have version chronology but no mechanic-level confirmation located in this pass. The likely indirect owner-ATK effect, current European behavior, exact regional rollout dates, calculation path and snapshot timing remain unresolved.  
 **Evidence policy:** EVID-FB-001 approved.  
