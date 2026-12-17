@@ -2,7 +2,7 @@
 ## Audit of owner ATK inheritance, Family Brawl debuff eligibility and Pal snapshots
 
 **Audit ID:** FB-PAL-ATK-AUD-001  
-**Version:** 0.7  
+**Version:** 0.8  
 **Reference date:** 17 December 2026  
 **Target product scope:** SYS-002 V1 — Family Brawl  
 **Source-game scope:** Legend of Mushroom, with region/version qualifiers  
@@ -217,19 +217,26 @@ Translation: “Companion damage during combat is affected by the consecutive-wi
 
 Source: [4399 official announcement — 17 November 2023 update](https://bbs.4399.cn/thread-view-tid-42218246).
 
-#### CHN-FB-002 — companion attacks respond to the character's in-combat ATK changes
+#### CHN-FB-002 — companion damage responds to the character's in-combat ATK changes
 
-The official 4399 announcement titled `〖更新〗家族多人副本升级-雪国危机玩法上线！` was posted on 9 January 2025 and scheduled maintenance for 10 January 2025. Its balance note states:
+The earliest official Chinese update located so far is the 4399 announcement `〖更新〗星图测绘，解救星舰`, posted on 22 November 2024. Under experience optimizations, it states:
+
+> 战斗中同伴伤害受主角攻击的变化影响
+
+Translation: “During combat, companion damage is affected by changes in the main character's ATK.”
+
+**Evidence class:** first-party Chinese official update announcement.  
+**Supported conclusion:** the Chinese service had officially documented an in-combat dependency of companion damage on changes in the protagonist's ATK by 22 November 2024.
+
+A later 4399 announcement, posted on 9 January 2025 for the 10 January maintenance, retrospectively confirms that a previous combat-balance adjustment had made companion attacks respond to changes in the character's in-combat ATK:
 
 > 由于此前战斗平衡调整中，同伴攻击调整为受角色局内攻击变化影响
 
-Translation: “Because, in a previous combat-balance adjustment, companion attacks had been changed to be affected by changes in the character's in-combat ATK.”
+The two statements are consistent and likely describe the same owner-ATK linkage, but the January notice does not explicitly identify the November announcement as the referenced adjustment. Therefore, 22 November 2024 is the earliest official statement located so far, not a proven exact introduction date.
 
-**Evidence class:** first-party Chinese official update announcement.  
-**Supported conclusion:** by the 10 January 2025 announcement, the Chinese service had already changed companion attacks so that they responded to changes in the character's in-combat ATK.  
-**Date qualification:** the announcement says `此前` (“previously”) and does not identify the date or version in which this ATK-dependency change was first introduced. Therefore, 10 January 2025 is the announcement date, not a proven introduction date.
-
-Source: [4399 official announcement — 10 January 2025 update](https://bbs.4399.cn/thread-view-tid-47594736).
+Sources:
+- [4399 official announcement — 22 November 2024 update](https://bbs.4399.cn/thread-view-tid-47156532).
+- [4399 official announcement — 10 January 2025 update](https://bbs.4399.cn/thread-view-tid-47594736).
 
 #### CHN-FB-003 — separate debuff-caused companion-damage reduction removed
 
@@ -433,7 +440,7 @@ The Japanese community guide is retained only as historical evidence that the in
 - D.13.6 gives Pal actions their own offensive snapshots and preserves the distinction between Pal source and owner.
 - MOD-FB-002/003 explicitly exclude the Family Brawl ATK group from the owner-ATK reference used by Pal damage.
 - `CHN-FB-001`: a 17 November 2023 Chinese official update explicitly states that in-combat companion damage is affected by the consecutive-win battle debuff; the calculation path is not specified.
-- `CHN-FB-002`: a 10 January 2025 Chinese official update confirms that a previous balance adjustment had made companion attacks respond to the character's in-combat ATK changes; the introduction date/version of that previous adjustment is not specified.
+- `CHN-FB-002`: a 22 November 2024 Chinese official update explicitly documents companion damage responding to changes in the protagonist's ATK. A 10 January 2025 announcement retrospectively confirms a previous ATK-linkage adjustment, but does not explicitly identify the November announcement as that adjustment.
 - `CHN-FB-003`: the same Chinese official update confirms that the separate debuff-caused companion-damage reduction in Mushroom Parking and Clan Brawl was removed, effective after the 3 January 2025 hot update.
 - A January 2025 Japanese update summary independently describes the owner in-combat ATK linkage and removal of the separate companion-damage reduction in Family Brawl and Mushroom Parking.
 - Japanese App Store version 2.0.34 independently confirms removal of the separate companion-damage reduction effect.
@@ -499,7 +506,10 @@ The next approval must explicitly select an owner-ATK eligibility policy and its
 10. **4399 official forum — `〖11月17日更新〗跨服竞技模式上线！` (posted 16 November 2023; maintenance scheduled for 17 November 2023):** explicitly states `局内同伴伤害受连胜战斗减益影响` (“in-combat companion damage is affected by the consecutive-win battle debuff”). First-party Chinese-service evidence; does not specify the calculation path.  
     https://bbs.4399.cn/thread-view-tid-42218246
 
-11. **4399 official forum — `〖更新〗家族多人副本升级-雪国危机玩法上线！` (posted 9 January 2025; maintenance scheduled for 10 January 2025):** states that a previous balance adjustment made companion attacks respond to the character's in-combat ATK changes, and that the separate debuff-caused companion-damage reduction in Mushroom Parking and Clan Brawl was removed, effective after the 3 January 2025 hot update. The announcement does not date the earlier ATK-linkage adjustment.  
+11. **4399 official forum — `〖更新〗星图测绘，解救星舰` (posted 22 November 2024):** states `战斗中同伴伤害受主角攻击的变化影响` (“during combat, companion damage is affected by changes in the main character's ATK”). Earliest official Chinese statement located so far for the owner-ATK linkage; not proven to be the exact first deployment.  
+    https://bbs.4399.cn/thread-view-tid-47156532
+
+12. **4399 official forum — `〖更新〗家族多人副本升级-雪国危机玩法上线！` (posted 9 January 2025; maintenance scheduled for 10 January 2025):** retrospectively confirms that a previous balance adjustment made companion attacks respond to the character's in-combat ATK changes, and states that the separate debuff-caused companion-damage reduction in Mushroom Parking and Clan Brawl was removed, effective after the 3 January 2025 hot update. The announcement does not explicitly identify the earlier ATK-linkage adjustment by date/version.  
     https://bbs.4399.cn/thread-view-tid-47594736
 
 **Research status:** in-game source-attribution routes assessed as unavailable; Chinese first-party records now establish the 2023 companion/debuff interaction and the 2025 owner-ATK linkage plus removal of the separate companion-damage reduction; the exact post-change calculation path, current European Android equivalence and snapshot timing remain unresolved.  
