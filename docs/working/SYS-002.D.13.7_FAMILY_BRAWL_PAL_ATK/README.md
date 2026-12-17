@@ -5,8 +5,8 @@
 **Base commit at branch creation:** `11c3aefa39bafa45cd9b28b403e5756ca1ad95e8`  
 **Main advancement since branch creation:** PR #2 and PR #3 merged; `main` is 2 commits ahead of this branch. The intervening changes are confined to repository workflow files; this branch's seven existing files are under `docs/working/` and do not overlap. Final PR mergeability will be checked before integration.  
 **Audit status:** `under_audit`  
-**Audit version:** `0.9`  
-**Observation protocol:** `FB-PAL-ATK-TEST-001 v0.7` (documentary research only; regional provenance enforced)  
+**Audit version:** `1.0`  
+**Observation protocol:** `FB-PAL-ATK-TEST-001 v0.8` (documentary research only; regional provenance enforced)  
 **Current target client:** Android Europe `3.0.103.12637` (owner-reported 17 December 2026)  
 **Owner approval for this audit:** `none`  
 **Implementation:** `not_started`  
@@ -65,11 +65,17 @@ Official sources:
 - https://bbs.4399.cn/thread-view-tid-47156532
 - https://bbs.4399.cn/thread-view-tid-47594736
 
+Japanese update summaries (secondary):
+- https://gm-db.com/kinoden_jp/30490
+- https://gm-db.com/kinoden_jp/31119
+Japanese App Store release note:
+- https://apps.apple.com/jp/app/id6473767344
+
 ## Regional evidence status
 
 The audit now contains a region-by-region deployment evidence matrix:
 - **China:** direct first-party records for the 2023 consecutive-win/companion interaction, the 22 November 2024 owner-ATK linkage and the 3 January 2025 removal of the separate debuff-caused companion-damage reduction.
-- **Japan:** corroborating evidence for the 2025 removal; the exact server-side effective date and owner-ATK linkage introduction remain unproven.
+- **Japan:** a 14 January 2025 secondary update record documents owner-ATK linkage; a 23 January summary reports removal of the separate Pal-damage reduction; the official App Store 2.0.34 note (14 February) corroborates the removal. Exact server-side effective dates remain unproven.
 - **South Korea, Taiwan and Southeast Asia:** dated App Store release histories found around January 2025, but no mechanic-level Pal ATK/debuff confirmation located.
 - **Global (Europe/Americas):** no first-party mechanic-level confirmation located. The current European Android behavior remains unknown.
 
@@ -77,7 +83,7 @@ Store publication dates are not treated as server-side effective dates. Missing 
 
 ## Owner-confirmed replay limitation
 
-The owner confirms that replays display damage (red) and regeneration (green), but overlapping combat numbers do not reliably identify whether a hit came from the player or a Pal. The owner also confirms that even a one-Pal loadout leaves too many numeric indicators for reliable attribution. These are recorded as `OBS-FB-UI-001` and `OBS-FB-UI-002`. Replay-only quantitative Pal-hit measurement is therefore classified as infeasible; replays remain qualitative evidence only. The owner confirms that the Battle Report in the current European client only replays the combat video and provides no source-specific damage statistics. This is recorded as `OBS-FB-UI-003`; the replay and report-screen routes are both closed for quantitative player-versus-Pal damage attribution. The research therefore proceeds through regional update notes and documented formula studies. The combined Chinese/Japanese historical evidence is most consistent with indirect inheritance through the character's in-combat ATK, while a separate Pal-damage reduction was removed. This is a working interpretation, not a fully proven reconstruction of the internal formula. The damage formula distinguishes attacker ATK, the Pal/companion attack-final coefficient and the Pal-specific damage multiplier as separate terms; the current European build's exact behavior remains unverified.
+The owner confirms that replays display damage (red) and regeneration (green), but overlapping combat numbers do not reliably identify whether a hit came from the player or a Pal. The owner also confirms that even a one-Pal loadout leaves too many numeric indicators for reliable attribution. These are recorded as `OBS-FB-UI-001` and `OBS-FB-UI-002`. Replay-only quantitative Pal-hit measurement is therefore classified as infeasible; replays remain qualitative evidence only. The owner confirms that the Battle Report in the current European client only replays the combat video and provides no source-specific damage statistics. This is recorded as `OBS-FB-UI-003`; the replay and report-screen routes are both closed for quantitative player-versus-Pal damage attribution. The research therefore proceeds through regional update notes and documented formula studies. The Chinese first-party chronology and Japanese January 2025 update records are most consistent with indirect inheritance through the character's in-combat ATK, while a separate Pal-damage reduction was removed. This is a working interpretation, not a fully proven reconstruction of the internal formula. The damage formula distinguishes attacker ATK, the Pal/companion attack-final coefficient and the Pal-specific damage multiplier as separate terms; the current European build's exact behavior remains unverified.
 
 ## Repository rules
 
