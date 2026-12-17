@@ -2,7 +2,7 @@
 ## Cross-document audit of inherited owner ATK, Pal offensive snapshots and stat-cache isolation
 
 **Audit ID:** FB-PAL-ATK-AUD-002  
-**Version:** 0.2.0  
+**Version:** 0.2.1  
 **Reference date:** 17 December 2026  
 **Target product scope:** SYS-002 V1 — Family Brawl / Pal damage  
 **Canonical baseline:** SYS-002 GDD v1.3.0 on `main`  
