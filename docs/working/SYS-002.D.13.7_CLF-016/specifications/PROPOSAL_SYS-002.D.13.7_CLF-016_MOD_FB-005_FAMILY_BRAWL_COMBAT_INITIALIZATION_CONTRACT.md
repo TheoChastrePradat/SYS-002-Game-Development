@@ -129,7 +129,7 @@ The name `ModeInitializationInputs` and its placement inside `InputSet` are prop
 FamilyBrawlCombatInitializationPayload
 ├── DailyConfrontationId: OpaqueId
 ├── LaneSequenceId: OpaqueId
-├── ParticipantRosterSnapshotRef: ImmutableInputReference
+├── ParticipantRosterSnapshotRef: ImmutableTypedPayloadReference
 └── ActiveDuelParticipants: OrderedCollection<FamilyBrawlParticipantCombatBinding>
 ```
 
@@ -137,7 +137,9 @@ Constraints:
 
 1. `DailyConfrontationId` MUST identify the exact daily scope whose state is being consumed.
 2. `LaneSequenceId` MUST identify one complete lane sequence containing both opposing family queues. Both participants in a duel share this `LaneSequenceId`; it is not a family-queue identifier.
-3. `ParticipantRosterSnapshotRef` MUST be byte-for-byte / canonically identical to the immutable roster reference pinned by `FamilyBrawlDailyConfrontation`; it must not point to a refreshed or silently substituted roster. That snapshot MUST unambiguously resolve each participant's lane and family-queue membership.
+3. `ParticipantRosterSnapshotRef` MUST resolve to the exact immutable roster snapshot pinned by `FamilyBrawlDailyConfrontation`; it must not point to a refreshed or silently substituted roster. That snapshot MUST unambiguously resolve each participant's lane and family-queue membership.
+
+The roster reference uses a distinct immutable typed-payload reference, not CLF-016 `ImmutableInputReference`. The latter identifies a combat InputSet and includes `CommandStreamId`; it is not a general-purpose reference to arbitrary mode snapshots. The proposed roster reference carries `PayloadId`, `PayloadType`, `PayloadSchemaVersion`, `PayloadHash` and a resolvable `PayloadReference`. Its final shared type definition is proposed in `PROPOSAL_CLF-016_INPUTSET_SCHEMA_AND_MODE_INITIALIZATION_CONTRACT.md` and remains pending owner approval.
 4. `ActiveDuelParticipants` MUST contain exactly two entries for the approved 1v1 model.
 5. The two entries MUST have distinct `ParticipantId` values, distinct `ActorId` values and distinct `FamilyQueueId` values.
 6. Both participants MUST belong to the referenced daily confrontation and the same `LaneSequenceId`.
@@ -315,7 +317,7 @@ FB-DEC-06 resolves the lane/queue identity question: one `LaneSequenceId` identi
 4. **No-winner outcomes.** Ties, timeouts, disconnects, cancellations and invalid results remain under FB-AUD-005.
 5. **HP carry-over provenance.** The initial HP value is captured in generic initial actor state, but the source reference and validation chain from the prior committed duel remain pending the FB-AUD-002 / `CombatResult` audit.
 6. **Pre-RUNNING validation failure.** CLF-016 has not yet finalized the lifecycle disposition for a combat-input validation failure before execution enters `RUNNING`. This proposal does not assign an `ABORTED` result by inference.
-7. **InputSet schema ownership.** The generic `InputSet` schema and the proposed `ModeInitializationInputs` extension require explicit CLF-016 contract-level review. The nested payload schema version must not be confused with `InputSetSchemaVersion` or `ModePolicyVersion`.
+7. **InputSet schema ownership.** The generic `InputSet` schema and the proposed `ModeInitializationInputs` extension require explicit CLF-016 contract-level review. The nested payload schema version must not be confused with `InputSetSchemaVersion` or `ModePolicyVersion`. The roster snapshot reference must remain distinct from `ImmutableInputReference`, which is reserved for the combat InputSet.
 8. **D.7 Pal owner-ATK bridge.** This proposal binds Pal ownership to the mapped primary actor but does not define how `PAL_OWNER_ATTACK_REFERENCE` consumes the character snapshot required by D.7.
 9. **Physical persistence and retention.** No database, storage, serialization, payload-size or retention policy is selected.
 
