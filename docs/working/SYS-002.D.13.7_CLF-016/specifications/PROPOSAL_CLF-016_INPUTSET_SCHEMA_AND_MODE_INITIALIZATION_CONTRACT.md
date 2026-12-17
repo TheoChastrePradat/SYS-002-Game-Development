@@ -233,7 +233,20 @@ The preimage excludes its own InputSetHash, physical storage location, write tim
 
 ### 6.2 Append-only command stream
 
-The command stream is a separate durable append-only record set.
+The command stream is a separate durable append-only record set. Its proposed logical command record is:
+
+~~~text
+CommandStreamRecord
+├── CommandId: OpaqueId
+├── CommandOrdinal: CommandOrdinal
+├── LogicalTimestampUs: LogicalTimeUs
+├── CommandType: OpaqueId
+├── CommandPayloadSchemaVersion: VersionId
+├── CommandPayload: TypedPayload
+└── CommandHash: HashDigest
+~~~
+
+CommandStreamSchemaVersion identifies the stream-record envelope; CommandPayloadSchemaVersion identifies the typed command body. Both are pinned and must be supported for replay.
 
 1. CommandStreamId and CommandStreamSchemaVersion are created and bound to the InputSet before the GENESIS checkpoint is published; the immutable stream header must match both.
 2. The InputSet hash covers the stream identity and schema version, not commands appended after InputSet creation.
