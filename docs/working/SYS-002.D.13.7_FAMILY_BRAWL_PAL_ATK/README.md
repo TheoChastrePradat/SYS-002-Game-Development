@@ -128,7 +128,7 @@ The Pal OffensiveSnapshot uses a dedicated OwnerStatSnapshotId reference to that
 
 Decision record: [MOD-FB-006 — StatSnapshot schema and dedicated Pal reference](decisions/DECISION_SYS-002.D.13.7_FAMILY_BRAWL_MOD-FB-006_STAT_SNAPSHOT_SCHEMA_AND_PAL_REFERENCE_APPROVED.md).
 
-Technical specification: [FB-PAL-ATK-TECH-001 v0.4.0](specifications/TECHNICAL_SPECIFICATION_PAL_OWNER_ATK_SNAPSHOT_REFERENCE_DRAFT.md).
+Technical specification: [FB-PAL-ATK-TECH-001 v0.5.0](specifications/TECHNICAL_SPECIFICATION_PAL_OWNER_ATK_SNAPSHOT_REFERENCE_DRAFT.md).
 
 Revision/cache proposal: [FB-PAL-ATK-TECH-002 v0.1.0](specifications/TECHNICAL_SPECIFICATION_REVISION_OWNERSHIP_CACHE_INVALIDATION_DRAFT.md) — draft, not owner-approved.
 
