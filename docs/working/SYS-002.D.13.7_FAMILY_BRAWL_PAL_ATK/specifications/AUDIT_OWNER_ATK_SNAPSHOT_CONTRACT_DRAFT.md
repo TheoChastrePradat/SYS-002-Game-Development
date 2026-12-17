@@ -256,7 +256,7 @@ The Pal snapshot would contain the resolved owner `final_attack` value, alongsid
 
 This option is acceptable only if the scalar is explicitly defined as an action-scoped historical capture, not as a Pal-owned effective statistic. It is less directly aligned with D.7's snapshot-consumption wording.
 
-### Option B — Reference an immutable owner-stat snapshot (approved architecture)
+### Option B — Reference an immutable owner-stat snapshot (approved architecture and schema)
 
 The Pal `OffensiveSnapshot` shall retain an immutable reference to the exact owner-stat snapshot/result that supplied `final_attack`, as approved by MOD-FB-005. The dedicated field name OwnerStatSnapshotId and its semantic binding to StatSnapshot.StatSnapshotId are approved by MOD-FB-006.
 
@@ -425,6 +425,6 @@ The approved semantic schema is recorded in [MOD-FB-006](../decisions/DECISION_S
 7. [MOD-FB-005 — Immutable owner-stat snapshot dependency](../decisions/DECISION_SYS-002.D.13.7_FAMILY_BRAWL_MOD-FB-005_IMMUTABLE_OWNER_STAT_SNAPSHOT_REFERENCE_APPROVED.md).
 8. [MOD-FB-006 — StatSnapshot schema and dedicated Pal reference](../decisions/DECISION_SYS-002.D.13.7_FAMILY_BRAWL_MOD-FB-006_STAT_SNAPSHOT_SCHEMA_AND_PAL_REFERENCE_APPROVED.md).
 9. [FB-PAL-ATK-TECH-001 — Technical specification draft](TECHNICAL_SPECIFICATION_PAL_OWNER_ATK_SNAPSHOT_REFERENCE_DRAFT.md).
-9. [Family Brawl Pal ATK interaction audit](AUDIT_FAMILY_BRAWL_PAL_ATK_INTERACTION_DRAFT.md).
+10. [Family Brawl Pal ATK interaction audit](AUDIT_FAMILY_BRAWL_PAL_ATK_INTERACTION_DRAFT.md).
 
 All canonical references above remain on `main`; working decisions, audits and the technical specification remain on `docs/sys-002-family-brawl-pal-atk`.
