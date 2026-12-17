@@ -5,10 +5,10 @@
 **Base commit at branch creation:** `11c3aefa39bafa45cd9b28b403e5756ca1ad95e8`  
 **Main advancement since branch creation:** PR #2 and PR #3 merged; `main` is 2 commits ahead of this branch. The intervening changes are confined to repository workflow files; this branch's work-package documents are under `docs/working/` and do not overlap. Final PR mergeability will be checked before integration.  
 **Audit status:** `under_audit`  
-**Audit version:** `1.5`  
+**Audit version:** `1.6`  
 **Observation protocol:** `FB-PAL-ATK-TEST-001 v1.3` (documentary research only; regional provenance enforced)  
 **Current target client:** Android Europe `3.0.103.12637` (owner-reported 17 December 2026)  
-**Owner approval:** `EVID-FB-001 and MOD-FB-004 approved; owner-ATK snapshot/cache specification pending`  
+**Owner approval:** `EVID-FB-001 and MOD-FB-004 approved; owner-stat snapshot reference/cache specification under audit`  
 **Implementation:** `not_started`  
 **Tests:** `not_executed`
 
@@ -45,6 +45,7 @@ A separate owner-approved amendment, **MOD-FB-004**, was created on this branch 
 ## Documents
 
 - [Pal ATK interaction audit](specifications/AUDIT_FAMILY_BRAWL_PAL_ATK_INTERACTION_DRAFT.md)
+- [Owner ATK Snapshot Contract audit — draft](specifications/AUDIT_OWNER_ATK_SNAPSHOT_CONTRACT_DRAFT.md)
 - [Replay observation protocol — draft](specifications/PROTOCOL_FAMILY_BRAWL_PAL_ATK_OBSERVATION_DRAFT.md)
 - [EVID-FB-001 — Asian official-source fallback policy](decisions/DECISION_SYS-002.D.13.7_FAMILY_BRAWL_EVID-FB-001_ASIAN_OFFICIAL_SOURCE_FALLBACK_APPROVED.md)
 - [MOD-FB-004 — Pal owner-ATK debuff inheritance](decisions/DECISION_SYS-002.D.13.7_FAMILY_BRAWL_MOD-FB-004_PAL_OWNER_ATK_DEBUFF_INHERITANCE_APPROVED.md)
@@ -85,7 +86,7 @@ Japanese App Store release note:
 
 ## Owner-approved evidence policy
 
-**EVID-FB-001 — approved 17 December 2026.** If sufficiently specific first-party Global evidence is unavailable for a mechanic, official Asian records are the best available source-game reference for SYS-002. China is the primary historical reference; Japan, South Korea, Taiwan and Southeast Asia are tracked independently. This policy does not imply Global/European parity and does not amend the existing mechanic-level decisions, including MOD-FB-002.
+**EVID-FB-001 — approved 17 December 2026.** If sufficiently specific first-party Global evidence is unavailable for a mechanic, official Asian records are the best available source-game reference for SYS-002. China is the primary historical reference; Japan, South Korea, Taiwan and Southeast Asia are tracked independently. This policy does not imply Global/European parity and does not itself amend mechanic-level decisions. MOD-FB-004 is the separate explicit owner-approved amendment to the narrow owner-ATK eligibility provisions in MOD-FB-002/003.
 
 ## Owner-approved mechanic decision — MOD-FB-004
 
@@ -99,7 +100,7 @@ This does **not** make the Pal the modifier subject or apply the debuff directly
 - the Family Brawl ATK group contributes once through the owner's ATK reference;
 - it is not applied again to the Pal attack-final coefficient, Pal-specific damage multiplier or a separate Pal-damage penalty.
 
-MOD-FB-004 narrowly amends MOD-FB-002 and MOD-FB-003. The owner-ATK snapshot boundary, immutable snapshot representation and cache integration remain pending a separate technical specification. Implementation remains `not_started`; tests remain `not_executed`.
+MOD-FB-004 narrowly amends MOD-FB-002 and MOD-FB-003. The capture timing follows the existing D.13.5/D.13.6 engagement snapshot contracts. The immutable owner-stat snapshot reference representation and cache integration are under audit in [FB-PAL-ATK-AUD-002](specifications/AUDIT_OWNER_ATK_SNAPSHOT_CONTRACT_DRAFT.md). Implementation remains `not_started`; tests remain `not_executed`.
 
 Decision record: [MOD-FB-004 — Pal owner-ATK debuff inheritance](decisions/DECISION_SYS-002.D.13.7_FAMILY_BRAWL_MOD-FB-004_PAL_OWNER_ATK_DEBUFF_INHERITANCE_APPROVED.md).
 
