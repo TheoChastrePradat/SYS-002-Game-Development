@@ -3,7 +3,7 @@
 ## Replay observability assessment and alternative evidence route
 
 **Protocol ID:** FB-PAL-ATK-TEST-001  
-**Version:** 0.5  
+**Version:** 0.6  
 **Reference date:** 17 December 2026  
 **Target client:** Legend of Mushroom — Android, Europe, `3.0.103.12637` (owner-reported)  
 **Mode label observed:** `Bataille de clans` (French client; owner identifies this as Family Brawl)  
@@ -145,11 +145,12 @@ Never infer a deployment date from an announcement date when the source provides
 The following first-party Chinese records are now part of the source baseline:
 
 - `CHN-FB-001` — 17 November 2023 update: in-combat companion damage is affected by the consecutive-win battle debuff.
-- `CHN-FB-002` — 10 January 2025 update announcement: a previous balance adjustment had made companion attacks respond to the character's in-combat ATK changes. The announcement does not identify the introduction date/version of that previous adjustment.
+- `CHN-FB-002` — 22 November 2024 Chinese official update: companion damage is affected by changes in the protagonist's ATK. The 10 January 2025 announcement retrospectively confirms that a previous balance adjustment had introduced this type of in-combat ATK linkage, but does not explicitly identify the November update as that exact adjustment.
 - `CHN-FB-003` — same 10 January 2025 announcement: the separate debuff-caused reduction of companion damage in Mushroom Parking and Clan Brawl was removed, effective after the 3 January 2025 hot update.
 
 Sources:
 - https://bbs.4399.cn/thread-view-tid-42218246
+- https://bbs.4399.cn/thread-view-tid-47156532
 - https://bbs.4399.cn/thread-view-tid-47594736
 
 These records establish Chinese-service history only. They do not prove that the same change dates or current behavior apply to South Korea, Japan, Taiwan, Southeast Asia, Europe or the Americas.
