@@ -8,7 +8,7 @@
 **Approval:** partial — CLF-016-IS-DEC-001 through IS-DEC-009 approved within their explicit scopes; remaining contract decisions pending  
 **Implementation:** not_started  
 **Tests:** not_executed  
-**Dependency:** CLF-016 InputSet audit 0.6; CP-AUD-002; SCHED-018; FB-DEC-07
+**Dependency:** CLF-016 InputSet audit 0.7; CP-AUD-002; SCHED-018; FB-DEC-07
 
 > This is a proposed logical data contract. It does not amend the canonical GDD v1.3.0, ratify CLF-016 globally, approve MOD-FB-005 or authorize implementation. All invariants and acceptance scenarios below remain proposals except the subsets explicitly approved in CLF-016-IS-DEC-001 through IS-DEC-009.
 
