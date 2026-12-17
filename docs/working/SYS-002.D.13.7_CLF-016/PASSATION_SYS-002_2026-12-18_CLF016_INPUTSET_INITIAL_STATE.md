@@ -22,6 +22,16 @@
 - No PR or merge was created by this session. No canonical GDD content was changed.
 - The Pal ATK research package remains on its separate branch `docs/sys-002-family-brawl-pal-atk`.
 
+
+## GitHub PR branch cleanup — verified 18 December 2026
+
+- No Pull Requests are currently open.
+- `chore/github-pr-workflow` is the source branch of PR #2, which was merged into `main` on 17 December 2026.
+- `chore/record-main-ruleset-activation` is the source branch of PR #3, which was merged into `main` on 17 December 2026.
+- GitHub still displays “Compare & pull request” suggestions because these source branches remain present after their PRs were merged. They are cleanup candidates, not unmerged work.
+- Neither branch was deleted during this session. Deletion remains subject to explicit owner approval; retain the merged PRs and commit history.
+- The separate working branches `docs/clf-016-recovery-drafts-2026-12-16` and `docs/sys-002-family-brawl-pal-atk` are not cleanup candidates and must not be deleted or merged wholesale.
+
 ## 2. Owner decision recorded in this session
 
 ### CLF-016-IS-DEC-009 — approved
@@ -88,6 +98,19 @@ Do not implement Unity/C# code. Do not claim tests were executed.
 ## 7. Conversation continuity rule
 
 Use this repository passation, not the name of the previous conversation, as the primary continuation pointer.
+
+### Proactive checkpointing — default operating rule
+
+Checkpointing is always enabled by default because an instance may become unavailable without warning. Do not wait for the owner to announce the end of a session.
+
+1. After each coherent unit of progress (approved decision, closed audit finding, material specification update or milestone), synchronize the affected artifacts and commit them to the appropriate working branch.
+2. Update the latest passation whenever approved decisions, the next task, material status or branch state changes. It must reflect the last durable repository state.
+3. Before branch switches, merges, rebases, migrations, deletions or bulk rewrites, record the current branch/HEAD and preserve a recoverable checkpoint. Obtain explicit owner approval for destructive or ambiguous operations.
+4. At every explicit pause or natural stopping point, run the full close procedure: inspect changes, update README/passation, commit, verify the remote HEAD and report the exact continuation pointer.
+5. If a write or commit fails, report the exact unsaved state; never claim it was synchronized.
+6. Never merge into `main` automatically; use the PR/review workflow.
+
+This minimizes potential loss from abrupt instance termination but cannot guarantee a final write after an unannounced hard stop. Durable checkpoints must therefore be created throughout the work.
 
 At the beginning of each new instance:
 
