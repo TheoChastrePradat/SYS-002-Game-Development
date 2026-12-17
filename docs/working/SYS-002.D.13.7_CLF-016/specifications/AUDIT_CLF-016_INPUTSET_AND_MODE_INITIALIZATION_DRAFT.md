@@ -2,10 +2,10 @@
 ## Audit 05 — Immutable InputSet and Mode-Specific Initialization Payloads
 
 **Audit ID:** CLF-016-IS-AUD-001  
-**Audit version:** 0.3  
+**Audit version:** 0.4  
 **Reference date:** 17 December 2026  
 **Status:** under_audit  
-**Owner approval:** partial — CLF-016-IS-DEC-001 approved 17 December 2026; remaining findings and recommendations pending  
+**Owner approval:** partial — CLF-016-IS-DEC-001 through IS-DEC-005 approved 17 December 2026; remaining findings and recommendations pending  
 **Implementation:** not_started  
 **Tests:** not_executed  
 **Working branch:** docs/clf-016-recovery-drafts-2026-12-16
@@ -237,6 +237,8 @@ The reference shape still needs explicit contract rules before approval:
 
 A further boundary remains open: the exact `ModePolicyId` / `ModePolicyVersion` artifact must also be resolvable immutably. The contract must decide whether its content is part of the configuration snapshot's dependency closure or is a separately pinned immutable artifact. The semantic policy identity/version must remain authoritative in `VersionEnvelope` either way.
 
+**Disposition:** approved within the scope of CLF-016-IS-DEC-002. The exact dependency-manifest schema/serialization, operational retention guarantee and placement of the immutable ModePolicy artifact remain open.
+
 ### 4.13 IS-AUD-013 — RNG seed and decision-ledger separation
 
 The proposal's `CombatRandomContext` correctly groups the seed with the durable decision-ledger identity while keeping `RngAlgorithmVersion` in `VersionEnvelope`. The remaining rules must be explicit:
@@ -251,6 +253,8 @@ The proposal's `CombatRandomContext` correctly groups the seed with the durable 
 - `DecisionOrdinal` inside `CombatRandomDecisionKey` and `DecisionLedgerOrdinal` in the durable ledger are distinct ordinal spaces: the former distinguishes logical decisions; the latter orders committed ledger records.
 
 The exact integrity value for an empty GENESIS ledger prefix, and the policy for generating a new combat seed, remain open. Neither may be filled by an implicit default.
+
+**Disposition:** seed/ledger separation and the GENESIS cursor binding are approved by CLF-016-IS-DEC-003 and IS-DEC-004. The empty-prefix integrity representation and seed-generation policy remain open.
 
  
 ### 4.14 IS-AUD-014 — RNG decision-key type alignment
@@ -269,6 +273,8 @@ The following identities must remain distinct:
 - `DecisionLedgerOrdinal`: orders committed records in the durable ledger.
 
 The mapping and uniqueness constraints must be explicit before the RNG ledger schema is approved. In particular, one logical decision key must map idempotently to one durable DecisionId/result; a conflicting result under the same key is an integrity conflict. The allocation scope of DecisionOrdinal must be deterministic and independent of diagnostics, callback order and Unity iteration. A global mutable draw index must not become an alternative source of decision identity.
+
+**Disposition:** approved by CLF-016-IS-DEC-005. The CLF-016 schema draft must use the canonical `CombatRandomDecisionKey` directly.
 
 ## 5. Recommended architecture
 
@@ -297,20 +303,31 @@ This audit does not resolve HP carry-over provenance or the D.7 Pal owner-ATK sn
 
 ## 7. Owner decisions required
 
-`CLF-016-IS-DEC-001` is approved without reservation. It settles InputSetId identity/idempotence, reuse of CombatId, reuse of VersionEnvelope and semantic equality between InputSet and Checkpoint while keeping their record-schema versions independent.
+The owner has approved the following decision records without reservation:
 
-The following decisions remain pending before the proposed schema can become normative:
+- `CLF-016-IS-DEC-001`: InputSet identity, CombatId reuse and VersionEnvelope semantic equality.
+- `CLF-016-IS-DEC-002`: ConfigurationSnapshotRef logical reference contract, content-hash equality and deterministic dependency-closure requirement.
+- `CLF-016-IS-DEC-003`: immutable CombatSeed and DecisionLedgerId capture in CombatRandomContext.
+- `CLF-016-IS-DEC-004`: durable RNG ledger separation and exact GENESIS ledger identity/cursor binding.
+- `CLF-016-IS-DEC-005`: canonical CombatRandomDecisionKey reuse, identity separation and idempotency.
+
+The following decisions remain pending before the complete proposed InputSet schema can become normative:
 
 1. Approve or amend the complete generic InputSet logical record and its required deterministic-input coverage.
-2. Approve the immutable configuration reference, its content-hash equality and closure-completeness requirements; determine how the pinned ModePolicy artifact is resolved.
-3. Approve the CombatRandomContext seed/ledger separation, exact GENESIS ledger binding, keyed-decision mapping and decision-key type alignment with the durable ledger.
+2. Determine whether the immutable ModePolicy artifact belongs to the configuration dependency closure or is separately pinned.
+3. Approve the exact dependency-manifest schema/serialization and the operational retention guarantee for the configuration snapshot and its dependencies.
 4. Approve a single optional mode-initialization envelope, with each mode policy declaring whether it is required, optional or forbidden.
-5. Approve the hash boundary: all immutable InputSet content and command-stream identity are covered; appended command records are independently hashed and do not mutate InputSetHash.
-6. Approve a distinct immutable typed-payload reference for the Family Brawl roster snapshot; reject the use of ImmutableInputReference for that purpose.
+5. Approve the complete InputSet hash preimage and global integrity boundary; the configuration-reference metadata/content-hash boundary is approved, but the complete InputSet canonicalization contract remains pending.
+6. Approve any use of the immutable typed-payload reference by MOD-FB-005; the current decisions do not approve MOD-FB-005.
 7. Decide the pre-RUNNING invalid-input disposition and confirm the proposed GENESIS preparation status.
 8. Approve or amend the common typed-payload body field naming.
 9. Approve the command-stream schema-version boundary: immutable stream-envelope version plus explicit per-command payload type/schema version.
+10. Approve the exact initial command cursor rule if a command can be accepted before GENESIS.
+11. Approve the exact initial scheduler phase/cursor and command-stream cursor boundary at GENESIS.
+12. Approve the exact command-stream header and per-command payload envelope, including how schema and canonicalization versions are published and retained.
 
+The empty GENESIS RNG-ledger prefix integrity representation and the new CombatSeed generation policy are explicitly retained as open sub-decisions by IS-DEC-003/004; they are not implicit defaults.
+ 
 ## 8. Explicit non-decisions
 
 This audit does not:
@@ -330,8 +347,8 @@ This audit does not:
 |---|---|
 | Existing deterministic-input baseline | identified in canonical GDD |
 | InputSet logical schema | missing in current CLF-016 draft |
-| Audit findings IS-AUD-001 to IS-AUD-014 | recorded; owner review pending |
-| InputSet identity/version-envelope subset | approved by CLF-016-IS-DEC-001 |
+| IS-AUD-001 to IS-AUD-011 | recorded; owner review pending |\n| IS-AUD-012 to IS-AUD-014 | approved within IS-DEC-002 to IS-DEC-005; bounded sub-decisions remain open |
+| InputSet identity/version-envelope subset | approved by CLF-016-IS-DEC-001 |\n| ConfigurationSnapshotRef and RNG context/ledger/key subsets | approved by CLF-016-IS-DEC-002 to IS-DEC-005 |
 | Remaining proposed InputSet contract | draft; owner review pending |
 | MOD-FB-005 | proposed; not approved |
 | Implementation | not_started |
