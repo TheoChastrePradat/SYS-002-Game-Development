@@ -201,9 +201,9 @@ The active tier replaces the previous tier and resets at the beginning of each n
 
 ### 3.5 Approval boundary
 
-MOD-FB-002 and MOD-FB-003 are approved owner decisions. This audit cannot silently reinterpret, weaken or supersede them.
+MOD-FB-002 and MOD-FB-003 remain approved owner decisions, subject to the narrow owner-ATK eligibility amendment explicitly approved by MOD-FB-004. This audit cannot silently reinterpret, weaken or supersede any of those decisions. MOD-FB-004 is the current authority for the owner-ATK eligibility rule; its snapshot-reference and cache integration are being audited separately.
 
-Any change to owner-ATK eligibility requires:
+Any further change to owner-ATK eligibility or its approved technical contract requires:
 1. an explicit owner decision;
 2. a formally versioned amendment or superseding decision record;
 3. updates to all affected references and specifications;
