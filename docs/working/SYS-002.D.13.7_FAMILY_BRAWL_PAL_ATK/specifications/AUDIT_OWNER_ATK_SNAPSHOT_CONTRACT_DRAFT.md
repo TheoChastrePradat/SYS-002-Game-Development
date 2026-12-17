@@ -2,13 +2,13 @@
 ## Cross-document audit of inherited owner ATK, Pal offensive snapshots and stat-cache isolation
 
 **Audit ID:** FB-PAL-ATK-AUD-002  
-**Version:** 0.2.1  
+**Version:** 0.3.0  
 **Reference date:** 17 December 2026  
 **Target product scope:** SYS-002 V1 — Family Brawl / Pal damage  
 **Canonical baseline:** SYS-002 GDD v1.3.0 on `main`  
-**Related owner decisions:** MOD-FB-004 and MOD-FB-005 — approved 17 December 2026  
-**Audit status:** `architecture_approved; detailed_technical_specification_pending`  
-**Owner approval:** `Option B approved through MOD-FB-005 on 17 December 2026; concrete schema and integration details pending`  
+**Related owner decisions:** MOD-FB-004, MOD-FB-005 and MOD-FB-006 — approved 17 December 2026  
+**Audit status:** `architecture_and_schema_approved; implementation_integration_pending`  
+**Owner approval:** `Option B and the StatSnapshot/OwnerStatSnapshotId semantic schema approved through MOD-FB-005/MOD-FB-006 on 17 December 2026; implementation details pending`  
 **Implementation:** `not_started`  
 **Tests:** `not_executed`
 
@@ -49,7 +49,7 @@ The existing contracts do not support:
 
 This is an application of the existing D.13.5/D.13.6 snapshot rules, not a proposal for a new temporal policy.
 
-### 2.2 The representation is still under-specified
+### 2.2 The canonical representation gap is now resolved in the working specification
 
 D.7 requires the Pal damage calculator to consume the owner's character-stat snapshots rather than maintain a separate, potentially desynchronized copy of owner ATK. D.7 also marks the Stat Snapshot component as architecturally validated, but does not define its concrete immutable result identity or retention lifecycle.
 
@@ -57,7 +57,7 @@ D.13.5 defines an immutable `OffensiveSnapshot`, but its current schema does not
 
 D.13.6 defines a Pal actor's own `EffectiveStatRevision` and `ConfigurationSnapshotId`, and requires each Pal attack to capture its own `OffensiveSnapshot`. It does not define an explicit owner-stat snapshot reference within that Pal snapshot.
 
-The remaining engineering gap is therefore **how the Pal action snapshot references the exact context-resolved owner-stat snapshot**, not whether the owner ATK should be read at impact or at engagement.
+The working representation gap is resolved by MOD-FB-006: a generic immutable StatSnapshot identified by StatSnapshotId is referenced from the Pal OffensiveSnapshot through OwnerStatSnapshotId. The canonical GDD v1.3.0 still requires a separately reviewed cross-document amendment; implementation-level details remain open.
 
 ### 2.3 Approved architecture — MOD-FB-005
 
@@ -72,7 +72,7 @@ The referenced result must represent `final_attack` resolved with:
 
 The reference identifies an immutable, versioned result. The Family Brawl ATK contribution is included once through that owner-stat resolution, as required by MOD-FB-004. The Pal does not maintain an independent persistent copy of owner ATK and no mutable owner lookup is permitted at impact.
 
-The candidate field name `OwnerStatSnapshotId` remains illustrative only; the name, concrete dependency type and serialized schema are not approved.
+The dedicated OwnerStatSnapshotId field and generic StatSnapshot semantic schema are approved by MOD-FB-006. Concrete language types, serialization and storage remain implementation details.
 
 ---
 
@@ -269,14 +269,14 @@ The Damage Calculator would resolve `final_attack` from that immutable reference
 - Avoids a persistent per-Pal owner-ATK copy.
 - Allows multiple Pal actions to reference the same immutable owner-stat result when their full context and revision identity are identical.
 
-**Required specification**
-- Define the immutable owner-stat snapshot identity/type and retention lifecycle if it is not already defined by the Character Stats Engine.
-- Define how the Pal `OffensiveSnapshot` binds to that reference.
-- Ensure the referenced result was resolved under the exact `PAL_OWNER_ATTACK_REFERENCE` context.
-- Ensure the reference remains available for the lifetime of every action/impact that consumes it.
-- Include the reference identity/content in the Pal snapshot's reproducibility verification.
+**Approved contract**
+- The generic Character Stats Engine result is StatSnapshot, identified by StatSnapshotId.
+- The Pal OffensiveSnapshot uses the dedicated OwnerStatSnapshotId field when its formula consumes owner final_attack.
+- The referenced result uses the exact PAL_OWNER_ATTACK_REFERENCE context.
+- The reference remains immutable and available while any consuming impact is pending.
+- The reference identity participates in the Pal snapshot's reproducibility verification.
 
-**Trade-off:** this requires an explicit dependency-reference contract. It may require a new field or a formally equivalent dependency collection in the snapshot schema; no such field is currently approved.
+The approved field names and semantic relationships are normative under MOD-FB-006. Concrete types, serialization, storage and retention policy remain implementation details.
 
 ### Option C — Resolve owner ATK dynamically at impact
 
@@ -292,77 +292,51 @@ The Damage Calculator would resolve `final_attack` from that immutable reference
 
 ---
 
-## 6. Recommended candidate contract
+## 6. Approved schema and integration contract
 
-The following is a proposal for owner review, not an approved schema.
+The semantic data schema and reference shape are approved by MOD-FB-006. The full approved field meanings are recorded in [FB-PAL-ATK-TECH-001 v0.4.0](TECHNICAL_SPECIFICATION_PAL_OWNER_ATK_SNAPSHOT_REFERENCE_DRAFT.md).
 
-### 6.1 Resolution at Pal action engagement
+### 6.1 Generic immutable StatSnapshot
 
-For each `PAL_BASIC_ATTACK` or `PAL_COMBO_ATTACK`:
+The Character Stats Engine Stat Snapshot component materializes a generic immutable StatSnapshot identified by StatSnapshotId. Its approved semantic fields are:
 
-1. Commit the Pal action under the existing action lifecycle.
-2. Install any action-activation effects required by its profile.
-3. Build the approved `StatResolutionContext`:
-   - subject = Pal owner;
-   - source = actual Pal actor;
-   - action owner = Pal owner;
-   - action kind = the exact Pal action kind;
-   - purpose = `PAL_OWNER_ATTACK_REFERENCE`.
-4. Resolve the owner's `final_attack` with all ordinary eligible owner contributions and the active Family Brawl ATK contribution.
-5. Produce or reuse an immutable owner-stat snapshot/result for that exact context and state revision.
-6. Capture the Pal's own offensive statistics and Pal-specific modifiers in its own `OffensiveSnapshot`, binding it to the immutable owner-stat snapshot/result.
-7. Schedule the action's impacts.
+- StatSnapshotId;
+- CombatId;
+- StatSubjectActorId;
+- ActionSourceActorId;
+- ActionOwnerActorId;
+- ActionKind;
+- ResolutionPurpose;
+- CapturedAtUs;
+- SubjectStatRevision;
+- EligibleModifierSetRevision;
+- ConfigurationVersion;
+- ResolvedStatistics;
+- SnapshotHash.
 
-The owner ATK contribution is applied exactly once in step 4. It is not reapplied in the Pal coefficient, Pal damage multiplier or Damage Calculator.
+For the Pal owner-ATK dependency, the context is PAL_OWNER_ATTACK_REFERENCE and ResolvedStatistics must contain the owner's effective final_attack. The actual Pal remains ActionSourceActorId; its owner remains StatSubjectActorId and ActionOwnerActorId.
 
-### 6.2 Impact resolution
+### 6.2 Dedicated Pal reference
 
-At each impact:
-- use the Pal action's immutable `OffensiveSnapshot`;
-- obtain owner `final_attack` through the immutable owner-stat snapshot/result referenced by that Pal snapshot;
-- use the Pal's own captured damage coefficient and eligible Pal-specific offensive modifiers;
-- resolve target DEF, resistance, immunity and shields dynamically at impact under the existing contracts;
-- do not query mutable live owner ATK;
-- do not recalculate or mutate either snapshot.
+The Pal OffensiveSnapshot contains the dedicated OwnerStatSnapshotId field. It is required whenever the Pal action's approved damage formula consumes the owner's final_attack and absent when that formula does not consume it. The field identifies StatSnapshot.StatSnapshotId; it does not copy the ATK value or point to mutable live owner state.
 
-Multiple impacts belonging to the same Pal action share the same owner-stat dependency reference. A separately engaged child action captures its own Pal snapshot and owner-stat dependency.
+A generic dependency-reference collection is not adopted for this scope.
 
-### 6.3 Cache contract
+### 6.3 Engagement and impact
 
-A candidate cache key is:
+For each qualifying Pal action:
 
-```text
-OwnerStatResolutionCacheKey
-├── CombatScope
-├── StatSubjectActorId
-├── ActionSourceActorId
-├── ActionOwnerActorId
-├── ActionKind
-├── ResolutionPurpose
-├── TargetStatId
-├── OwnerStatRevision
-├── ModifierSetRevision
-└── ConfigurationVersion
-```
+1. Commit the action and install applicable activation effects.
+2. Resolve owner final_attack under the exact PAL_OWNER_ATTACK_REFERENCE context.
+3. Materialize or safely reuse the immutable StatSnapshot result.
+4. Capture the Pal's own OffensiveSnapshot and bind OwnerStatSnapshotId.
+5. Schedule impacts.
 
-This is a conceptual key, not an approved data schema.
+Every impact of that action uses the same reference. A child action captures its own reference at its own engagement. Later owner-stat changes affect future actions only.
 
-The `ActionId` identifies the consuming Pal action and belongs to its `OffensiveSnapshot`; it need not be part of the effective-stat cache key if the complete context and all relevant revisions are identical. Each action still receives its own `OffensiveSnapshotId`.
+### 6.4 Remaining cache and lifecycle contract
 
-### 6.4 Revision and invalidation rules
-
-A new owner-stat resolution is required when any dependency that can change the effective owner `final_attack` changes, including:
-- owner base-stat or permanent contribution revision;
-- temporary owner ATK contributions;
-- active Family Brawl streak tier / modifier contribution revision;
-- the applicable modifier configuration version;
-- any context dimension that changes modifier eligibility.
-
-The exact revision ownership and increment semantics must be aligned with the Character Stats Engine and Modifier Engine. This audit does not prescribe a storage technology or revision-number implementation.
-
-A cache invalidation may cause a future Pal action to resolve a new owner-stat snapshot/result. It must never rewrite a previously captured Pal `OffensiveSnapshot` or its referenced owner-stat snapshot.
-
----
+MOD-FB-003 and MOD-FB-005 require contextual cache isolation and forward-looking invalidation. The exact serialized cache key, revision ownership/increment semantics, action-activation input mapping, hash composition, retention/garbage-collection policy and unavailable-reference failure policy remain implementation-level questions. They are tracked in FB-PAL-ATK-TECH-001 and are not silently inferred by this audit.
 
 ## 7. Required acceptance scenarios
 
@@ -389,20 +363,20 @@ No C# or NUnit test has been executed.
 
 ---
 
-## 8. Open engineering questions
+## 8. Remaining engineering questions
 
-The cross-document audit narrows the remaining questions to:
+The schema and dedicated reference shape are approved. The remaining questions concern implementation and canonical integration:
 
-1. Define the minimal stable immutable result identity and lifecycle for the already-approved Character Stats Engine `Stat Snapshot` component. D.7 validates the component architecturally, but the reviewed D.7/D.13.1–D.13.6 text does not specify a separately referenceable owner-stat result.
-2. What concrete schema form should represent the approved immutable owner-stat dependency: a dedicated reference field or a generic immutable dependency collection?
-3. Which existing revision fields represent the owner-stat revision and eligible modifier-set revision, and which belong to the Pal source actor?
-4. Does the current snapshot hash contract include external immutable dependency identities/content, or must this be specified?
-5. What is the exact lifecycle/retention boundary for an owner-stat snapshot referenced by delayed Pal impacts and historical combat traces?
-6. Which canonical D.7/D.13.5/D.13.6 clauses require amendment to reflect the approved dependency binding, and what is the smallest consistent schema change?
+1. Which existing components own SubjectStatRevision and EligibleModifierSetRevision, and what are their exact increment semantics?
+2. What concrete language-level types, nullability representation and serialization encoding are used for the approved fields and StatSnapshotId?
+3. What is the exact serialized cache-key representation, including action-activation effects and any time-sensitive inputs?
+4. What canonical serialization and SnapshotHash algorithm cover the StatSnapshot result and the external OwnerStatSnapshotId dependency?
+5. What retention/garbage-collection boundary keeps referenced StatSnapshot results available for delayed impacts and historical traces?
+6. What transaction/failure policy applies when the owner-stat result cannot be resolved or its reference is unavailable?
+7. Which Pal skill definitions, if any, consume owner final_attack and therefore require OwnerStatSnapshotId?
+8. What is the smallest consistent canonical amendment across D.7, D.13.5 and D.13.6 to integrate the approved working contract?
 
-These questions must be resolved before approving a concrete schema or implementing the integration.
-
----
+These questions must be resolved before implementation and canonical GDD integration. They do not reopen the approved schema in MOD-FB-006.
 
 ## 9. Audit conclusion and owner-review boundary
 
@@ -415,19 +389,20 @@ These questions must be resolved before approving a concrete schema or implement
 - Existing Pal action snapshots and their owner-stat dependencies must remain immutable.
 - The current canonical snapshot schema does not explicitly define the owner-stat dependency identity/reference.
 
-### Approved architecture — MOD-FB-005
+### Approved architecture and schema — MOD-FB-005 / MOD-FB-006
 
 The owner approved **Option B — reference an immutable owner-stat snapshot/result** from the Pal `OffensiveSnapshot`, with contextual cache isolation and explicit owner-stat revision provenance. The approval is recorded in [MOD-FB-005](../decisions/DECISION_SYS-002.D.13.7_FAMILY_BRAWL_MOD-FB-005_IMMUTABLE_OWNER_STAT_SNAPSHOT_REFERENCE_APPROVED.md).
 
-The detailed technical work is tracked in [FB-PAL-ATK-TECH-001](TECHNICAL_SPECIFICATION_PAL_OWNER_ATK_SNAPSHOT_REFERENCE_DRAFT.md). The exact field name, dependency type, schema location, revision ownership, hash composition, failure policy and retention lifecycle remain pending. No concrete snapshot field name or serialized schema is approved.
+The approved semantic schema is recorded in [MOD-FB-006](../decisions/DECISION_SYS-002.D.13.7_FAMILY_BRAWL_MOD-FB-006_STAT_SNAPSHOT_SCHEMA_AND_PAL_REFERENCE_APPROVED.md) and [FB-PAL-ATK-TECH-001 v0.4.0](TECHNICAL_SPECIFICATION_PAL_OWNER_ATK_SNAPSHOT_REFERENCE_DRAFT.md). Revision ownership, concrete types/serialization, cache encoding, hash composition, failure policy and retention lifecycle remain pending.
 
 ### Status
 
 - Cross-document architecture audit: `architecture_approved`.
 - Capture timing: constrained by existing D.13.5/D.13.6 engagement snapshot contracts.
 - Immutable owner-stat dependency-reference architecture: `approved` by MOD-FB-005.
-- Concrete reference schema, field name and revision ownership: `technical_specification_pending`.
-- Cache-key representation, hash composition, failure policy and retention details: `technical_specification_pending`.
+- Generic StatSnapshot semantic schema and dedicated OwnerStatSnapshotId field: `approved` by MOD-FB-006.
+- Concrete types/serialization and revision ownership: `technical_specification_pending`.
+- Cache-key encoding, hash, failure policy and retention details: `technical_specification_pending`.
 - Canonical GDD v1.3.0: unchanged.
 - Implementation: `not_started`.
 - Tests: `not_executed`.
@@ -448,7 +423,8 @@ The detailed technical work is tracked in [FB-PAL-ATK-TECH-001](TECHNICAL_SPECIF
 5. [MOD-FB-003 — Contextual stat resolution](../../SYS-002.D.13.7_CLF-016/decisions/DECISION_SYS-002.D.13.7_CLF-016_MOD_FB-003_CONTEXTUAL_STAT_RESOLUTION_APPROVED.md).
 6. [MOD-FB-004 — Pal owner-ATK debuff inheritance](../decisions/DECISION_SYS-002.D.13.7_FAMILY_BRAWL_MOD-FB-004_PAL_OWNER_ATK_DEBUFF_INHERITANCE_APPROVED.md).
 7. [MOD-FB-005 — Immutable owner-stat snapshot dependency](../decisions/DECISION_SYS-002.D.13.7_FAMILY_BRAWL_MOD-FB-005_IMMUTABLE_OWNER_STAT_SNAPSHOT_REFERENCE_APPROVED.md).
-8. [FB-PAL-ATK-TECH-001 — Technical specification draft](TECHNICAL_SPECIFICATION_PAL_OWNER_ATK_SNAPSHOT_REFERENCE_DRAFT.md).
+8. [MOD-FB-006 — StatSnapshot schema and dedicated Pal reference](../decisions/DECISION_SYS-002.D.13.7_FAMILY_BRAWL_MOD-FB-006_STAT_SNAPSHOT_SCHEMA_AND_PAL_REFERENCE_APPROVED.md).
+9. [FB-PAL-ATK-TECH-001 — Technical specification draft](TECHNICAL_SPECIFICATION_PAL_OWNER_ATK_SNAPSHOT_REFERENCE_DRAFT.md).
 9. [Family Brawl Pal ATK interaction audit](AUDIT_FAMILY_BRAWL_PAL_ATK_INTERACTION_DRAFT.md).
 
 All canonical references above remain on `main`; working decisions, audits and the technical specification remain on `docs/sys-002-family-brawl-pal-atk`.
