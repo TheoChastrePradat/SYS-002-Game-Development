@@ -3,8 +3,10 @@
 **Working branch:** `docs/sys-002-family-brawl-pal-atk`  
 **Base:** `main`  
 **Base commit at branch creation:** `11c3aefa39bafa45cd9b28b403e5756ca1ad95e8`  
-**Main advancement since branch creation:** PR #2 merged; branch will require synchronization with current `main` before its eventual PR  
+**Main advancement since branch creation:** PR #2 and PR #3 merged; `main` is 2 commits ahead of this branch. The intervening changes are confined to repository workflow files; this branch's seven existing files are under `docs/working/` and do not overlap. Final PR mergeability will be checked before integration.  
 **Audit status:** `under_audit`  
+**Audit version:** `0.3`  
+**Observation protocol:** `FB-PAL-ATK-TEST-001 v0.1` (`proposed`, not executed)  
 **Current target client:** Android Europe `3.0.103.12637` (owner-reported 17 December 2026)  
 **Owner approval for this audit:** `none`  
 **Implementation:** `not_started`  
@@ -41,11 +43,16 @@ Their original owner-approval dates and status fields are preserved. This migrat
 ## Documents
 
 - [Pal ATK interaction audit](specifications/AUDIT_FAMILY_BRAWL_PAL_ATK_INTERACTION_DRAFT.md)
+- [Replay observation protocol — draft](specifications/PROTOCOL_FAMILY_BRAWL_PAL_ATK_OBSERVATION_DRAFT.md)
 - [MOD-FB-001](../SYS-002.D.13.7_CLF-016/decisions/DECISION_SYS-002.D.13.7_CLF-016_MOD_FB-001_INDEPENDENT_MULTIPLICATIVE_GROUPS_APPROVED.md)
 - [MOD-FB-002](../SYS-002.D.13.7_CLF-016/decisions/DECISION_SYS-002.D.13.7_CLF-016_MOD_FB-002_ACTOR_SCOPE_PAL_EXCLUSION_AND_SNAPSHOT_APPROVED.md)
 - [MOD-FB-003](../SYS-002.D.13.7_CLF-016/decisions/DECISION_SYS-002.D.13.7_CLF-016_MOD_FB-003_CONTEXTUAL_STAT_RESOLUTION_APPROVED.md)
 - [FB-DEC-04](../SYS-002.D.13.7_CLF-016/decisions/DECISION_SYS-002.D.13.7_CLF-016_FAMILY_BRAWL_FB-DEC-04_CONSECUTIVE_WIN_DEBUFF_MECHANISM_APPROVED.md)
 - [FB-DEC-05](../SYS-002.D.13.7_CLF-016/decisions/DECISION_SYS-002.D.13.7_CLF-016_FAMILY_BRAWL_FB-DEC-05_DEBUFF_CALIBRATION_AND_DAILY_RESET_APPROVED.md)
+
+## Owner-confirmed replay limitation
+
+The owner confirms that replays display damage (red) and regeneration (green), but overlapping combat numbers do not reliably identify whether a hit came from the player or a Pal. This is recorded as `OBS-FB-UI-001`: evidence of the replay UI's observability limitation, not evidence of the internal damage formula. The observation protocol requires explicit source attribution and treats ambiguous events as `probable` or `unassigned`.
 
 ## Repository rules
 
