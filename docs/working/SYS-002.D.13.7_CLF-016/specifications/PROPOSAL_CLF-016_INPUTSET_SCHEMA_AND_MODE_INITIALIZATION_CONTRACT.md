@@ -449,12 +449,13 @@ Each immutable typed root artifact that has external dependencies carries an emb
 ~~~text
 ImmutableDependencyManifest
 └── DirectDependencies: OrderedCollection<ImmutableArtifactDependency>
-    ├── DependencyKey: OpaqueId
-    ├── PayloadId: OpaqueId
-    ├── PayloadType: OpaqueId
-    ├── PayloadSchemaVersion: VersionId
-    ├── CanonicalizationVersion: VersionId
-    └── PayloadHash: HashDigest
+    └── ImmutableArtifactDependency
+        ├── DependencyKey: OpaqueId
+        ├── PayloadId: OpaqueId
+        ├── PayloadType: OpaqueId
+        ├── PayloadSchemaVersion: VersionId
+        ├── CanonicalizationVersion: VersionId
+        └── PayloadHash: HashDigest
 ~~~
 
 Proposed constraints:
