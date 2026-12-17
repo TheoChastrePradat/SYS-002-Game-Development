@@ -3,11 +3,11 @@
 ## Replay observability assessment and alternative evidence route
 
 **Protocol ID:** FB-PAL-ATK-TEST-001  
-**Version:** 0.3  
+**Version:** 0.4  
 **Reference date:** 17 December 2026  
 **Target client:** Legend of Mushroom — Android, Europe, `3.0.103.12637` (owner-reported)  
 **Mode label observed:** `Bataille de clans` (French client; owner identifies this as Family Brawl)  
-**Status:** `in_game_source_attribution_unavailable`  
+**Status:** `documentary_research_only`  
 **Owner confirmation:** replay attribution limitation confirmed; one-Pal reduction does not resolve it; Battle Report is video-only  
 **Execution status:** `no quantitative replay test executed`  
 **Results:** no source-attributed Pal damage samples
@@ -98,33 +98,47 @@ No additional replay-based hit sampling or Battle Report inspection is requested
 
 Therefore **in-game quantitative attribution of player-versus-Pal damage is unavailable** through the tested UI surfaces. This conclusion is scoped to the owner's current European Android client and may be revisited only if a new UI feature or independent source-attribution mechanism is identified.
 
-## 6. Alternative evidence routes — constraints
+## 6. Alternative evidence routes — documentary research
 
-Potential alternatives must be assessed before use:
+Since the current replay and Battle Report UI surfaces do not expose source-attributed damage, the investigation proceeds through source documentation and independently described research.
 
-1. **Official or regional update notes:** can establish documented rule changes, but only when the wording explicitly covers the relevant region, version and mode.
-2. **Controlled community research:** may support a mechanism if the author documents the setup, variables and measurement method. Unqualified claims are not treated as proof.
-3. **Other game modes with aggregate damage statistics:** may help study general Pal scaling, but aggregate player damage does not isolate Pal damage and cannot by itself establish Family Brawl debuff behavior.
-4. **Pal equipped versus unequipped comparison:** not sufficient on its own. Removing Pals may also remove passive stat bonuses or other owner modifiers; aggregate damage differences cannot be attributed to the Pal damage channel unless these effects are independently controlled.
-5. **Combat replay visual estimation:** rejected for quantitative source attribution under the current interface.
+Priority order:
 
-No alternative quantitative method is currently validated.
+1. **Official or regional update notes:** identify explicit changes to companion/Pal damage behavior. Every claim must retain the exact region, app version and mode named by the source. A Japanese note is not proof of identical European behavior.
+2. **Community formula research with disclosed methodology:** use published formulas and controlled tests to identify distinct calculation terms. Record which cases were not tested and whether the author labels a mode-specific inference as probable.
+3. **Cross-source consistency:** compare update notes with independently researched attack/damage formulas and Pal attribute synchronization notes. Do not treat a formula for general combat as proof of a Family Brawl-specific modifier.
+4. **Current-client documentation:** use owner-supplied screenshots or visible stat descriptions only to establish what the European client exposes. The replay and Battle Report cannot supply Pal-specific damage values.
+5. **Other game modes:** may help establish general Pal scaling or the meaning of a damage coefficient, but results from modes without the same consecutive-win debuff cannot establish Family Brawl behavior.
+6. **Pal equipped versus unequipped comparisons:** not sufficient on their own because Pals can grant passive owner stats and other effects; aggregate duel damage cannot be attributed to the Pal attack channel.
 
-## 7. Evidence and decision gate
+No in-game quantitative measurement method is currently validated. No further replay sampling or Battle Report inspection is requested.
 
-The audit may proceed using documentary evidence or a newly discovered source-specific report. Any proposed experiment must specify:
-- the measured variable;
-- how Pal-originated damage is identified independently of player damage;
-- how owner ATK and Pal-specific coefficients are controlled separately;
-- target DEF and mitigation controls;
-- region, client version and mode;
-- uncertainty and exclusion rules.
+## 7. Formula decomposition to preserve during research
 
-If source attribution cannot be independently established, the result must remain inconclusive. Aggregate damage, win/loss outcome or combat duration must not be presented as a direct Pal damage measurement.
+Treat the following as separate factors, based on the published Japanese formula research:
+
+1. **Attacker ATK** — the attacking side's in-content ATK value; the January 2025 balance note says companion attacks were made responsive to the character's in-content ATK changes.
+2. **Companion/Pal attack-final coefficient** — a separate attack-type coefficient that can be affected by in-combat buffs.
+3. **Pal-specific damage multiplier** — an additional multiplier associated with the Pal or its action; the research notes that Pal multipliers are not displayed as ordinary percentages in the game.
+
+The Family Brawl consecutive-win ATK debuff is most directly linked by the available source wording to factor 1. Do not assume it also modifies factors 2 or 3 without explicit evidence.
+
+The Japanese damage-formula article states that companion critical-hit and combo behavior were not investigated. Do not generalize its formula to those cases without qualification.
+
+## 8. Evidence and decision gate
+
+A source-game claim must identify:
+- the exact game region and client version covered by the source;
+- the exact mode (Family Brawl, Mushroom Parking or another mode);
+- whether the claim concerns attacker ATK, the Pal attack-final coefficient or the Pal-specific damage multiplier;
+- whether the source is an official update note, a formula study, a controlled community test or an owner observation;
+- known limitations and untested Pal action types.
+
+If a future experiment is proposed, it must identify the Pal damage source independently of player damage and control the other formula factors. If this cannot be done, the result remains inconclusive. Aggregate damage, win/loss outcome, combat duration or visually selected overlapping numbers must not be presented as direct Pal damage measurements.
 
 No approved SYS-002 decision is amended until the owner reviews the evidence and explicitly approves a separate decision record.
 
-## 8. Current status
+## 9. Current status
 
 - Replay UI limitation: **owner-confirmed**.
 - One-Pal replay isolation: **owner-confirmed insufficient**.
