@@ -3,6 +3,7 @@
 **Working branch:** `docs/sys-002-family-brawl-pal-atk`  
 **Base:** `main`  
 **Base commit at branch creation:** `11c3aefa39bafa45cd9b28b403e5756ca1ad95e8`  
+**Main advancement since branch creation:** PR #2 merged; branch will require synchronization with current `main` before its eventual PR  
 **Audit status:** `under_audit`  
 **Current target client:** Android Europe `3.0.103.12637` (owner-reported 17 December 2026)  
 **Owner approval for this audit:** `none`  
