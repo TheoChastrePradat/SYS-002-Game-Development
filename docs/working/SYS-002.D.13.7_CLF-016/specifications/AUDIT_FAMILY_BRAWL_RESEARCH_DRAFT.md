@@ -1,9 +1,9 @@
 # SYS-002 — Family Brawl
-## Functional research audit — draft 1.1
+## Functional research audit — draft 1.2
 
 **Reference date:** 16 December 2026  
 **Product scope:** V1 — included  
-**Approved decisions:** FB-DEC-01, FB-DEC-02, FB-DEC-03, FB-DEC-04, FB-DEC-05, MOD-FB-001, MOD-FB-002, MOD-FB-003  
+**Approved decisions:** FB-DEC-01, FB-DEC-02, FB-DEC-03, FB-DEC-04, FB-DEC-05, FB-DEC-06, MOD-FB-001, MOD-FB-002, MOD-FB-003, MOD-FB-004  
 **Audit status:** under_audit  
 **Implementation:** not_started  
 **Tests:** not_executed
@@ -502,7 +502,7 @@ The Family Brawl roster/initialization contract must provide a deterministic map
 
 MOD-FB-004 is coherent with the CLF-016 ownership boundary: daily streak state is owned by the Family Brawl event/lane orchestrator, while checkpoints and results remain scoped to individual `CombatInstance` instances. The approved exactly-once lane transition consumes only a committed `CombatResult` and does not mutate that result.
 
-The daily-state logical contract is approved. MOD-FB-005 now proposes the versioned Family Brawl initialization payload and explicit participant/actor binding, but it remains non-normative pending owner approval and CLF-016 compatibility review. The immutable owner-ATK snapshot bridge required by D.7 and MOD-FB-003 remains a separate integration contract. Lane identity/lifecycle semantics, reassignment, no-winner handling and indirect causal source attribution also remain open or must be explicitly scoped out of V1.
+The daily-state logical contract is approved. MOD-FB-005 now proposes the versioned Family Brawl initialization payload and explicit participant/actor binding, but it remains non-normative pending owner approval and CLF-016 compatibility review. The immutable owner-ATK snapshot bridge required by D.7 and MOD-FB-003 remains a separate integration contract. Lane/queue identity is resolved by FB-DEC-06. Lifecycle semantics, lane reassignment, no-winner handling and indirect causal source attribution remain open or must be explicitly scoped out of V1.
 
 Implementation remains `not_started`; tests remain `not_executed`.
 
@@ -521,22 +521,42 @@ The proposed payload pins:
 - `DailyConfrontationId` and `LaneSequenceId`;
 - the exact `ParticipantRosterSnapshotRef` pinned by the daily confrontation;
 - exactly two active duel participants;
-- for each participant, the stable `ParticipantId`, combat-scoped primary `ActorId`, `TeamId`, exact participant `StateRevision`, `ConsecutiveWins` and derived tier.
+- for each participant, the stable `ParticipantId`, `FamilyQueueId`, combat-scoped primary `ActorId`, `TeamId`, exact participant `StateRevision`, `ConsecutiveWins` and derived tier.
 
 The proposal distinguishes `InputSetSchemaVersion`, the nested payload schema version and `VersionEnvelope.ModePolicyVersion`. The full payload and generic initial actor states are covered by `InputSetHash`. Recovery reuses these captured values and does not query the mutable daily streak store.
 
 Actor validation requires each participant binding to resolve to exactly one `PRIMARY_COMBATANT` actor in the same `CombatId`; the two actors must be on opposing teams. Pal actors remain separate and reference the mapped player actor through `OwnerActorId`.
 
-The proposal explicitly leaves the following questions open:
+FB-DEC-06 resolves the former lane-identity ambiguity: one `LaneSequenceId` identifies the complete lane and the two opposing family queues, each identified by a distinct `FamilyQueueId`. MOD-FB-005 proposes to capture the participant's `FamilyQueueId` in each immutable participant binding. The proposal explicitly leaves the following questions open:
 
-1. whether both opposing family queues share one `LaneSequenceId), or whether MOD-FB-004's single sequence field requires reconciliation;
-2. the `READY` to `IN_PROGRESS` lifecycle transition for later duels;
-3. pairing ordinals and scheduler semantics under FB-AUD-001;
-4. lane reassignment and no-winner outcomes;
-5. provenance of HP carry-over pending FB-AUD-002 / `CombatResult`;
-6. pre-`RUNNING` input-validation failure semantics in CLF-016;
-7. the separate D.7 Pal owner-ATK snapshot bridge.
+1. the `READY` to `IN_PROGRESS` lifecycle transition for later duels;
+2. pairing ordinals and scheduler semantics under FB-AUD-001;
+3. lane reassignment and no-winner outcomes;
+4. provenance of HP carry-over pending FB-AUD-002 / `CombatResult`;
+5. pre-`RUNNING` input-validation failure semantics in CLF-016;
+6. the separate D.7 Pal owner-ATK snapshot bridge.
 
 MOD-FB-005 is not approved by its inclusion in this audit. Its payload placement, field names and invariants remain proposed until explicit owner approval and the required CLF-016 compatibility review.
+
+### 8.14 Approved owner decision — FB-DEC-06 lane and family-queue identity
+
+**Decision record:** `decisions/DECISION_SYS-002.D.13.7_CLF-016_FAMILY_BRAWL_FB-DEC-06_LANE_SEQUENCE_AND_FAMILY_QUEUE_IDENTITY_APPROVED.md`  
+**Status:** `approved_without_reservation`  
+**Implementation:** `not_started`  
+**Tests:** `not_executed`
+
+The owner approved the following identity model without reservation:
+
+- `LaneSequenceId` identifies one complete lane sequence and is shared by both opposing family queues and all successive duels in that lane.
+- Each lane sequence contains two logically distinct ordered queues, one per participating family. Each queue has its own distinct `FamilyQueueId`.
+- `ParticipantId` remains the stable participant identity. Each participant belongs to exactly one of the two family queues within that lane sequence.
+- The pinned daily roster snapshot must unambiguously preserve each participant's lane and family-queue membership.
+- A duel pairs two participants sharing one `LaneSequenceId` and carrying distinct `FamilyQueueId` values.
+- The winner is re-enqueued in their own family queue; the loser is removed from their own queue. The two queue changes, winner streak update and result-application marker remain one atomic lane-scoped transition.
+- The MOD-FB-004 participant-state key remains `(DailyConfrontationId, LaneSequenceId, ParticipantId)`; the lane result application retains one `LaneSequenceId` and a lane-scoped `LaneTransitionOrdinal`.
+
+FB-DEC-06 clarifies FB-DEC-02 and preserves MOD-FB-004. It does not approve the complete MOD-FB-005 proposal, scheduler details, lane reassignment, no-winner outcomes, HP carry-over provenance, the D.7 Pal owner-ATK bridge or implementation.
+
+Implementation remains `not_started`; tests remain `not_executed`.
 
 Implementation remains `not_started`; tests remain `not_executed`.
