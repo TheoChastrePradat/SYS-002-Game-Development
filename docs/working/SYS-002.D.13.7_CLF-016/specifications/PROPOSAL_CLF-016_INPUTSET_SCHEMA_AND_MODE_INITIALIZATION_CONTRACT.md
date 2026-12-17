@@ -8,9 +8,9 @@
 **Approval:** partial — CLF-016-IS-DEC-001 through IS-DEC-005 approved; remaining contract decisions pending  
 **Implementation:** not_started  
 **Tests:** not_executed  
-**Dependency:** CLF-016 InputSet audit 0.1; CP-AUD-002; SCHED-018; FB-DEC-07
+**Dependency:** CLF-016 InputSet audit 0.4; CP-AUD-002; SCHED-018; FB-DEC-07
 
-> This is a proposed logical data contract. It does not amend the canonical GDD v1.3.0, ratify CLF-016 globally, approve MOD-FB-005 or authorize implementation. All invariants and acceptance scenarios below remain proposals except the subset explicitly approved in CLF-016-IS-DEC-001.
+> This is a proposed logical data contract. It does not amend the canonical GDD v1.3.0, ratify CLF-016 globally, approve MOD-FB-005 or authorize implementation. All invariants and acceptance scenarios below remain proposals except the subsets explicitly approved in CLF-016-IS-DEC-001 through IS-DEC-005.
 
 ## 1. Objective
 
@@ -130,7 +130,8 @@ The reference contract is proposed to require:
 5. `PayloadHash` must equal `VersionEnvelope.ConfigurationHash` exactly, including algorithm identifier and digest bytes.
 6. `PayloadReference` must resolve durable, immutable content whose canonical payload verifies against `PayloadHash`. A storage locator alone is not proof of identity or integrity.
 7. The snapshot must be closure-complete for replay. Every transitive profile/definition dependency required by the combat must be embedded or pinned through its own immutable typed reference, with exact schema/version/hash verification. Recovery must not resolve mutable current/latest definitions.
-8. The InputSet hash binds the configuration artifact identity and content hash, not a mutable physical storage locator.
+8. The root snapshot's immutable content must bind the deterministic dependency-closure manifest: every external dependency's stable identity, exact version/schema and content hash must be covered by the verified root content.
+9. The InputSet hash binds the configuration artifact identity and content hash, not a mutable physical storage locator.
 
 The exact `ModePolicyId` / `ModePolicyVersion` artifact must also be resolvable immutably. Whether its content belongs to this snapshot's dependency closure or is separately referenced remains an explicit open decision. Its semantic identity/version remains authoritative in `VersionEnvelope`.
 
@@ -405,7 +406,7 @@ ImmutableTypedPayloadReference
 
 The roster snapshot reference must not contain a CommandStreamId. It must resolve the exact immutable roster and lane/queue membership pinned by the daily confrontation. Its content hash, schema version and canonicalization version are verified before admission. The same reference type may identify the immutable configuration artifact; the semantic ConfigurationVersion remains separate from the payload's data-schema version.
 
-The precise common reference type may be renamed or reused from a separately approved generic immutable-payload reference contract; the essential requirement is that an InputSet reference and a non-InputSet snapshot reference remain semantically distinct.
+The logical `ImmutableTypedPayloadReference` field set is approved for `ConfigurationSnapshotRef` by IS-DEC-002. Its reuse for the Family Brawl roster reference remains subject to MOD-FB-005 approval; this decision does not approve MOD-FB-005. A non-InputSet snapshot reference remains semantically distinct from `ImmutableInputReference`.
 
 ### 8.3 Cross-validation against generic initial state
 
