@@ -3,7 +3,7 @@
 ## Replay observability assessment and alternative evidence route
 
 **Protocol ID:** FB-PAL-ATK-TEST-001  
-**Version:** 0.7  
+**Version:** 0.8  
 **Reference date:** 17 December 2026  
 **Target client:** Legend of Mushroom — Android, Europe, `3.0.103.12637` (owner-reported)  
 **Mode label observed:** `Bataille de clans` (French client; owner identifies this as Family Brawl)  
@@ -163,7 +163,7 @@ This is a dated evidence inventory, not a claim that the listed App Store dates 
 | Region | Public evidence located | Evidence disposition |
 |---|---|---|
 | China | Official update records for 17 November 2023, 22 November 2024 and the 3 January 2025 hot update (announced 9 January). | First-party mechanic-level evidence for all three Chinese historical findings. |
-| Japan | GameDB summary published 22 January 2025 for a 23 January maintenance; Japanese App Store version 2.0.34 dated 14 February 2025 records removal of the separate companion-damage reduction. | Corroborating evidence for the 2025 removal. The January summary is secondary; the App Store record is first-party platform release-note evidence. Exact effective date and owner-ATK linkage introduction date remain unproven. |
+| Japan | GameDB update summary dated 14 January 2025 documents companion damage responding to character ATK changes; another GameDB summary published 22 January reports a 23 January maintenance removing the separate reduction; Japanese App Store version 2.0.34 dated 14 February 2025 records the removal. | Secondary update evidence for owner-ATK linkage and removal; the App Store release note later corroborates the removal. Exact server-side effective dates remain unproven. |
 | South Korea | App Store versions 2.0.40 (2 January 2025), 2.0.41 (17 January) and 2.0.42 (26 January; Snowland Crisis family content). | Version chronology only. No mechanic-level Pal ATK/debuff confirmation located. |
 | Taiwan | App Store versions 2.0.23 (20 December 2024) and 2.0.24 (21 January 2025). | Version chronology only. No mechanic-level Pal ATK/debuff confirmation located. |
 | Southeast Asia | App Store versions 2.0.21 (31 December 2024) and 2.0.22 (26 January 2025; generic performance optimization). | Version chronology only. No mechanic-level Pal ATK/debuff confirmation located. |
@@ -177,6 +177,8 @@ This is a dated evidence inventory, not a claim that the listed App Store dates 
 - No regional parity is inferred from shared publisher, app branding, similar version numbers or nearby release dates.
 
 Sources:
+- Japan 14 January update summary: https://gm-db.com/kinoden_jp/30490
+- Japan 23 January update summary: https://gm-db.com/kinoden_jp/31119
 - Japan App Store: https://apps.apple.com/jp/app/id6473767344
 - South Korea App Store: https://apps.apple.com/kr/app/id6467117398
 - Taiwan App Store: https://apps.apple.com/tw/app/id6466405648
@@ -218,7 +220,7 @@ No approved SYS-002 decision is amended until the owner reviews the evidence and
 - In-game source-attribution route: **closed for the current UI surfaces**; Battle Report is video-only.
 - Documentary research: **in progress; China first-party history prioritized, with each Asian and Global region tracked independently**.
 - Chinese source-game history: `CHN-FB-001` through `CHN-FB-003` recorded as first-party official update evidence; the 20 November 2023 official news recap corroborates the 17 November record.
-- Japanese service: **2025 removal of the separate Pal-damage reduction is corroborated; exact server-side effective date and owner-ATK linkage introduction remain unproven**.
+- Japanese service: **14 January 2025 secondary update record documents owner-ATK linkage; 23 January secondary summary reports removal of the separate Pal-damage reduction; 14 February App Store record corroborates the removal. The exact server-side effective dates remain unproven.**
 - South Korea, Taiwan and Southeast Asia: **dated App Store chronology found; no mechanic-level Pal ATK/debuff confirmation located**.
 - Global/Europe: **no first-party mechanic-level confirmation located; current behavior unresolved**.
 - Owner-ATK linkage: **Chinese official update confirms the behavior by 22 November 2024; exact first deployment and internal calculation bridge remain unspecified**.
