@@ -3,8 +3,8 @@
 ## Replay observability assessment and alternative evidence route
 
 **Protocol ID:** FB-PAL-ATK-TEST-001  
-**Version:** 1.6  
-**Reference date:** 17 December 2026  
+**Version:** 1.7  
+**Reference date:** 18 December 2026  
 **Target client:** Legend of Mushroom — Android, Europe, `3.0.103.12637` (owner-reported)  
 **Mode label observed:** `Bataille de clans` (French client; owner identifies this as Family Brawl)  
 **Status:** `documentary_research_only`  
@@ -243,6 +243,7 @@ No approved SYS-002 decision is amended until the owner reviews the evidence and
 - Decision record: [MOD-FB-004 — Pal owner-ATK debuff inheritance](../decisions/DECISION_SYS-002.D.13.7_FAMILY_BRAWL_MOD-FB-004_PAL_OWNER_ATK_DEBUFF_INHERITANCE_APPROVED.md).
 - Architecture decision: [MOD-FB-005 — Immutable owner-stat snapshot reference](../decisions/DECISION_SYS-002.D.13.7_FAMILY_BRAWL_MOD-FB-005_IMMUTABLE_OWNER_STAT_SNAPSHOT_REFERENCE_APPROVED.md).
 - Schema decision: [MOD-FB-006 — StatSnapshot schema and dedicated Pal reference](../decisions/DECISION_SYS-002.D.13.7_FAMILY_BRAWL_MOD-FB-006_STAT_SNAPSHOT_SCHEMA_AND_PAL_REFERENCE_APPROVED.md).
-- Technical specification: [FB-PAL-ATK-TECH-001 v0.4.0](TECHNICAL_SPECIFICATION_PAL_OWNER_ATK_SNAPSHOT_REFERENCE_DRAFT.md).
+- Technical specification: [FB-PAL-ATK-TECH-001 v0.5.0](TECHNICAL_SPECIFICATION_PAL_OWNER_ATK_SNAPSHOT_REFERENCE_DRAFT.md).
+- Revision/cache proposal: [FB-PAL-ATK-TECH-002 v0.1.0](TECHNICAL_SPECIFICATION_REVISION_OWNERSHIP_CACHE_INVALIDATION_DRAFT.md) — draft, not owner-approved.
 - Implementation: `not_started`.
 - Tests: `not_executed`.
