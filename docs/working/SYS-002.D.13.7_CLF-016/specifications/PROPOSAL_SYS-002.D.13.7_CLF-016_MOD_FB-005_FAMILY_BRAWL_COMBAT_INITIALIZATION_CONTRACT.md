@@ -34,7 +34,8 @@ MOD-FB-004 establishes:
 - `FamilyBrawlParticipantDailyState` is keyed by `(DailyConfrontationId, LaneSequenceId, ParticipantId)` and owns `ConsecutiveWins` plus `StateRevision`;
 - the active tier is derived from the count and pinned mode policy;
 - a newly reached tier affects only a subsequently created `CombatInstance`;
-- the first duel cannot be created before daily initialization has reached `READY`;
+- the first duel is admitted only from `READY`, with the first durable admission coupled atomically to `READY → IN_PROGRESS` under FB-DEC-07;
+- subsequent duels are admitted only while `IN_PROGRESS`; `COMPLETED` forbids new duel admissions;
 - a committed `CombatResult` is applied to the lane state exactly once, without mutating that result.
 
 MOD-FB-004 does not approve the concrete location or schema of the immutable per-combat input reference, nor the durable `ParticipantId` to `ActorId` mapping.
@@ -228,7 +229,7 @@ This binding makes ownership resolvable without changing the existing actor cont
 
 The lane orchestrator and combat-creation boundary MUST perform the following logical sequence.
 
-1. **Validate daily scope.** Confirm that the `FamilyBrawlDailyConfrontation` passed the approved initialization gate. The first duel requires `LifecycleStatus = READY`. The exact lifecycle transition and admissible status for later duels remain subject to the open `IN_PROGRESS` semantics in MOD-FB-004.
+1. **Validate daily scope.** Confirm that the `FamilyBrawlDailyConfrontation` passed the approved initialization gate. The first duel requires `LifecycleStatus = READY`; every subsequent duel requires `LifecycleStatus = IN_PROGRESS`. FB-DEC-07 defines the first-admission transition and later-duel gate. No duel may be admitted while `INITIALIZING` or `COMPLETED`.
 2. **Resolve pinned roster.** Load and verify the exact `ParticipantRosterSnapshotRef` already pinned by the daily scope.
 3. **Resolve current pairing.** Confirm that the selected two participants are eligible under the approved lane policy and are present in the pinned roster. Queue selection and scheduler ordering remain governed by FB-AUD-001, not this proposal.
 4. **Read daily states consistently.** Read both participants' `FamilyBrawlParticipantDailyState` records from the same `DailyConfrontationId` and shared `LaneSequenceId` under one logically consistent read boundary. Their distinct `FamilyQueueId` values are resolved from the pinned roster snapshot; queue identity does not alter the participant-state key. Do not combine values from opposite sides of a committed lane transition.
@@ -239,7 +240,7 @@ The lane orchestrator and combat-creation boundary MUST perform the following lo
 9. **Build mode payload.** Create `FamilyBrawlCombatInitializationPayload` with the exact daily scope, roster reference, shared lane sequence and two participant bindings, each carrying its own `FamilyQueueId`.
 10. **Canonicalize and hash.** Canonicalize the complete `InputSet` under its declared schema/canonicalization rules and compute `InputSetHash`. No mode payload field or actor-state field may be excluded from this hash.
 11. **Publish genesis reference.** Persist the immutable `InputSet` and create/publish the initial `CombatCheckpoint` at `CaptureBoundary = GENESIS`, with `JournalPosition = EMPTY` and `DeterministicInputReference` referencing the exact `InputSetId`, `InputSetHash`, `InputSetSchemaVersion` and `CommandStreamId`.
-12. **Admit combat.** Only after the input set and genesis reference are durable and verified may the combat proceed to execution under the applicable CLF-016 lifecycle contract.
+12. **Admit combat.** Only after the input set and genesis reference are durable and verified may the combat proceed to execution under the applicable CLF-016 lifecycle contract. For the first duel, durable combat admission and the daily transition `READY → IN_PROGRESS` MUST succeed as one logical atomic and idempotent boundary under FB-DEC-07. For later duels, the daily scope MUST already be `IN_PROGRESS`.
 
 This sequence does not increment a streak, mutate a queue, consume a committed result or change the daily participant records. Those mutations remain governed exclusively by MOD-FB-004.
 
@@ -274,6 +275,9 @@ The immutable input payload is therefore the evidence of what the duel was initi
 | `FB-INIT-INV-013` | Initialization does not mutate daily streak state or lane queues. |
 | `FB-INIT-INV-014` | Conflicting content under the same `CombatId` / immutable input identity is an integrity error, not a silent replacement. |
 | `FB-INIT-INV-015` | The two participant bindings share one `LaneSequenceId` and carry distinct `FamilyQueueId` values resolving to the two opposing queues in the pinned roster. |
+| `FB-INIT-INV-016` | The first duel is admitted only from `READY`; its durable admission and the transition to `IN_PROGRESS` form one logical atomic and idempotent boundary under FB-DEC-07. |
+| `FB-INIT-INV-017` | Subsequent eligible duels are admitted only while the daily scope is `IN_PROGRESS`; no duel is admitted while `INITIALIZING` or `COMPLETED`. |
+| `FB-INIT-INV-018` | A failed pre-admission validation or admission attempt leaves the daily lifecycle unchanged and does not mutate participant streaks or lane queues. |
 
 ## 10. Acceptance scenarios (not executed)
 
@@ -293,6 +297,11 @@ The immutable input payload is therefore the evidence of what the duel was initi
 | `FB-INIT-T-012` | Same `CombatId` retried with identical input | The existing immutable input identity is reused idempotently. |
 | `FB-INIT-T-013` | Same `CombatId` supplied with conflicting participant/tier/actor mapping | Integrity conflict; no silent replacement or replay with changed inputs. |
 | `FB-INIT-T-014` | Participants selected from different family queues in one lane | Both bindings share the same `LaneSequenceId`, carry distinct `FamilyQueueId` values and resolve to the two opposing queues in the pinned roster; a same-queue or cross-lane pairing is rejected. |
+| `FB-INIT-T-015` | First-duel validation or admission fails before the durable admission boundary | The daily scope remains `READY`; no duel is admitted and no streak or queue state changes. |
+| `FB-INIT-T-016` | First duel is durably admitted with a verified immutable `InputSet` and usable `GENESIS` checkpoint | The combat admission and `READY → IN_PROGRESS` transition succeed once as one logical atomic boundary. |
+| `FB-INIT-T-017` | A later eligible duel is admitted in any of the three lanes while the daily scope is `IN_PROGRESS` | Admission is permitted subject to the pinned roster, lane queue state and scheduler contract; this proposal imposes no global inter-lane order. |
+| `FB-INIT-T-018` | A combat is interrupted or becomes `ABORTED` after admission | The daily scope remains `IN_PROGRESS`; no streak or queue mutation occurs without an eligible committed result applied under MOD-FB-004. |
+| `FB-INIT-T-019` | A duel admission is requested while the daily scope is `COMPLETED` | Admission is rejected. |
 
 These are acceptance criteria only. No tests have been implemented or executed.
 
@@ -300,7 +309,7 @@ These are acceptance criteria only. No tests have been implemented or executed.
 
 FB-DEC-06 resolves the lane/queue identity question: one `LaneSequenceId` identifies the complete lane and its two opposing queues, each with a distinct `FamilyQueueId`. This point is no longer open. The following points remain unresolved and MUST NOT be inferred from this proposal:
 
-1. **Daily lifecycle.** Define the transition from `READY` to `IN_PROGRESS`, and the conditions under which later duels may be created. MOD-FB-004 currently defines the vocabulary but not these transition semantics.
+1. **Daily completion.** FB-DEC-07 resolves the `READY → IN_PROGRESS` transition and the admission gate for subsequent duels. The completion predicate that permits `IN_PROGRESS → COMPLETED`, including daily lane-result aggregation, remains open and is not defined by MOD-FB-005.
 2. **Pairing ordinal / scheduler.** FB-AUD-001 has not closed cadence, queue-head selection, temporary unavailability, batching or interleaving. This proposal does not add a duel ordinal.
 3. **Lane reassignment.** Determine whether a participant can change lane after daily initialization and, if so, whether state is preserved, reset or migrated.
 4. **No-winner outcomes.** Ties, timeouts, disconnects, cancellations and invalid results remain under FB-AUD-005.
@@ -314,6 +323,7 @@ FB-DEC-06 resolves the lane/queue identity question: one `LaneSequenceId` identi
 
 - FB-DEC-02: two ordered family queues, 1v1 pairing, loser removal and winner re-enqueue.
 - FB-DEC-06: one shared `LaneSequenceId` per complete lane and two distinct `FamilyQueueId` identities; lane-scoped daily state and result application are preserved.
+- FB-DEC-07: first-combat admission atomically transitions the daily scope from `READY` to `IN_PROGRESS`; subsequent eligible duels require `IN_PROGRESS`; `COMPLETED` blocks further admission.
 - FB-DEC-03: winner remaining-HP carry-over into the next duel in the same lane sequence.
 - FB-DEC-04 / FB-DEC-05: participant streak counter, derived tier, threshold replacement and daily reset.
 - MOD-FB-001 / MOD-FB-002 / MOD-FB-003: modifier groups, actor/target eligibility, Pal offensive exclusion, stat-resolution context and snapshot/cache invariants.
