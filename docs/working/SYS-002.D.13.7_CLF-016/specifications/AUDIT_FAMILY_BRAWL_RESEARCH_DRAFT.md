@@ -590,11 +590,11 @@ This section adds a version-aware evidence review of unresolved Legend of Mushro
 
 ### 9.1 Version and regional baseline
 
-- The Global/English App Store listing shows client version 2.0.89 as of 17 December 2026 (published approximately two days earlier). Its visible release notes list the Attack on Titan collaboration and other content, but no Family Brawl-specific mechanic change. This does not prove that no server-side or unlisted balance changes occurred.
-- The Japanese App Store history records version 2.0.42 on 26 August 2025 as optimizing the Family Brawl rule explanation; its listing subsequently shows 2.0.43 on 30 September 2025. The Japanese client and its community guides are not assumed to be mechanically identical to the Global/European client.
+- The Global/English App Store listing shows client version 2.0.89 as of 17 December 2026 (published approximately one to two days earlier). Its visible release notes list the Attack on Titan collaboration and other content, but no Family Brawl-specific mechanic change. The French App Store snapshot surfaced during this review showed version 2.0.87 and may be stale relative to the UK/US listing; the exact build installed by a player in France is therefore not verified. None of these store listings proves that no server-side or unlisted balance changes occurred.
+- The Japanese App Store listing shows version 2.0.64 as of 17 December 2026. Its history records version 2.0.42 on 26 August 2025 as optimizing the Family Brawl rule explanation, version 2.0.35 on 7 March 2025 as optimizing personal-point and matchmaking rules, and version 2.0.34 on 14 February 2025 as removing the separate debuff-caused Pal-damage reduction in Family Brawl and Mushroom Parking. No later Family Brawl-specific change is visible in the listed Japanese releases after 2.0.42. The Japanese client and its community guides are not assumed to be mechanically identical to the Global/European client.
 - The Global App Store history separately labels Family Siege optimizations in versions 2.0.73–2.0.79. This supports treating Family Siege as a separate activity from Family Brawl; it does not bring Family Siege into SYS-002 V1.
 
-**Disposition:** current Global client baseline identified as 2.0.89. Public release notes do not provide a complete Family Brawl ruleset. Japanese source findings remain region-qualified.
+**Disposition:** UK/US Global App Store baseline identified as 2.0.89; the exact French/European installed build remains unverified. The Japanese listing is at 2.0.64, with the last visible Family Brawl-specific rule-description update in 2.0.42. Public release notes do not provide a complete Family Brawl ruleset. Japanese source findings remain region-qualified.
 
 ### 9.2 Event structure, eligibility and schedule
 
@@ -725,7 +725,7 @@ No new owner decision is created by this research review. No approved decision i
 
 1. **Altema — Family Brawl guide, last updated 1 September 2026 (Japanese; current schedule/eligibility and 2-of-3 / 3-lane points):** https://altema.jp/kinokodensetsu/kinzokurantou
 2. **Global App Store — Legend of Mushroom, version history showing 2.0.89 as of 17 December 2026:** https://apps.apple.com/gb/app/legend-of-mushroom/id6475333787
-3. **Japanese App Store — version history, including 2.0.42 rule-description optimization and 2.0.34 Pal-damage-debuff removal:** https://apps.apple.com/jp/app/id6473767344
+3. **Japanese App Store — version history (2.0.64 current listing; 2.0.42 Family Brawl rule-description optimization; 2.0.35 personal-point/matchmaking optimization; 2.0.34 Pal-damage-debuff removal):** https://apps.apple.com/jp/app/id6473767344
 4. **Theria Games — Family guide (English; event phases and battle structure):** https://theriagames.com/legend-of-mushroom/guides/family
 5. **Theria Games — update/leak compilation (English; Family Brawl matchmaking, point and lane-allocation changes):** https://theriagames.com/legend-of-mushroom/guides/leaks
 6. **BlueStacks — May 2025 update summary (English; weekly settlement and personal kill-point limit 20):** https://www.bluestacks.com/blog/updates/legend-of-the-mushroom-brave-3000-free-draws/lotmb-season-4-update-en.html
