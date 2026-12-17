@@ -2,7 +2,7 @@
 ## Audit of owner ATK inheritance, Family Brawl debuff eligibility and Pal snapshots
 
 **Audit ID:** FB-PAL-ATK-AUD-001  
-**Version:** 0.4  
+**Version:** 0.5  
 **Reference date:** 17 December 2026  
 **Target product scope:** SYS-002 V1 — Family Brawl  
 **Source-game scope:** Legend of Mushroom, with region/version qualifiers  
@@ -82,6 +82,10 @@ The owner further confirms that **one Pal can be left equipped**, but doing so d
 **Observation ID:** `OBS-FB-UI-002`  
 **Evidence class:** owner-reported feasibility constraint for the proposed one-Pal configuration.  
 **Supported conclusion:** reducing the equipped Pals to one still leaves too many overlapping numeric indicators for reliable player-versus-Pal attribution; the proposed replay-only quantitative experiment is not feasible under the described interface conditions.
+
+**Observation ID:** `OBS-FB-UI-003`  
+**Evidence class:** owner-confirmed report-screen functionality.  
+**Supported conclusion:** the Battle Report screen provides only video replay of the combat and does not provide a separate statistical breakdown of damage by source actor or Pal. It therefore does not overcome the replay's attribution limitation.
 
 **Not supported by either observation:** any conclusion about the Pal damage formula, owner-ATK inheritance, coefficient eligibility, modifier application or snapshot timing.
 
@@ -349,13 +353,15 @@ Represent owner-ATK and Pal/companion-coefficient eligibility as explicit mode-p
 
 ## 9. Observational protocol and feasibility disposition
 
-The detailed protocol is maintained separately in [PROTOCOL_FAMILY_BRAWL_PAL_ATK_OBSERVATION_DRAFT.md](PROTOCOL_FAMILY_BRAWL_PAL_ATK_OBSERVATION_DRAFT.md), version 0.2.
+The detailed protocol is maintained separately in [PROTOCOL_FAMILY_BRAWL_PAL_ATK_OBSERVATION_DRAFT.md](PROTOCOL_FAMILY_BRAWL_PAL_ATK_OBSERVATION_DRAFT.md), version 0.3.
 
 Following the owner's confirmation that even a one-Pal configuration leaves too many overlapping numeric indicators, **replay-only quantitative hit attribution is classified as infeasible** for the current interface. The proposed feasibility pilot and hit-sampling plan are withdrawn; the owner is not asked to perform them.
 
-Replays remain usable for qualitative observations of combat flow, visible effects and event timing, provided those observations are not presented as source-attributed damage measurements. A candidate number cannot be classified as a Pal hit solely by proximity to a Pal animation.
+The owner has now also confirmed that the Battle Report screen only replays the combat video and provides no additional damage breakdown. This closes the remaining in-game report-screen lead: neither the replay overlay nor the Battle Report supplies source-attributed player-versus-Pal damage values.
 
-A separate Japanese community guide documents both post-battle replay footage and a distinct Battle Report screen, but does not describe a player-versus-Pal damage breakdown. The existence of that screen is therefore only a lead for interface verification, not evidence that it solves the attribution problem.
+Replays and the Battle Report remain usable for qualitative observations of combat flow, visible effects and event timing, provided those observations are not presented as source-attributed damage measurements. A candidate number cannot be classified as a Pal hit solely by proximity to a Pal animation.
+
+The Japanese community guide is retained only as historical evidence that the interface has a Battle Report/replay view; the owner's current-client confirmation is authoritative for the functionality available in the target European Android client.
 
 ## 10. Findings and open questions
 
@@ -371,7 +377,7 @@ A separate Japanese community guide documents both post-battle replay footage an
 - KinokoPost's in-combat ATK research includes consecutive-battle debuffs in the percentage attack-buff layer, but qualifies Family Brawl equivalence as probable rather than verified.
 - The current Android Europe target is owner-reported as `3.0.103.12637`; public metadata corroborates the `3.0.103` version family but not the complete build suffix.
 - Owner-confirmed UI evidence shows that reducing the loadout to one Pal does not make replay damage numbers attributable with sufficient reliability; replay-only quantitative hit measurement is infeasible under the described interface conditions.
-- A Japanese community guide documents a separate Battle Report screen after the replay flow, but the consulted text does not establish that it exposes damage by source actor.
+- The owner confirms that the Battle Report screen only replays the combat video and provides no per-source damage statistics; the current-client report-screen lead is closed.
 
 ### 10.2 Open questions
 
@@ -424,7 +430,7 @@ The next approval must explicitly select an owner-ATK eligibility policy and its
 9. **兼杜いちろう — Guide for Clan Leaders: How to Fight in Clan Brawl (9 March 2024):** documents that completed battles can be replayed and labels separate overall battle, detailed battle and Battle Report screens. The article does not describe a per-source player-versus-Pal damage breakdown; it is a lead for checking the current client's report UI, not proof of such a feature.  
    https://note.com/ichiro2077/n/n8f3583268378?hl=en
 
-**Research status:** replay-only quantitative hit attribution assessed as infeasible based on owner-reported interface behavior; Battle Report contents remain unverified; current European Android behavior, exact calculation path and snapshot timing remain unresolved.  
+**Research status:** replay and Battle Report source-attribution routes assessed as unavailable based on owner-confirmed current-client behavior; current European Android calculation path and snapshot timing remain unresolved.  
 **Owner decision:** pending.  
 **Implementation:** `not_started`.  
 **Tests:** `not_executed`.
