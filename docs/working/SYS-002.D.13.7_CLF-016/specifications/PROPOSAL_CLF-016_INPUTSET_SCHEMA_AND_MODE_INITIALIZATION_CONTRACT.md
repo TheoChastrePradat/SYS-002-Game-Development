@@ -87,6 +87,7 @@ InputSet
 │   ├── PayloadSchemaVersion: VersionId
 │   └── PayloadBody: TypedPayload
 ├── CommandStreamId: OpaqueId
+├── CommandStreamSchemaVersion: VersionId
 └── Integrity: InputSetIntegrity
     ├── CanonicalizationVersion: VersionId
     ├── InputSetHash: HashDigest
@@ -111,6 +112,7 @@ This shape is a logical proposal, not a commitment to an inline serialization or
 | InitialCausalQueue | Exact initial causal queue. It is explicitly empty when no initial causal operation exists. |
 | ModeInitializationInputs | Optional, strictly typed mode-specific initialization payload. Its presence rule is declared by the pinned mode policy. |
 | CommandStreamId | Identity of the durable append-only command stream associated with this combat. |
+| CommandStreamSchemaVersion | Immutable schema version of the command-stream record envelope; it must match the stream header. |
 | Integrity | Canonicalization version, immutable input-set hash and optional physical payload reference. |
 
 The initial-state collections reuse the logical state contracts already present in CombatCheckpoint.StateSnapshot. They are the initial source from which the GENESIS checkpoint projection is validated; they are not a second mutable runtime store.
@@ -141,6 +143,8 @@ The VersionEnvelope.SchemaVersion inside CombatCheckpoint identifies the checkpo
 | Dimension | Authority | Must not be confused with |
 |---|---|---|
 | InputSetSchemaVersion | InputSet schema | Mode payload schema or checkpoint schema |
+| CommandStreamSchemaVersion | Command-stream record envelope schema | InputSet or mode-payload schema |
+| CommandPayloadSchemaVersion | Individual typed command payload schema | Command-stream envelope or InputSet schema |
 | PayloadSchemaVersion | Nested mode payload schema | InputSet schema or mode policy |
 | ModePolicyId / ModePolicyVersion | Mode gameplay semantics | Payload schema or engine ruleset |
 | EngineVersion | Runtime/engine compatibility | Ruleset version |
@@ -157,7 +161,8 @@ The VersionEnvelope.SchemaVersion inside CombatCheckpoint identifies the checkpo
 3. The checkpoint's own VersionEnvelope.SchemaVersion remains the checkpoint schema version; it is not copied from the InputSet.
 4. The configuration artifact resolved through ConfigurationSnapshotRef must match ConfigurationVersion and ConfigurationHash; its PayloadHash must equal VersionEnvelope.ConfigurationHash. Its PayloadSchemaVersion is the configuration artifact's data-schema version and is distinct from the semantic ConfigurationVersion.
 5. ModeInitializationInputs.PayloadSchemaVersion must be supported by the pinned ModePolicyVersion; schema compatibility does not imply policy compatibility.
-6. A version migration is permitted only through a separately versioned and explicitly approved compatibility/migration contract. No automatic fallback to the latest version is allowed.
+6. CommandStreamSchemaVersion in the InputSet must exactly match the immutable command-stream header. Each command payload must declare a supported command type and payload schema version.
+7. A version migration is permitted only through a separately versioned and explicitly approved compatibility/migration contract. No automatic fallback to the latest version is allowed.
 
 The canonical GDD's CombatEngineRulesetVersion maps to VersionEnvelope.RulesetVersion; it does not introduce a parallel ruleset-version field.
 
@@ -221,7 +226,7 @@ The proposed canonical preimage includes:
 - every initial scheduled operation and its canonical order;
 - initial scheduler and causal-queue state;
 - the complete ModeInitializationInputs wrapper and body, when present;
-- CommandStreamId;
+- CommandStreamId and CommandStreamSchemaVersion;
 - CanonicalizationVersion.
 
 The preimage excludes its own InputSetHash, physical storage location, write timestamps and diagnostic metadata. An external payload reference does not replace content verification: the referenced content must be immutable and its declared hash must be checked before use.
@@ -230,9 +235,9 @@ The preimage excludes its own InputSetHash, physical storage location, write tim
 
 The command stream is a separate durable append-only record set.
 
-1. CommandStreamId is created and bound to the InputSet before the GENESIS checkpoint is published.
-2. The InputSet hash covers the stream identity, not commands appended after InputSet creation.
-3. Each command has a stable command identity, strictly ordered CommandOrdinal, logical timestamp, typed content and content hash.
+1. CommandStreamId and CommandStreamSchemaVersion are created and bound to the InputSet before the GENESIS checkpoint is published; the immutable stream header must match both.
+2. The InputSet hash covers the stream identity and schema version, not commands appended after InputSet creation.
+3. Each command has a stable command identity, strictly ordered CommandOrdinal, logical timestamp, command type, immutable command-payload schema version, typed content and content hash.
 4. Accepted and applied command cursors remain distinct.
 5. A checkpoint records the exact accepted/applied cursor state.
 6. A recovery attempt records the exact accepted command prefix in CommandStreamBoundary.
@@ -365,6 +370,7 @@ The precise common reference type may be renamed or reused from a separately app
 | IS-INV-014 | The InputSet and usable GENESIS checkpoint are durable and verified before first-combat admission and execution. |
 | IS-INV-015 | Mode-specific actor bindings resolve exactly to generic initial actor identities and teams; neither identity domain replaces the other. |
 | IS-INV-016 | A failed pre-admission validation does not start execution or mutate mode state; its lifecycle disposition is separately defined and approved. |
+| IS-INV-017 | CommandStreamSchemaVersion is pinned by the InputSet and matches the immutable stream header; each command payload is explicitly typed and versioned. |
 
 ## 10. Proposed acceptance scenarios
 
@@ -388,6 +394,7 @@ The precise common reference type may be renamed or reused from a separately app
 | IS-T-016 | Family Brawl binding ActorId or TeamId differs from generic actor registry | Preparation rejected. |
 | IS-T-017 | Family Brawl DerivedTier disagrees with captured counter and pinned policy | Preparation rejected. |
 | IS-T-018 | Failure occurs before first-combat admission boundary | No execution, streak mutation, queue mutation or gameplay result; lifecycle disposition follows the separately approved preparation-failure rule. |
+| IS-T-019 | Command-stream header or command-payload schema version is unsupported or mismatched | Full replay is rejected; no implicit command-schema fallback or reinterpretation is allowed. |
 
 These scenarios are proposed acceptance criteria. They are not ratified tests and have not been executed.
 
@@ -404,7 +411,8 @@ The following items remain for explicit owner review:
 7. The canonicalization specification and global integrity contract; this proposal names the versioned boundary but does not choose an algorithm.
 8. The exact initial command cursor rule if a command can be accepted before GENESIS.
 9. The exact initial scheduler phase/cursor and the command-stream cursor boundary at GENESIS, including whether commands may be accepted before execution begins.
-10. Physical payload representation, command-stream storage and retention; deliberately not selected here.
+10. The exact command-stream header and per-command payload envelope, including how their schema versions are published and retained.
+11. Physical payload representation, command-stream storage and retention; deliberately not selected here.
 
 ## 12. Traceability
 
