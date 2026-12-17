@@ -51,9 +51,9 @@ This is an application of the existing D.13.5/D.13.6 snapshot rules, not a propo
 
 ### 2.2 The representation is still under-specified
 
-D.7 requires the Pal damage calculator to consume the owner's character-stat snapshots rather than maintain a separate, potentially desynchronized copy of owner ATK.
+D.7 requires the Pal damage calculator to consume the owner's character-stat snapshots rather than maintain a separate, potentially desynchronized copy of owner ATK. D.7 also marks the Stat Snapshot component as architecturally validated, but does not define its concrete immutable result identity or retention lifecycle.
 
-D.13.5 defines an immutable `OffensiveSnapshot`, but its current schema does not explicitly identify the immutable owner-stat snapshot/revision supplying `final_attack` when the action source is a Pal.
+D.13.5 defines an immutable `OffensiveSnapshot`, but its current schema does not explicitly identify the immutable owner-stat snapshot/revision supplying `final_attack` when the action source is a Pal. Its `SnapshotId`, `ActorStatRevision` and `ModifierSetRevision` belong to the offensive action/source snapshot; they do not establish a separately referenceable owner-stat snapshot identity.
 
 D.13.6 defines a Pal actor's own `EffectiveStatRevision` and `ConfigurationSnapshotId`, and requires each Pal attack to capture its own `OffensiveSnapshot`. It does not define an explicit owner-stat snapshot reference within that Pal snapshot.
 
@@ -393,7 +393,7 @@ No C# or NUnit test has been executed.
 
 The cross-document audit narrows the remaining questions to:
 
-1. Does the Character Stats Engine already define a general immutable character `StatSnapshot` identity and retention lifecycle, or must D.13.5 formalize it?
+1. Define the minimal stable immutable result identity and lifecycle for the already-approved Character Stats Engine `Stat Snapshot` component. D.7 validates the component architecturally, but the reviewed D.7/D.13.1–D.13.6 text does not specify a separately referenceable owner-stat result.
 2. What concrete schema form should represent the approved immutable owner-stat dependency: a dedicated reference field or a generic immutable dependency collection?
 3. Which existing revision fields represent the owner-stat revision and eligible modifier-set revision, and which belong to the Pal source actor?
 4. Does the current snapshot hash contract include external immutable dependency identities/content, or must this be specified?
