@@ -1,8 +1,8 @@
 # SYS-002.D.13.7 — CLF-016
 ## Spécification des schémas de données — Recoverable Execution
 
-**Version du document :** draft 1.2  
-**Date :** 16 décembre 2026  
+**Version du document :** draft 1.3  
+**Date :** 17 décembre 2026  
 **Statut :** `draft_under_review`  
 **Structure contractuelle R01–R07 :** `approved`  
 **Schéma `CombatCheckpoint` :** `pending_coherence_review`  
@@ -14,7 +14,7 @@
 **Implémentation :** `not_started`  
 **Tests :** `not_executed`
 
-> Ce document propose les contrats de données logiques des cinq structures identifiées dans l'audit CLF-016. Il ne choisit aucune technologie de stockage, aucun format binaire, aucune bibliothèque cryptographique ni aucun type propre à un langage. La révision 1.2 intègre FC-DEC-08 et FC-DEC-09 ainsi que FC-INV-029 et FC-INV-030, approuvés sans réserve le 16 décembre 2026. `FinalizationCandidate.TerminalStateSnapshotHash` est la copie exacte de `TerminalStateSnapshot.PayloadHash` du snapshot committé référencé ; `CandidateId` est l'identité durable et la clé d'idempotence de `FinalizationCandidateCommit`, sans champ `CandidateCommitId` distinct. La transaction conserve l'atomicité, l'idempotence et le fencing de l'epoch du writer actif définis par FC-DEC-07. Le candidat ne déclenche aucune publication ni aucun effet externe avant `FinalCommit`. La révision conserve FC-DEC-01 à FC-DEC-07 et leurs invariants approuvés, dont le payload strictement typé, `ResultVersionCandidate` immuable et l'intégrité canonique versionnée. La traçabilité des schémas de payload de sortie propres aux modes reste à finaliser avant la clôture complète de la revue de cohérence de `FinalizationCandidate`. Les révisions antérieures intègrent les décisions `TSS-DEC-01` à `TSS-DEC-07`, `CP-DEC-01` à `CP-DEC-08` et `ABR-DEC-01` à `ABR-DEC-08` ; `TerminalStateSnapshot` et `CombatAbortRecord` ont passé leur revue de cohérence, tandis que `CombatCheckpoint` reste soumis à sa propre revue. `CombatResult` reste à auditer.
+> Ce document propose les contrats de données logiques des cinq structures identifiées dans l'audit CLF-016. Il ne choisit aucune technologie de stockage, aucun format binaire, aucune bibliothèque cryptographique ni aucun type propre à un langage. La révision 1.3 intègre CLF-016-IS-DEC-005 : `CommittedRandomDecisionRecord.DecisionKey` réutilise désormais le type canonique `CombatRandomDecisionKey` défini dans le GDD D.13.3, sans modèle concurrent `StableDecisionKey`. Cette modification n'approuve pas le schéma InputSet complet. La révision 1.2 intègre FC-DEC-08 et FC-DEC-09 ainsi que FC-INV-029 et FC-INV-030, approuvés sans réserve le 16 décembre 2026. `FinalizationCandidate.TerminalStateSnapshotHash` est la copie exacte de `TerminalStateSnapshot.PayloadHash` du snapshot committé référencé ; `CandidateId` est l'identité durable et la clé d'idempotence de `FinalizationCandidateCommit`, sans champ `CandidateCommitId` distinct. La transaction conserve l'atomicité, l'idempotence et le fencing de l'epoch du writer actif définis par FC-DEC-07. Le candidat ne déclenche aucune publication ni aucun effet externe avant `FinalCommit`. La révision conserve FC-DEC-01 à FC-DEC-07 et leurs invariants approuvés, dont le payload strictement typé, `ResultVersionCandidate` immuable et l'intégrité canonique versionnée. La traçabilité des schémas de payload de sortie propres aux modes reste à finaliser avant la clôture complète de la revue de cohérence de `FinalizationCandidate`. Les révisions antérieures intègrent les décisions `TSS-DEC-01` à `TSS-DEC-07`, `CP-DEC-01` à `CP-DEC-08` et `ABR-DEC-01` à `ABR-DEC-08` ; `TerminalStateSnapshot` et `CombatAbortRecord` ont passé leur revue de cohérence, tandis que `CombatCheckpoint` reste soumis à sa propre revue. `CombatResult` reste à auditer.
 
 ## 1. Objet et périmètre
 
@@ -161,13 +161,13 @@ Le curseur des commandes respecte `LastAppliedCommandOrdinal <= LastAcceptedComm
 CommittedRandomDecisionRecord
 ├── DecisionId: OpaqueId
 ├── DecisionLedgerOrdinal: DecisionLedgerOrdinal
-├── DecisionKey: StableDecisionKey
+├── DecisionKey: CombatRandomDecisionKey
 ├── ResultReference: OpaqueId
 ├── CommittingTransactionId: OpaqueId
 └── CommittingCommitSequence: CommitSequence
 ```
 
-Chaque décision est persistée atomiquement avec la transaction qui la consomme. Le checkpoint ne duplique pas l'historique complet et potentiellement non borné du registre ; il conserve un curseur et une preuve d'intégrité permettant de retrouver le préfixe committé.
+`DecisionKey` réutilise le contrat canonique `CombatRandomDecisionKey` de D.13.3 ; `DecisionId`, `DecisionOrdinal` et `DecisionLedgerOrdinal` conservent leurs rôles distincts. Une même clé logique restitue idempotemment un seul enregistrement et un seul résultat ; un résultat divergent sous la même clé constitue un conflit d'intégrité. Chaque décision est persistée atomiquement avec la transaction qui la consomme. Le checkpoint ne duplique pas l'historique complet et potentiellement non borné du registre ; il conserve un curseur et une preuve d'intégrité permettant de retrouver le préfixe committé.
 
 `EffectTickScheduleSnapshot` préserve, pour chaque effet périodique actif, la version de sa politique de tick, sa génération, le dernier ordinal de tick committé et sa prochaine échéance logique. Il ne remplace pas les `ScheduledOperation` correspondantes : le snapshot de l'effet et la file Scheduler doivent référencer la même échéance sans duplication d'exécution.
 
