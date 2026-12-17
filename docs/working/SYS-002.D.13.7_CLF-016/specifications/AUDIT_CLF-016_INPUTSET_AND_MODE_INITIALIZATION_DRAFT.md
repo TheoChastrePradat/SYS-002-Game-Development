@@ -2,7 +2,7 @@
 ## Audit 05 — Immutable InputSet and Mode-Specific Initialization Payloads
 
 **Audit ID:** CLF-016-IS-AUD-001  
-**Audit version:** 0.2  
+**Audit version:** 0.3  
 **Reference date:** 17 December 2026  
 **Status:** under_audit  
 **Owner approval:** partial — CLF-016-IS-DEC-001 approved 17 December 2026; remaining findings and recommendations pending  
@@ -252,6 +252,24 @@ The proposal's `CombatRandomContext` correctly groups the seed with the durable 
 
 The exact integrity value for an empty GENESIS ledger prefix, and the policy for generating a new combat seed, remain open. Neither may be filled by an implicit default.
 
+ 
+### 4.14 IS-AUD-014 — RNG decision-key type alignment
+
+The canonical GDD defines `CombatRandomDecisionKey` with the combat seed, RNG algorithm version, action identity, optional impact/trigger identity, decision kind, decision ordinal and optional target identity.
+
+The CLF-016 data-schema draft's `CommittedRandomDecisionRecord` currently types its `DecisionKey` field as `StableDecisionKey`, but does not define that type or establish its equivalence to the canonical GDD key.
+
+**Required correction:** reuse `CombatRandomDecisionKey` for the durable ledger's logical decision key, or explicitly define `StableDecisionKey` as an exact alias with identical fields and semantics. No second decision-key model may be introduced.
+
+The following identities must remain distinct:
+
+- `DecisionKey`: identifies the logical RNG decision and guarantees same-key/same-outcome behavior.
+- `DecisionId`: identifies the durable decision record.
+- `DecisionOrdinal`: distinguishes logical decisions within the decision-key contract.
+- `DecisionLedgerOrdinal`: orders committed records in the durable ledger.
+
+The mapping and uniqueness constraints must be explicit before the RNG ledger schema is approved.
+
 ## 5. Recommended architecture
 
 Adopt a generic immutable InputSet with one optional, strictly typed mode-initialization envelope. Keep generic engine state separate from mode-specific orchestration metadata.
@@ -285,7 +303,7 @@ The following decisions remain pending before the proposed schema can become nor
 
 1. Approve or amend the complete generic InputSet logical record and its required deterministic-input coverage.
 2. Approve the immutable configuration reference, its content-hash equality and closure-completeness requirements; determine how the pinned ModePolicy artifact is resolved.
-3. Approve the CombatRandomContext seed/ledger separation, exact GENESIS ledger binding and keyed-decision mapping.
+3. Approve the CombatRandomContext seed/ledger separation, exact GENESIS ledger binding, keyed-decision mapping and decision-key type alignment with the durable ledger.
 4. Approve a single optional mode-initialization envelope, with each mode policy declaring whether it is required, optional or forbidden.
 5. Approve the hash boundary: all immutable InputSet content and command-stream identity are covered; appended command records are independently hashed and do not mutate InputSetHash.
 6. Approve a distinct immutable typed-payload reference for the Family Brawl roster snapshot; reject the use of ImmutableInputReference for that purpose.
@@ -312,7 +330,7 @@ This audit does not:
 |---|---|
 | Existing deterministic-input baseline | identified in canonical GDD |
 | InputSet logical schema | missing in current CLF-016 draft |
-| Audit findings IS-AUD-001 to IS-AUD-013 | recorded; owner review pending |
+| Audit findings IS-AUD-001 to IS-AUD-014 | recorded; owner review pending |
 | InputSet identity/version-envelope subset | approved by CLF-016-IS-DEC-001 |
 | Remaining proposed InputSet contract | draft; owner review pending |
 | MOD-FB-005 | proposed; not approved |
