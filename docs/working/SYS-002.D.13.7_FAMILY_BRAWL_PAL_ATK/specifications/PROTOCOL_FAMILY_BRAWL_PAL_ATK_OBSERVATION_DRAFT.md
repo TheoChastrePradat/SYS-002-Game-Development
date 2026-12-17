@@ -3,7 +3,7 @@
 ## Replay observability assessment and alternative evidence route
 
 **Protocol ID:** FB-PAL-ATK-TEST-001  
-**Version:** 0.9  
+**Version:** 1.0  
 **Reference date:** 17 December 2026  
 **Target client:** Legend of Mushroom — Android, Europe, `3.0.103.12637` (owner-reported)  
 **Mode label observed:** `Bataille de clans` (French client; owner identifies this as Family Brawl)  
@@ -113,16 +113,20 @@ The owner-defined service segmentation for this project is:
 
 This is a project research taxonomy supplied by the owner. It does not assert that every region shares the same server code, client build, rollout date or balance configuration.
 
+**Owner-approved fallback rule — EVID-FB-001:** if no sufficiently specific first-party Global source exists for a mechanic, use the best available first-party official Asian records as the source-game reference for SYS-002. China is the primary historical reference; Japan, South Korea, Taiwan and Southeast Asia remain independently tracked regional evidence streams. This is not proof of Global/European parity.
+
 Priority order:
 
-1. **Chinese first-party update records:** highest initial priority for reconstructing the original Chinese-service history. They establish what was announced for the Chinese service, not automatic equivalence with other regions.
-2. **Other Asian first-party update records:** Japan, South Korea, Taiwan and Southeast Asia must each retain their own region, client/version and rollout dates. Japanese sources may be technically detailed, but are not substitutes for Chinese first-party chronology or Global confirmation.
-3. **Asian community formula research with disclosed methodology:** use published formulas and controlled tests to identify calculation terms. Record untested cases and whether mode equivalence is stated as probable or confirmed.
-4. **Global first-party update records:** determine whether and when each source-game change reached the Global ecosystem. Prefer exact regional announcements and version-specific notes.
+1. **Chinese first-party update records:** highest initial priority for reconstructing the original Chinese-service history and the primary official fallback when Global evidence is unavailable. They establish what was announced for the Chinese service, not automatic equivalence with other regions.
+2. **Other Asian first-party update records:** Japan, South Korea, Taiwan and Southeast Asia must each retain their own region, client/version and rollout dates. Use them to corroborate or qualify Chinese findings; do not assume identical regional implementations.
+3. **Global first-party update records:** determine whether and when each source-game change reached the Global ecosystem. For claims specifically about Global deployment, sufficiently specific Global first-party records take precedence when available.
+4. **Asian community formula research with disclosed methodology:** use published formulas and controlled tests to identify calculation terms. Record untested cases and whether mode equivalence is stated as probable or confirmed.
 5. **Global client evidence:** use owner-supplied screenshots, version information and visible stat descriptions to establish what the European/American client exposes. The replay and Battle Report cannot supply Pal-specific damage values.
 6. **Cross-source consistency:** compare official change notes with independently researched formulas and Pal attribute synchronization notes. A formula for general combat is not proof of a Family Brawl-specific modifier.
 7. **Other game modes and indirect comparisons:** may establish general Pal scaling or coefficient semantics, but cannot independently establish Family Brawl behavior.
 8. **Pal equipped versus unequipped comparisons:** insufficient on their own because Pals can grant passive owner stats and other effects; aggregate duel damage cannot be attributed to the Pal attack channel.
+
+If official Asian regions disagree, preserve the disagreement and assess each record against its exact region, version, mode and effective date. Do not synthesize a universal rule without evidence.
 
 ### 6.2 Mandatory regional provenance fields
 
@@ -218,13 +222,14 @@ No approved SYS-002 decision is amended until the owner reviews the evidence and
 - One-Pal replay isolation: **owner-confirmed insufficient**.
 - Replay-only quantitative Pal-hit test: **rejected as infeasible**.
 - In-game source-attribution route: **closed for the current UI surfaces**; Battle Report is video-only.
-- Documentary research: **in progress; China first-party history prioritized, with each Asian and Global region tracked independently**.
+- Documentary research: **in progress; EVID-FB-001 approved — Asian official sources are the source-game fallback when specific Global first-party evidence is unavailable; China is the primary historical reference and each Asian region remains independently tracked**.
 - Chinese source-game history: `CHN-FB-001` through `CHN-FB-003` recorded as first-party official update evidence; the 20 November 2023 official news recap corroborates the 17 November record.
 - Japanese service: **14 January 2025 secondary update record documents owner-ATK linkage; 23 January secondary summary reports removal of the separate Pal-damage reduction; 14 February App Store record corroborates the removal. The exact server-side effective dates remain unproven.**
 - South Korea, Taiwan and Southeast Asia: **dated App Store chronology found; no mechanic-level Pal ATK/debuff confirmation located**.
-- Global/Europe: **no first-party mechanic-level confirmation located; current behavior unresolved**.
+- Global/Europe: **no first-party mechanic-level confirmation located; current behavior unresolved. Asian official records are used as the best available source-game reference under EVID-FB-001, without claiming Global parity**.
 - Owner-ATK linkage: **Chinese official update confirms the behavior by 22 November 2024; exact first deployment and internal calculation bridge remain unspecified**.
 - Whether the Family Brawl streak debuff modifies the Pal attack-final coefficient or Pal-specific multiplier: **no supporting evidence located**.
 - Snapshot timing: **unresolved**.
+- Evidence policy: `EVID-FB-001 approved`; mechanic-level owner-ATK arbitration remains pending.
 - Implementation: `not_started`.
 - Tests: `not_executed`.
