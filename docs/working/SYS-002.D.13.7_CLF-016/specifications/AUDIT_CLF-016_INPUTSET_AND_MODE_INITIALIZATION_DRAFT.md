@@ -17,7 +17,7 @@
 ### Included
 
 - The missing logical record behind DeterministicInputReference.
-- The canonical deterministic-input baseline in GDD D.13.1.6 / SCHED-018.
+- The canonical deterministic-input baseline in GDD D.13.3.7 / SCHED-018.
 - The relation between InputSetSchemaVersion, nested PayloadSchemaVersion, ModePolicyVersion and the other version dimensions.
 - The boundary between the immutable initial InputSet and the append-only CommandStream.
 - The GENESIS checkpoint derived from the exact initial inputs.
@@ -38,7 +38,7 @@ This is a material specification gap, not merely a missing implementation detail
 
 1. CombatCheckpoint.DeterministicInputReference identifies InputSetId, InputSetHash, InputSetSchemaVersion and CommandStreamId.
 2. The accepted CP-AUD-002 recommendation requires the referenced genesis record to preserve the initial actor/effect state, initial scheduled operations, combat seed, frozen configuration and required versions.
-3. Canonical GDD D.13.1.6 already defines DeterministicCombatInput and SCHED-018 identifies the complete initial-input/command basis for reproducibility.
+3. Canonical GDD D.13.3.7 defines DeterministicCombatInput and SCHED-018 identifies the complete initial-input/command basis for reproducibility.
 4. CLF-016-R05 permits full replay only when all required inputs, commands, versions and durable facts are complete and verifiable.
 5. MOD-FB-005 proposes ModeInitializationInputs inside the InputSet, but correctly leaves its placement pending this contract-level review.
 
@@ -75,7 +75,7 @@ The checkpoint references this record and its hash rather than duplicating it as
 
 ### 3.3 Canonical deterministic-input baseline
 
-GDD D.13.1.6 defines DeterministicCombatInput with:
+GDD D.13.3.7 defines DeterministicCombatInput with:
 
 | Canonical field | Existing meaning |
 |---|---|
