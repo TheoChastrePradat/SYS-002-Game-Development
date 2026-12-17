@@ -278,23 +278,23 @@ The mapping and uniqueness constraints must be explicit before the RNG ledger sc
 
 ### 4.15 IS-AUD-015 — ModePolicy artifact identity and placement
 
-The approved \`VersionEnvelope\` separates \`ModePolicyId\` / \`ModePolicyVersion\` from \`ConfigurationVersion\` / \`ConfigurationHash\`. The Family Brawl daily-scope contract also makes \`FamilyBrawlDailyConfrontation\` the owner of the pinned mode-policy identity/version. Its approved record currently stores that semantic pair but does not store an immutable typed reference to the policy artifact. The current InputSet proposal likewise has no top-level \`ModePolicyArtifactRef\`; it leaves open whether the policy artifact is nested inside the configuration snapshot's dependency closure or separately referenced.
+The approved `VersionEnvelope` separates `ModePolicyId` / `ModePolicyVersion` from `ConfigurationVersion` / `ConfigurationHash`. The Family Brawl daily-scope contract also makes `FamilyBrawlDailyConfrontation` the owner of the pinned mode-policy identity/version. Its approved record currently stores that semantic pair but does not store an immutable typed reference to the policy artifact. The current InputSet proposal likewise has no top-level `ModePolicyArtifactRef`; it leaves open whether the policy artifact is nested inside the configuration snapshot's dependency closure or separately referenced.
 
 These are separate responsibilities:
 
-- \`ConfigurationSnapshotRef\` identifies the frozen combat-configuration artifact and its configuration dependency closure.
-- \`ModePolicyId\` / \`ModePolicyVersion\` identify the semantic gameplay policy governing the mode and interpretation of its mode-specific initialization payload.
+- `ConfigurationSnapshotRef` identifies the frozen combat-configuration artifact and its configuration dependency closure.
+- `ModePolicyId` / `ModePolicyVersion` identify the semantic gameplay policy governing the mode and interpretation of its mode-specific initialization payload.
 - The mode policy's immutable artifact identity, schema, canonical representation and content hash are needed to verify the exact policy bytes used by the combat.
 
-Embedding the mode-policy artifact inside the configuration snapshot's dependency closure would bind its hash transitively into \`ConfigurationHash\`. A mode-policy-only change would therefore change the configuration artifact's content hash, couple two independently versioned authorities and potentially force a new configuration snapshot even when the combat configuration itself is unchanged. It would also make a mode-specific policy an implicit dependency of a generic combat-configuration artifact.
+Embedding the mode-policy artifact inside the configuration snapshot's dependency closure would bind its hash transitively into `ConfigurationHash`. A mode-policy-only change would therefore change the configuration artifact's content hash, couple two independently versioned authorities and potentially force a new configuration snapshot even when the combat configuration itself is unchanged. It would also make a mode-specific policy an implicit dependency of a generic combat-configuration artifact.
 
-**Recommendation:** model the policy as a second, mandatory immutable root reference in \`InputSet\`, named \`ModePolicyArtifactRef: ImmutableTypedPayloadReference\`. It is independent of \`ConfigurationSnapshotRef\` and is included in \`InputSetHash\` by logical reference metadata/content hash, excluding its mutable physical locator. Its resolved artifact must declare \`ModePolicyId\` and \`ModePolicyVersion\` exactly equal to the InputSet's \`VersionEnvelope\` and to the pair pinned by the authoritative daily/event scope. \`PayloadId\` is the identity of the immutable artifact and is not assumed to equal \`ModePolicyId\`; \`PayloadSchemaVersion\` is distinct from semantic \`ModePolicyVersion\`; its \`PayloadHash\` is independent of \`ConfigurationHash\`.
+**Recommendation:** model the policy as a second, mandatory immutable root reference in `InputSet`, named `ModePolicyArtifactRef: ImmutableTypedPayloadReference`. It is independent of `ConfigurationSnapshotRef` and is included in `InputSetHash` by logical reference metadata/content hash, excluding its mutable physical locator. Its resolved artifact must declare `ModePolicyId` and `ModePolicyVersion` exactly equal to the InputSet's `VersionEnvelope` and to the pair pinned by the authoritative daily/event scope. `PayloadId` is the identity of the immutable artifact and is not assumed to equal `ModePolicyId`; `PayloadSchemaVersion` is distinct from semantic `ModePolicyVersion`; its `PayloadHash` is independent of `ConfigurationHash`.
 
 The mode-policy artifact has its own dependency closure. The complete execution dependency closure is the union of the configuration root's closure, the mode-policy root's closure and any other separately pinned execution roots. The configuration root must not silently absorb the mode-policy root. A shared immutable dependency may be referenced by both closures, provided its exact identity and hash match.
 
-**Daily-scope resolution gap:** the approved \`FamilyBrawlDailyConfrontation\` record pins only \`ModePolicyId\` / \`ModePolicyVersion\`. To avoid silently amending MOD-FB-004, the preferred proposal is an immutable versioned resolver/catalog mapping each exact pair to exactly one \`ModePolicyArtifactRef\`. The mapping must be immutable; a second artifact/hash for the same pair is an integrity conflict. The InputSet captures the resolved reference, so recovery does not consult the live catalog. If such a resolver cannot be guaranteed, an explicit reference field must be proposed as an amendment to MOD-FB-004 and separately approved.
+**Daily-scope resolution gap:** the approved `FamilyBrawlDailyConfrontation` record pins only `ModePolicyId` / `ModePolicyVersion`. To avoid silently amending MOD-FB-004, the preferred proposal is an immutable versioned resolver/catalog mapping each exact pair to exactly one `ModePolicyArtifactRef`. The mapping must be immutable; a second artifact/hash for the same pair is an integrity conflict. The InputSet captures the resolved reference, so recovery does not consult the live catalog. If such a resolver cannot be guaranteed, an explicit reference field must be proposed as an amendment to MOD-FB-004 and separately approved.
 
-A mode-policy artifact reference is mandatory even when the policy declares \`ModeInitializationInputs\` forbidden or optional. The artifact reference is required to interpret the policy; the mode-initialization payload remains subject to its own required/optional/forbidden rule.
+A mode-policy artifact reference is mandatory even when the policy declares `ModeInitializationInputs` forbidden or optional. The artifact reference is required to interpret the policy; the mode-initialization payload remains subject to its own required/optional/forbidden rule.
 
 **Disposition:** the need for an immutable resolvable ModePolicy artifact follows IS-DEC-002; its separate-root placement, InputSet field, exact resolver contract and daily-scope propagation remain proposed and require owner approval. MOD-FB-004 and MOD-FB-005 are not amended or approved by this audit.
 
@@ -302,7 +302,7 @@ A mode-policy artifact reference is mandatory even when the policy declares \`Mo
 
 IS-DEC-002 approves deterministic dependency closure and requires the root configuration content to bind dependency identities, exact versions and content hashes. The current InputSet proposal does not yet define the logical shape of the dependency manifest, whether it lists direct or transitive dependencies, its canonical order, or how a dependency's own dependencies are bound.
 
-**Recommendation:** each immutable typed artifact that has external dependencies carries an embedded \`ImmutableDependencyManifest\` containing an ordered collection of direct dependency identities:
+**Recommendation:** each immutable typed artifact that has external dependencies carries an embedded `ImmutableDependencyManifest` containing an ordered collection of direct dependency identities:
 
 ~~~text
 ImmutableDependencyManifest
@@ -317,12 +317,12 @@ ImmutableDependencyManifest
 
 The proposed rules are:
 
-1. Each entry identifies one required direct dependency. \`DependencyKey\` is unique within the containing artifact and identifies the dependency role/slot; entries are canonically ordered by that key.
+1. Each entry identifies one required direct dependency. `DependencyKey` is unique within the containing artifact and identifies the dependency role/slot; entries are canonically ordered by that key.
 2. The manifest contains logical artifact identity and integrity metadata, not physical storage locators. A resolver may change a physical location only if it still returns content matching the exact declared identity, type, schema, canonicalization and hash.
-3. The manifest is part of the containing artifact's canonical payload and is covered by that artifact's \`PayloadHash\`. Its structural schema is covered by the containing artifact's \`PayloadSchemaVersion\`; no independent manifest version is proposed at this stage.
+3. The manifest is part of the containing artifact's canonical payload and is covered by that artifact's `PayloadHash`. Its structural schema is covered by the containing artifact's `PayloadSchemaVersion`; no independent manifest version is proposed at this stage.
 4. Each dependency artifact carries its own manifest when it has further dependencies. The transitive closure is verified recursively; the root hash binds direct dependency hashes, and each child hash binds its own direct dependencies.
 5. The dependency graph is acyclic. Missing, unresolved, mutable, unversioned, unsupported, cyclic or hash-mismatched required dependencies fail closed.
-6. No execution-time dependency may be fetched through \`latest\`, current publication, a mutable alias or an unpinned lookup. A dependency required for deterministic execution must be in the recursively verified closure.
+6. No execution-time dependency may be fetched through `latest`, current publication, a mutable alias or an unpinned lookup. A dependency required for deterministic execution must be in the recursively verified closure.
 7. An artifact with no external dependencies carries an explicit empty direct-dependency collection. Shared dependencies may be referenced by multiple roots, but the same logical artifact identity must resolve to the same exact hash.
 
 This is a proposed logical contract only. It does not choose JSON, binary encoding, a database schema, a content-addressing algorithm or a physical artifact registry.
