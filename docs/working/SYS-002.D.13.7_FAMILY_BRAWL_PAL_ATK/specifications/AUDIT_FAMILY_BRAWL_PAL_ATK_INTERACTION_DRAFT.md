@@ -2,7 +2,7 @@
 ## Audit of owner ATK inheritance, Family Brawl debuff eligibility and Pal snapshots
 
 **Audit ID:** FB-PAL-ATK-AUD-001  
-**Version:** 1.0  
+**Version:** 1.1  
 **Reference date:** 17 December 2026  
 **Target product scope:** SYS-002 V1 — Family Brawl  
 **Source-game scope:** Legend of Mushroom, with region/version qualifiers  
@@ -213,7 +213,7 @@ Translation: “Companion damage during combat is affected by the consecutive-wi
 
 **Evidence class:** first-party Chinese official update announcement.  
 **Supported conclusion:** the Chinese-service update scheduled for 17 November 2023 explicitly documented an interaction between the consecutive-win combat debuff and in-combat companion damage.  
-**Limit:** the note does not identify the internal calculation term, whether the effect was applied through owner ATK or a separate damage modifier, or the numerical reduction.
+**Limit:** the note does not identify the internal calculation term, whether the effect was applied through owner ATK or a separate damage modifier, or the numerical reduction. The bullet itself does not name Family Brawl or another specific mode; its mode-specific scope is therefore not established by this line alone. The later January 2025 Chinese notice explicitly names Family Brawl when describing removal of the separate debuff-caused companion-damage reduction.
 
 Source: [4399 official announcement — 17 November 2023 update](https://bbs.4399.cn/thread-view-tid-42218246).
 
@@ -370,7 +370,7 @@ The accessible Global-facing material found during this review does not provide 
 
 The Chinese first-party record establishes a historical sequence that is consistent with the Japanese research:
 
-1. In November 2023, the Chinese official update explicitly stated that in-combat companion damage was affected by the consecutive-win battle debuff (`CHN-FB-001`).
+1. In November 2023, the Chinese official update explicitly stated that in-combat companion damage was affected by the consecutive-win battle debuff (`CHN-FB-001`); that bullet does not itself name Family Brawl as the specific mode.
 2. By the 22 November 2024 Chinese update, companion damage was officially documented as responding to changes in the protagonist's ATK (`CHN-FB-002`). The 10 January 2025 announcement later confirms that this type of ATK linkage had been introduced by a previous balance adjustment, but does not explicitly identify the November update as that exact adjustment.
 3. The same announcement states that the separate debuff-caused reduction of companion damage in Mushroom Parking and Clan Brawl had been removed, effective after the 3 January 2025 hot update (`CHN-FB-003`).
 
@@ -480,7 +480,7 @@ The Japanese community guide is retained only as historical evidence that the in
 - D.13.5 requires offensive snapshots to be immutable after action engagement.
 - D.13.6 gives Pal actions their own offensive snapshots and preserves the distinction between Pal source and owner.
 - MOD-FB-002/003 explicitly exclude the Family Brawl ATK group from the owner-ATK reference used by Pal damage.
-- `CHN-FB-001`: a 17 November 2023 Chinese official update explicitly states that in-combat companion damage is affected by the consecutive-win battle debuff; the calculation path is not specified.
+- `CHN-FB-001`: a 17 November 2023 Chinese official update explicitly states that in-combat companion damage is affected by the consecutive-win battle debuff; the calculation path and the exact mode scope are not specified by that bullet.
 - A 20 November 2023 4399 official game-news recap independently presents the 17 November update record and repeats the consecutive-win/companion-damage interaction; it corroborates the publication record but is not a separate gameplay experiment.
 - `CHN-FB-002`: a 22 November 2024 Chinese official update explicitly documents companion damage responding to changes in the protagonist's ATK. A 10 January 2025 announcement retrospectively confirms a previous ATK-linkage adjustment, but does not explicitly identify the November announcement as that adjustment.
 - `CHN-FB-003`: the 10 January 2025 Chinese official update confirms that the separate debuff-caused companion-damage reduction in Mushroom Parking and Clan Brawl was removed, effective after the 3 January 2025 hot update.
