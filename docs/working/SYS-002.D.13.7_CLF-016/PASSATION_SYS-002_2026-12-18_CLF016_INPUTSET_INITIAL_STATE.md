@@ -17,6 +17,7 @@
 - The CLF-016 dossier remains on the legacy working branch `docs/clf-016-recovery-drafts-2026-12-16`.
 - Immediately before the 18 December synchronization sequence, the branch comparison against `main` was `diverged`, with 285 commits ahead and 2 behind; merge base `11c3aefa39bafa45cd9b28b403e5756ca1ad95e8`.
 - The synchronization sequence recorded IS-DEC-009, aligned the InputSet audit/proposal/README and created this passation; a follow-up commit aligned the proposal's audit dependency pointer to draft 0.7. The next instance MUST recalculate the live ahead/behind/divergence state before any branch operation.
+- The latest repository verification before this metadata refresh recorded working HEAD `97e0ecc9ee21bf933ec59a17b97f1dc40a91d66e`, `main` HEAD `dcee5a201ae16281e770a9a5a5d0bf0df89590de`, and `diverged` at 290 commits ahead / 2 behind (merge base `11c3aefa39bafa45cd9b28b403e5756ca1ad95e8`). This passation metadata refresh itself adds another working-branch commit; these counts are historical, not a value to reuse. Recalculate the live comparison at the next session.
 - The two newer `main` commits include the repository workflow/ruleset work. Do not merge or rebase the legacy dossier wholesale. The branch is intentionally kept separate while the working documents remain under `docs/working/`.
 - `main` is protected by the active `Protect main — PR required` ruleset. Direct pushes are blocked; integration must use a reviewed Pull Request.
 - No PR or merge was created by this session. No canonical GDD content was changed.
