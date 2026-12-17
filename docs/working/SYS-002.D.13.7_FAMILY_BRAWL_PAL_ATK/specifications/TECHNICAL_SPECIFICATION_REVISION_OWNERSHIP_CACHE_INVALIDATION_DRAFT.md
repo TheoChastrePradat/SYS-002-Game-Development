@@ -115,7 +115,7 @@ Increment rule:
 - If several stat inputs change atomically in one committed transition, increment once for that subject revision scope.
 - Do not decrement, reuse or retroactively rewrite a revision within its combat scope.
 
-The revision is actor-scoped, not Pal-action-scoped. The requested statistic set remains a separate cache-identity dimension.
+The revision is actor-scoped, not Pal-action-scoped, and is proposed as actor-wide across the Character Stats Engine's non-modifier stat inputs rather than as one counter per statistic. The requested statistic set remains a separate cache-identity dimension. This is intentionally conservative: a source-input change affecting another statistic may invalidate a cache entry for the requested statistic even when that entry's numeric result would remain equal. A per-stat revision scheme would require a separate owner decision and possibly a schema change.
 
 A change to the owner's source-stat state increments the owner's SubjectStatRevision. It does not increment the Pal source actor's EffectiveStatRevision.
 
