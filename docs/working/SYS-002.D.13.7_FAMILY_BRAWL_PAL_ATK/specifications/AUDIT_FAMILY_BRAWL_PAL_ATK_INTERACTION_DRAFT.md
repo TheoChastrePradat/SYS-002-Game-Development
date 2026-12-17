@@ -345,7 +345,7 @@ This matrix separates evidence about a mechanic from evidence that an app versio
 
 **Regional disposition:**
 - China has the strongest direct historical evidence and remains the primary chronology.
-- Japan has corroborating evidence for the 2025 removal, but the exact effective date must remain qualified.
+- Japan has secondary update evidence for owner-ATK linkage (14 January 2025) and removal of the separate Pal-damage reduction (23 January 2025), plus an official App Store record corroborating the removal; exact server-side effective dates remain qualified.
 - South Korea, Taiwan and Southeast Asia currently have version-history evidence only, not mechanic-level evidence.
 - Global/Europe currently has no direct public mechanic-level confirmation in the sources reviewed.
 - These gaps are **unknown**, not evidence that a region did not receive the change.
@@ -364,7 +364,7 @@ The accessible Global-facing material found during this review does not provide 
 - a separate Pal-damage reduction effect;
 - the snapshot timing of the owner-ATK dependency and Pal damage coefficient.
 
-**Disposition:** historical Japanese behavior is supported at the level of update-note wording; the exact calculation path and current Global/European Android equivalence remain unverified.
+**Disposition:** the Chinese and Japanese historical records support a consistent owner-ATK linkage followed by removal of a separate debuff-caused Pal-damage reduction; the exact calculation path and current Global/European Android equivalence remain unverified.
 
 ## 5. Semantic interpretation of the source-game change
 
@@ -462,7 +462,7 @@ Represent owner-ATK and Pal/companion-coefficient eligibility as explicit mode-p
 
 ## 9. Observational protocol and feasibility disposition
 
-The detailed protocol is maintained separately in [PROTOCOL_FAMILY_BRAWL_PAL_ATK_OBSERVATION_DRAFT.md](PROTOCOL_FAMILY_BRAWL_PAL_ATK_OBSERVATION_DRAFT.md), version 0.7.
+The detailed protocol is maintained separately in [PROTOCOL_FAMILY_BRAWL_PAL_ATK_OBSERVATION_DRAFT.md](PROTOCOL_FAMILY_BRAWL_PAL_ATK_OBSERVATION_DRAFT.md), version 0.8.
 
 Following the owner's confirmation that even a one-Pal configuration leaves too many overlapping numeric indicators, **replay-only quantitative hit attribution is classified as infeasible** for the current interface. The proposed feasibility pilot and hit-sampling plan are withdrawn; the owner is not asked to perform them.
 
