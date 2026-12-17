@@ -8,7 +8,7 @@
 **Source-game scope:** Legend of Mushroom, with region/version qualifiers  
 **Current target client:** Android, Europe, version `3.0.103.12637` (owner-reported 17 December 2026)  
 **Audit status:** `under_audit`  
-**Owner approval:** `EVID-FB-001 approved; MOD-FB-004 approved for functional owner-ATK inheritance; snapshot/cache specification pending`  
+**Owner approval:** `EVID-FB-001 and MOD-FB-004 approved; owner-stat snapshot reference/cache specification under audit`  
 **Implementation:** `not_started`  
 **Tests:** `not_executed`
 
@@ -521,7 +521,7 @@ MOD-FB-004 approves the following functional rules:
 - the separate Pal/companion coefficient and Pal-specific damage multiplier are not independently debuffed by the same group;
 - the same ATK reduction is applied exactly once through the owner-ATK dependency.
 
-The exact owner-ATK capture boundary, immutable snapshot representation and cache integration remain pending a separate technical specification. They are not approved by MOD-FB-004.
+The owner-ATK capture boundary follows the existing D.13.5/D.13.6 engagement snapshot contracts. The immutable owner-stat reference representation and cache integration remain pending a separate technical specification and are not approved by MOD-FB-004.
 
 **Rationale:** this follows the best-supported historical owner-ATK interpretation without applying the same debuff twice. Current Global/European source-game parity remains unverified.
 
@@ -588,7 +588,7 @@ The Japanese community guide is retained only as historical evidence that the in
 - What were the exact effective dates and client/server versions for the Japanese, South Korean, Taiwanese and Southeast Asian deployments, if the changes reached those services?
 - Does the Family Brawl consecutive-win tier's ATK component specifically alter the owner in-content ATK value consumed by Pal damage after the separate debuff-caused companion-damage attenuation was removed on 3 January 2025? The 26 January 2024 official note confirms attribute attenuation but does not name the attributes.
 - Is there evidence that the Family Brawl ATK tier additionally modifies the Pal attack-final coefficient or Pal-specific damage multiplier?
-- At which boundary is the approved owner-ATK dependency captured for a Pal action, and how is it represented or referenced by the immutable Pal `OffensiveSnapshot`?
+- How is the approved owner-ATK dependency represented or referenced by the immutable Pal `OffensiveSnapshot`, and what immutable owner-stat revision does that reference identify?
 - Does the D.13.6 Pal snapshot formally include the owner-ATK dependency, the Pal attack-final coefficient and the Pal-specific damage multiplier as distinct snapshot inputs?
 - What cache identity and invalidation contract ensures the owner-ATK reference is distinct from `PLAYER_OFFENSE` while preserving already-created immutable Pal snapshots?
 
