@@ -5,10 +5,10 @@
 **Base commit at branch creation:** `11c3aefa39bafa45cd9b28b403e5756ca1ad95e8`  
 **Main advancement since branch creation:** PR #2 and PR #3 merged; `main` is 2 commits ahead of this branch. The intervening changes are confined to repository workflow files; this branch's work-package documents are under `docs/working/` and do not overlap. Final PR mergeability will be checked before integration.  
 **Audit status:** `under_audit`  
-**Audit version:** `1.8`  
-**Observation protocol:** `FB-PAL-ATK-TEST-001 v1.5` (documentary research only; regional provenance enforced)  
+**Audit version:** `1.9`  
+**Observation protocol:** `FB-PAL-ATK-TEST-001 v1.6` (documentary research only; regional provenance enforced)  
 **Current target client:** Android Europe `3.0.103.12637` (owner-reported 17 December 2026)  
-**Owner approval:** `EVID-FB-001, MOD-FB-004 and MOD-FB-005 approved; concrete owner-stat reference schema and cache integration pending`  
+**Owner approval:** `EVID-FB-001 and MOD-FB-004/005/006 approved; StatSnapshot schema approved; implementation-level integration details pending`  
 **Implementation:** `not_started`  
 **Tests:** `not_executed`
 
@@ -26,7 +26,7 @@ This work package audits the interaction between the Family Brawl consecutive-wi
 
 This branch does not reopen the complete Pal damage formula, Pal critical mechanics, target DEF, Pal scheduling, or all Family Brawl rules. Those topics are considered only where they materially affect the owner-ATK dependency or snapshot boundary.
 
-This audit's research does not itself amend approved decisions. EVID-FB-001 selects the best available regional source-game evidence but does not amend mechanic rules. MOD-FB-004 is the explicit owner-approved amendment to owner-ATK eligibility in MOD-FB-002/003. MOD-FB-005 separately approves the immutable owner-stat snapshot-reference architecture and its temporal/cache invariants; its concrete schema and integration details remain pending. Neither decision establishes current Global/European source-game parity.
+This audit's research does not itself amend approved decisions. EVID-FB-001 selects the best available regional source-game evidence but does not amend mechanic rules. MOD-FB-004 is the explicit owner-approved amendment to owner-ATK eligibility in MOD-FB-002/003. MOD-FB-005 approves the immutable owner-stat snapshot-reference architecture, and MOD-FB-006 approves the generic StatSnapshot schema plus the dedicated OwnerStatSnapshotId binding. Remaining implementation-level integration details are tracked in FB-PAL-ATK-TECH-001. These decisions do not establish current Global/European source-game parity.
 
 ## Baseline decision records
 
@@ -51,6 +51,7 @@ A separate owner-approved amendment, **MOD-FB-004**, was created on this branch 
 - [EVID-FB-001 — Asian official-source fallback policy](decisions/DECISION_SYS-002.D.13.7_FAMILY_BRAWL_EVID-FB-001_ASIAN_OFFICIAL_SOURCE_FALLBACK_APPROVED.md)
 - [MOD-FB-004 — Pal owner-ATK debuff inheritance](decisions/DECISION_SYS-002.D.13.7_FAMILY_BRAWL_MOD-FB-004_PAL_OWNER_ATK_DEBUFF_INHERITANCE_APPROVED.md)
 - [MOD-FB-005 — Immutable owner-stat snapshot reference](decisions/DECISION_SYS-002.D.13.7_FAMILY_BRAWL_MOD-FB-005_IMMUTABLE_OWNER_STAT_SNAPSHOT_REFERENCE_APPROVED.md)
+- [MOD-FB-006 — StatSnapshot schema and dedicated Pal reference](decisions/DECISION_SYS-002.D.13.7_FAMILY_BRAWL_MOD-FB-006_STAT_SNAPSHOT_SCHEMA_AND_PAL_REFERENCE_APPROVED.md)
 - [MOD-FB-001](../SYS-002.D.13.7_CLF-016/decisions/DECISION_SYS-002.D.13.7_CLF-016_MOD_FB-001_INDEPENDENT_MULTIPLICATIVE_GROUPS_APPROVED.md)
 - [MOD-FB-002](../SYS-002.D.13.7_CLF-016/decisions/DECISION_SYS-002.D.13.7_CLF-016_MOD_FB-002_ACTOR_SCOPE_PAL_EXCLUSION_AND_SNAPSHOT_APPROVED.md)
 - [MOD-FB-003](../SYS-002.D.13.7_CLF-016/decisions/DECISION_SYS-002.D.13.7_CLF-016_MOD_FB-003_CONTEXTUAL_STAT_RESOLUTION_APPROVED.md)
@@ -102,7 +103,7 @@ This does **not** make the Pal the modifier subject or apply the debuff directly
 - the Family Brawl ATK group contributes once through the owner's ATK reference;
 - it is not applied again to the Pal attack-final coefficient, Pal-specific damage multiplier or a separate Pal-damage penalty.
 
-MOD-FB-004 narrowly amends MOD-FB-002 and MOD-FB-003 for functional eligibility. Capture timing follows the existing D.13.5/D.13.6 engagement snapshot contracts, and MOD-FB-005 approves the immutable owner-stat snapshot-reference architecture. The concrete reference schema, revision mapping and cache integration are tracked in [FB-PAL-ATK-TECH-001](specifications/TECHNICAL_SPECIFICATION_PAL_OWNER_ATK_SNAPSHOT_REFERENCE_DRAFT.md). Implementation remains `not_started`; tests remain `not_executed`.
+MOD-FB-004 narrowly amends MOD-FB-002 and MOD-FB-003 for functional eligibility. Capture timing follows the existing D.13.5/D.13.6 engagement snapshot contracts, and MOD-FB-005 approves the immutable owner-stat snapshot-reference architecture. The approved StatSnapshot schema and OwnerStatSnapshotId binding, plus remaining revision mapping and cache integration, are tracked in [FB-PAL-ATK-TECH-001 v0.4.0](specifications/TECHNICAL_SPECIFICATION_PAL_OWNER_ATK_SNAPSHOT_REFERENCE_DRAFT.md). Implementation remains `not_started`; tests remain `not_executed`.
 
 Decision record: [MOD-FB-004 — Pal owner-ATK debuff inheritance](decisions/DECISION_SYS-002.D.13.7_FAMILY_BRAWL_MOD-FB-004_PAL_OWNER_ATK_DEBUFF_INHERITANCE_APPROVED.md).
 
@@ -112,9 +113,21 @@ Decision record: [MOD-FB-004 — Pal owner-ATK debuff inheritance](decisions/DEC
 
 Each Pal offensive action whose damage formula consumes the owner's `final_attack` must retain an immutable reference to the exact context-resolved owner-stat snapshot/result in its own `OffensiveSnapshot`. The reference is captured at that action's engagement boundary, after applicable activation effects and before impact scheduling. Impacts must not read mutable live owner ATK. The Pal must not maintain an independent persistent copy of owner ATK. Contextual cache isolation and revision provenance are mandatory.
 
-The canonical GDD validates the Stat Snapshot component architecturally but does not define a separately referenceable immutable owner-stat result identity or retention lifecycle. The technical specification [FB-PAL-ATK-TECH-001 v0.3.0](specifications/TECHNICAL_SPECIFICATION_PAL_OWNER_ATK_SNAPSHOT_REFERENCE_DRAFT.md) now contains a proposed minimal StatSnapshot result schema and recommends a dedicated `OwnerStatSnapshotId` field rather than a generic dependency collection. This concrete schema proposal is ready for owner review but is not approved. Revision mapping, hash composition, failure policy and post-combat retention details also remain open.
+The canonical GDD validates the Stat Snapshot component architecturally but does not define a separately referenceable immutable owner-stat result identity or retention lifecycle. MOD-FB-006 now approves the generic StatSnapshot semantic field set and the dedicated OwnerStatSnapshotId reference on the Pal OffensiveSnapshot. FB-PAL-ATK-TECH-001 v0.4.0 records the approved schema; revision mapping, concrete field types/serialization, cache encoding, hash composition, failure policy and post-combat retention details remain open.
 
 Decision record: [MOD-FB-005 — Immutable owner-stat snapshot reference](decisions/DECISION_SYS-002.D.13.7_FAMILY_BRAWL_MOD-FB-005_IMMUTABLE_OWNER_STAT_SNAPSHOT_REFERENCE_APPROVED.md).
+
+## Owner-approved schema decision — MOD-FB-006
+
+**Status:** approved 17 December 2026.
+
+The existing Character Stats Engine Stat Snapshot component uses a generic immutable StatSnapshot result identified by StatSnapshotId. Its approved semantic fields are CombatId, StatSubjectActorId, ActionSourceActorId, ActionOwnerActorId, ActionKind, ResolutionPurpose, CapturedAtUs, SubjectStatRevision, EligibleModifierSetRevision, ConfigurationVersion, ResolvedStatistics and SnapshotHash. For Pal owner-ATK dependency resolution, ResolvedStatistics must include final_attack.
+
+The Pal OffensiveSnapshot uses a dedicated OwnerStatSnapshotId reference to that StatSnapshotId whenever its approved damage formula consumes the owner's final_attack. The field is absent for actions that do not consume that dependency. A generic dependency collection is not adopted for this scope.
+
+Decision record: [MOD-FB-006 — StatSnapshot schema and dedicated Pal reference](decisions/DECISION_SYS-002.D.13.7_FAMILY_BRAWL_MOD-FB-006_STAT_SNAPSHOT_SCHEMA_AND_PAL_REFERENCE_APPROVED.md).
+
+Technical specification: [FB-PAL-ATK-TECH-001 v0.4.0](specifications/TECHNICAL_SPECIFICATION_PAL_OWNER_ATK_SNAPSHOT_REFERENCE_DRAFT.md).
 
 ## Regional evidence status
 
@@ -128,14 +141,14 @@ Store publication dates are not treated as server-side effective dates. Missing 
 
 ## Owner-confirmed replay limitation
 
-The owner confirms that replays display damage (red) and regeneration (green), but overlapping combat numbers do not reliably identify whether a hit came from the player or a Pal. The owner also confirms that even a one-Pal loadout leaves too many numeric indicators for reliable attribution. These are recorded as `OBS-FB-UI-001` and `OBS-FB-UI-002`. Replay-only quantitative Pal-hit measurement is therefore classified as infeasible; replays remain qualitative evidence only. The owner confirms that the Battle Report in the current European client only replays the combat video and provides no source-specific damage statistics. This is recorded as `OBS-FB-UI-003`; the replay and report-screen routes are both closed for quantitative player-versus-Pal damage attribution. The research therefore proceeds through regional update notes and documented formula studies. The Chinese first-party chronology is most consistent with Pal damage using the character's in-content ATK while a separate debuff-caused companion-damage attenuation was removed. A Japanese in-game hint screenshot reproduced by a player guide explicitly shows that the historical Japanese Family Brawl streak debuff reduces both ATK and DEF (30/50/80/99% at 3/5/7/10+ wins). These findings informed the owner's approval of indirect owner-ATK inheritance for SYS-002 in MOD-FB-004. The Chinese official January 2024 notice does not name the attenuated attributes, and the Japanese screenshot does not prove identical Chinese values or current Global behavior. The exact source-game post-3 January linkage remains qualified; SYS-002 capture timing and immutable owner-stat dependency-reference architecture are approved under D.13.5/D.13.6 and MOD-FB-005, while the concrete reference schema and cache integration remain under technical specification. The damage formula distinguishes attacker ATK, the Pal/companion attack-final coefficient and the Pal-specific damage multiplier as separate terms; the current European build's exact behavior remains unverified.
+The owner confirms that replays display damage (red) and regeneration (green), but overlapping combat numbers do not reliably identify whether a hit came from the player or a Pal. The owner also confirms that even a one-Pal loadout leaves too many numeric indicators for reliable attribution. These are recorded as `OBS-FB-UI-001` and `OBS-FB-UI-002`. Replay-only quantitative Pal-hit measurement is therefore classified as infeasible; replays remain qualitative evidence only. The owner confirms that the Battle Report in the current European client only replays the combat video and provides no source-specific damage statistics. This is recorded as `OBS-FB-UI-003`; the replay and report-screen routes are both closed for quantitative player-versus-Pal damage attribution. The research therefore proceeds through regional update notes and documented formula studies. The Chinese first-party chronology is most consistent with Pal damage using the character's in-content ATK while a separate debuff-caused companion-damage attenuation was removed. A Japanese in-game hint screenshot reproduced by a player guide explicitly shows that the historical Japanese Family Brawl streak debuff reduces both ATK and DEF (30/50/80/99% at 3/5/7/10+ wins). These findings informed the owner's approval of indirect owner-ATK inheritance for SYS-002 in MOD-FB-004. The Chinese official January 2024 notice does not name the attenuated attributes, and the Japanese screenshot does not prove identical Chinese values or current Global behavior. The exact source-game post-3 January linkage remains qualified; SYS-002 capture timing and immutable owner-stat dependency-reference architecture/schema are approved under D.13.5/D.13.6 and MOD-FB-005/MOD-FB-006, while implementation-level revision, cache, hash, retention and failure details remain under technical specification. The damage formula distinguishes attacker ATK, the Pal/companion attack-final coefficient and the Pal-specific damage multiplier as separate terms; the current European build's exact behavior remains unverified.
 
 ## Repository rules
 
 1. Research observations, hypotheses, design proposals and owner-approved decisions remain separate.
 2. Apply EVID-FB-001 when selecting source-game evidence; preserve region/version provenance and do not infer Global parity.
-3. MOD-FB-004 is the explicit owner-approved amendment to the narrow owner-ATK eligibility clauses in MOD-FB-002/003. MOD-FB-005 is the explicit owner-approved architecture decision for the immutable owner-stat snapshot dependency; any further change requires a separate owner-approved decision.
-4. No new Pal modifier group, concrete snapshot field name, stat-resolution purpose or calculation stage is assumed. The immutable dependency-reference architecture is approved; its serialized schema remains pending.
+3. MOD-FB-004 is the explicit owner-approved amendment to the narrow owner-ATK eligibility clauses in MOD-FB-002/003. MOD-FB-005 approves the immutable dependency architecture; MOD-FB-006 approves its StatSnapshot semantic schema and dedicated OwnerStatSnapshotId binding. Any further normative change requires a separate owner-approved decision.
+4. No new Pal modifier group, stat-resolution purpose or calculation stage is introduced. Concrete language types, serialization, revision mapping, cache encoding, hash, retention and failure policy remain pending.
 5. The canonical GDD v1.3.0 on `main` remains unchanged while this branch is under review.
 6. Implementation remains `not_started`; tests remain `not_executed`.
 7. The branch is eligible for a Pull Request only after its audit and any resulting decision records have passed owner review and cross-document consistency checks.
