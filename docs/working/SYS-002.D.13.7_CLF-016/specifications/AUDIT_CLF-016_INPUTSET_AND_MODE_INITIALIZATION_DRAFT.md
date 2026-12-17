@@ -307,12 +307,13 @@ IS-DEC-002 approves deterministic dependency closure and requires the root confi
 ~~~text
 ImmutableDependencyManifest
 └── DirectDependencies: OrderedCollection<ImmutableArtifactDependency>
-    ├── DependencyKey: OpaqueId
-    ├── PayloadId: OpaqueId
-    ├── PayloadType: OpaqueId
-    ├── PayloadSchemaVersion: VersionId
-    ├── CanonicalizationVersion: VersionId
-    └── PayloadHash: HashDigest
+    └── ImmutableArtifactDependency
+        ├── DependencyKey: OpaqueId
+        ├── PayloadId: OpaqueId
+        ├── PayloadType: OpaqueId
+        ├── PayloadSchemaVersion: VersionId
+        ├── CanonicalizationVersion: VersionId
+        └── PayloadHash: HashDigest
 ~~~
 
 The proposed rules are:
