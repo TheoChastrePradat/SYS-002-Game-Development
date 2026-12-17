@@ -5,7 +5,7 @@
 **Base commit at branch creation:** `11c3aefa39bafa45cd9b28b403e5756ca1ad95e8`  
 **Main advancement since branch creation:** PR #2 and PR #3 merged; `main` is 2 commits ahead of this branch. The intervening changes are confined to repository workflow files; this branch's work-package documents are under `docs/working/` and do not overlap. Final PR mergeability will be checked before integration.  
 **Audit status:** `under_audit`  
-**Audit version:** `1.7`  
+**Audit version:** `1.8`  
 **Observation protocol:** `FB-PAL-ATK-TEST-001 v1.5` (documentary research only; regional provenance enforced)  
 **Current target client:** Android Europe `3.0.103.12637` (owner-reported 17 December 2026)  
 **Owner approval:** `EVID-FB-001, MOD-FB-004 and MOD-FB-005 approved; concrete owner-stat reference schema and cache integration pending`  
@@ -112,7 +112,7 @@ Decision record: [MOD-FB-004 — Pal owner-ATK debuff inheritance](decisions/DEC
 
 Each Pal offensive action whose damage formula consumes the owner's `final_attack` must retain an immutable reference to the exact context-resolved owner-stat snapshot/result in its own `OffensiveSnapshot`. The reference is captured at that action's engagement boundary, after applicable activation effects and before impact scheduling. Impacts must not read mutable live owner ATK. The Pal must not maintain an independent persistent copy of owner ATK. Contextual cache isolation and revision provenance are mandatory.
 
-The concrete reference field name, serialized schema, revision mapping, hash composition, failure policy and post-combat retention details remain under technical specification in [FB-PAL-ATK-TECH-001](specifications/TECHNICAL_SPECIFICATION_PAL_OWNER_ATK_SNAPSHOT_REFERENCE_DRAFT.md). `OwnerStatSnapshotId` remains a candidate name only.
+The canonical GDD validates the Stat Snapshot component architecturally but does not define a separately referenceable immutable owner-stat result identity or retention lifecycle. The concrete reference field name, serialized schema, revision mapping, hash composition, failure policy and post-combat retention details remain under technical specification in [FB-PAL-ATK-TECH-001](specifications/TECHNICAL_SPECIFICATION_PAL_OWNER_ATK_SNAPSHOT_REFERENCE_DRAFT.md). `OwnerStatSnapshotId` remains a candidate name only.
 
 Decision record: [MOD-FB-005 — Immutable owner-stat snapshot reference](decisions/DECISION_SYS-002.D.13.7_FAMILY_BRAWL_MOD-FB-005_IMMUTABLE_OWNER_STAT_SNAPSHOT_REFERENCE_APPROVED.md).
 
