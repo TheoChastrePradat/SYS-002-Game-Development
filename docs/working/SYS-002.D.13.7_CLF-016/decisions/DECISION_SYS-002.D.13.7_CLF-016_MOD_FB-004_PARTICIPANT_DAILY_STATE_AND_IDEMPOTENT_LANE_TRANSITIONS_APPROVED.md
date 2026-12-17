@@ -12,6 +12,8 @@
 
 The owner approves the MOD-FB-004 proposal in its entirety, subject to the explicit boundaries and unresolved items recorded in this decision. The following logical contracts and invariants are normative for SYS-002 V1.
 
+On 17 December 2026, the owner additionally approved FB-DEC-07, which completes the daily lifecycle transition and combat-admission semantics. FB-DEC-07 extends this decision without changing the MOD-FB-004 logical record shapes or approving MOD-FB-005's proposed payload schema and CLF-016 integration.
+
 The Family Brawl event/lane orchestrator owns participant daily streak state outside the lifecycle of any individual `CombatInstance`. The daily state survives between eligible duels within its daily confrontation scope. Individual `CombatCheckpoint`, `TerminalStateSnapshot` and `CombatResult` records remain combat-scoped and must not become the authoritative mutable store for the daily streak.
 
 A newly initialized daily confrontation begins with zero consecutive wins for each eligible participant. A committed duel result is consumed by the lane orchestrator exactly once. Queue transition, winner counter increment and the durable result-application marker form one atomic logical transition. A tier reached by a victory applies only to a subsequently created `CombatInstance`.
@@ -37,7 +39,7 @@ Normative constraints:
 1. `DailyConfrontationId` identifies exactly one daily confrontation scope.
 2. `ModePolicyId` and `ModePolicyVersion` are pinned for that scope.
 3. `ParticipantRosterSnapshotRef` identifies the immutable participant roster and lane assignment snapshot used to initialize the daily scope.
-4. The approved lifecycle status vocabulary is `INITIALIZING`, `READY`, `IN_PROGRESS` and `COMPLETED`. This decision explicitly requires the `INITIALIZING` to `READY` gate before duel creation; transition semantics for `IN_PROGRESS` and `COMPLETED` are not further specified here.
+4. The approved lifecycle status vocabulary is `INITIALIZING`, `READY`, `IN_PROGRESS` and `COMPLETED`. The `INITIALIZING` to `READY` gate remains as specified below. The `READY` to `IN_PROGRESS` admission transition, subsequent-duel admission rules and `COMPLETED` admission gate are normatively specified by FB-DEC-07. The exact transition predicate to `COMPLETED` remains open.
 5. The scope may transition to `READY` only after all required participant state records have been durably initialized and verified.
 
 ### 2.2 `FamilyBrawlParticipantDailyState`
@@ -96,6 +98,20 @@ The daily reset is represented by creation of a new daily state scope, not by mu
 6. Interrupted initialization is retried idempotently using the approved logical uniqueness key. A partially initialized daily scope remains unavailable to the scheduler.
 7. Wednesday, Thursday and Friday are represented by distinct `DailyConfrontationId` values. Each new daily scope starts at zero; previous daily records remain unchanged and auditable.
 
+### 3.1 Daily lifecycle after initialization
+
+The lifecycle transition rules are extended by FB-DEC-07:
+
+- `READY` means daily initialization is complete and no duel has yet been admitted.
+- The first duel may be admitted only after its immutable `InputSet`, verified `InputSetHash` and usable `GENESIS` checkpoint are durable. Its admission and the transition `READY → IN_PROGRESS` form one logical atomic and idempotent boundary.
+- A failed pre-admission attempt leaves the daily scope in `READY`; it does not mutate participant streaks or lane queues.
+- While `IN_PROGRESS`, subsequent eligible duels may be admitted in any of the three lanes. This does not impose a global scheduler order or interleaving.
+- A later duel in a lane must use the latest queue state whose preceding committed result has been applied under this decision.
+- A technical failure after admission does not revert the daily scope to `READY` and does not itself advance a streak or mutate a queue.
+- `COMPLETED` forbids further duel admissions. Its completion predicate and daily-result aggregation remain open for separate approval.
+
+No physical transaction or storage technology is prescribed. The detailed normative lifecycle invariants are recorded in FB-DEC-07.
+
 ## 4. Exactly-once application of a committed duel result
 
 A lane result is eligible for application only after the corresponding `CombatResult` has been durably committed by CLF-016 `FinalCommit`. An in-progress combat, aborted combat or uncommitted `FinalizationCandidate` cannot advance the streak.
@@ -151,6 +167,8 @@ For deterministic recovery and recreation, the immutable initial combat input re
 | `FB-STATE-INV-008` | A tier reached by a duel result affects only subsequent `CombatInstance` creation. |
 | `FB-STATE-INV-009` | The daily `ModePolicyVersion` is pinned; every duel in that daily scope uses a compatible version. |
 | `FB-STATE-INV-010` | Daily streak state is not stored as authoritative mutable state in `CombatCheckpoint`, `TerminalStateSnapshot` or `CombatResult`. |
+| `FB-STATE-INV-011` | The first durable duel admission and the `READY → IN_PROGRESS` transition form one logical atomic and idempotent boundary under FB-DEC-07. |
+| `FB-STATE-INV-012` | Subsequent eligible duels are admitted only while `IN_PROGRESS`; `COMPLETED` forbids further admissions under FB-DEC-07. |
 
 ## 7. Explicit boundaries and unresolved work
 
@@ -172,6 +190,7 @@ These are explicit follow-up audit items, not reasons to weaken or reinterpret t
 
 - FB-DEC-02: ordered survivor queues and winner re-enqueue / loser removal.
 - FB-DEC-04 / FB-DEC-05: participant streak counter, tier replacement, next-duel application and daily reset.
+- FB-DEC-07: daily lifecycle transition and first-combat admission gate.
 - MOD-FB-001 / MOD-FB-002 / MOD-FB-003: modifier groups, actor/target eligibility, Pal exclusion, contextual stat resolution and snapshot/cache invariants.
 - SYS-002.D.13.7 CLF-016: per-combat checkpoint, immutable terminal snapshot, committed `CombatResult`, version pinning, deterministic input reference and idempotent commit principles.
 - Source proposal: `specifications/PROPOSAL_SYS-002.D.13.7_CLF-016_MOD_FB-004_PARTICIPANT_DAILY_STATE_AND_IDEMPOTENT_LANE_TRANSITIONS.md`.
