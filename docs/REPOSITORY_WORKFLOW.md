@@ -2,16 +2,14 @@
 
 **Repository:** `TheoChastrePradat/SYS-002-Game-Development`  
 **Default branch:** `main`  
-**Policy status:** documentation proposed; GitHub ruleset activation pending  
+**Policy status:** active and enforced by GitHub repository ruleset  
 **Last reviewed:** 17 December 2026
 
 ## 1. Protected integration branch
 
 `main` is the canonical integration branch. It contains only reviewed and accepted project state.
 
-All changes to `main` must arrive through a Pull Request (PR). Direct pushes to `main` are prohibited once the repository ruleset described below is active.
-
-The ruleset is not yet active. Until it is enabled in GitHub repository settings, this policy is documented but not technically enforced.
+All changes to `main` must arrive through a Pull Request (PR). Direct pushes to `main` are blocked by the active repository ruleset. The policy is technically enforced.
 
 ## 2. Branch lifecycle
 
@@ -54,7 +52,7 @@ A PR is the review and audit boundary. Opening a PR does not itself approve its 
 
 ### Approval model
 
-This is currently an individually maintained repository. The GitHub ruleset will require a PR but **zero mandatory approving reviews**, avoiding a deadlock where the sole maintainer cannot approve their own PR.
+This is currently an individually maintained repository. The active GitHub ruleset requires a PR but **zero mandatory approving reviews**, avoiding a deadlock where the sole maintainer cannot approve their own PR.
 
 The owner must still perform a deliberate self-review of every PR before merging. If collaborators are later added, the approval requirement should be reconsidered.
 
@@ -66,7 +64,7 @@ Linear history should be required by the ruleset. Rebase merge remains technical
 
 ## 4. GitHub repository ruleset for `main`
 
-Create one active **branch ruleset** with the following configuration:
+The following **branch ruleset is active** on the default branch. Its configuration was read back from GitHub after activation on 17 December 2026:
 
 | Setting | Required value |
 |---|---|
@@ -88,17 +86,20 @@ GitHub's rulesets support a PR requirement without mandatory approvals. This is 
 
 The repository is public, so branch rulesets are available on GitHub Free. Repository administrators can create and activate them.
 
-### Activation path
+### Verified activation record
 
-1. Open the repository on GitHub.
-2. Go to **Settings → Rules → Rulesets**.
-3. Select **New ruleset → New branch ruleset**.
-4. Enter the ruleset name above and set enforcement to **Active**.
-5. Target the default branch.
-6. Enable the branch protections listed in the table.
-7. Leave the bypass list empty.
-8. Create the ruleset.
-9. Verify that the ruleset is active and targets `main`.
+- Ruleset ID: `29840028`.
+- Ruleset name: `Protect main — PR required`.
+- Enforcement: `active`.
+- Target: `~DEFAULT_BRANCH` (currently `main`).
+- Required approving reviews: `0`.
+- Required conversation resolution: `false`.
+- Required status checks: none configured yet.
+- Allowed merge methods: `merge`, `squash`, `rebase`; project convention remains **Squash and merge**.
+- Bypass actors: none (`current_user_can_bypass: never`).
+- PR #2 was merged into `main` on 17 December 2026 using Squash and merge; merge commit `bd6f20c01b9ae6f2614217124081e76c43cfe67d`.
+
+The ruleset was read back from the GitHub API after the owner confirmed its creation. The default branch is also reported as protected.
 
 Official GitHub documentation:
 - [Creating rulesets for a repository](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/creating-rulesets-for-a-repository)
@@ -139,4 +140,4 @@ A work item is complete for integration only when:
 - the owner has reviewed the final diff;
 - the PR is merged into `main`.
 
-**Current repository state:** this workflow document and PR template are proposed on a dedicated branch. The `main` ruleset still requires manual activation in GitHub Settings.
+**Current repository state:** the workflow document and PR template were merged through PR #2. The `main` ruleset is active and enforced. Automated status checks remain intentionally unconfigured until CI workflows exist.
