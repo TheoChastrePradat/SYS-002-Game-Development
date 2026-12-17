@@ -347,8 +347,10 @@ This audit does not:
 |---|---|
 | Existing deterministic-input baseline | identified in canonical GDD |
 | InputSet logical schema | missing in current CLF-016 draft |
-| IS-AUD-001 to IS-AUD-011 | recorded; owner review pending |\n| IS-AUD-012 to IS-AUD-014 | approved within IS-DEC-002 to IS-DEC-005; bounded sub-decisions remain open |
-| InputSet identity/version-envelope subset | approved by CLF-016-IS-DEC-001 |\n| ConfigurationSnapshotRef and RNG context/ledger/key subsets | approved by CLF-016-IS-DEC-002 to IS-DEC-005 |
+| IS-AUD-001 to IS-AUD-011 | recorded; owner review pending |
+| IS-AUD-012 to IS-AUD-014 | approved within IS-DEC-002 to IS-DEC-005; bounded sub-decisions remain open |
+| InputSet identity/version-envelope subset | approved by CLF-016-IS-DEC-001 |
+| ConfigurationSnapshotRef and RNG context/ledger/key subsets | approved by CLF-016-IS-DEC-002 to IS-DEC-005 |
 | Remaining proposed InputSet contract | draft; owner review pending |
 | MOD-FB-005 | proposed; not approved |
 | Implementation | not_started |
