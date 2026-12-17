@@ -97,13 +97,13 @@ InputSet
 │   ├── InitialState
 │   ├── Configuration
 │   └── InitialOperations
-└── ModeInitializationInputs: VersionedTypedPayload
+└── ModeInitializationInputs: StrictVersionedTypedPayload
     ├── PayloadType
     ├── PayloadSchemaVersion
-    └── Payload: FamilyBrawlCombatInitializationPayload
+    └── PayloadBody: FamilyBrawlCombatInitializationPayload
 ```
 
-This is a proposed logical extension of the currently referenced `InputSet`; it is not a new field in `CombatCheckpoint`. The `CommandStreamId` remains part of the existing `DeterministicInputReference` and its identity is bound by the CLF-016 deterministic-input integrity contract; it is not duplicated as a Family Brawl payload field.
+This is a proposed logical extension of the currently referenced `InputSet`; it is not a new field in `CombatCheckpoint`. The `CommandStreamId` is owned by the generic InputSet and is repeated exactly in `DeterministicInputReference` for lookup and verification. It is not duplicated as a Family Brawl payload field.
 
 The version dimensions remain distinct:
 
@@ -115,11 +115,11 @@ The version dimensions remain distinct:
 | `VersionEnvelope.ModePolicyId` / `ModePolicyVersion` | Identifies the gameplay policy used to interpret the payload |
 | `ConfigurationVersion` / `ConfigurationHash` | Identifies the frozen combat configuration |
 
-The payload MUST NOT duplicate `ModePolicyId` or `ModePolicyVersion`. The combat's existing `VersionEnvelope` is authoritative for those values and MUST match the policy pinned by the referenced `FamilyBrawlDailyConfrontation`.
+The payload MUST NOT duplicate `ModePolicyId` or `ModePolicyVersion`. The InputSet's `VersionEnvelope` is authoritative for those values and MUST match the policy pinned by the referenced `FamilyBrawlDailyConfrontation`. The corresponding semantic fields in `CombatCheckpoint.VersionEnvelope` MUST match the InputSet; the two record-schema versions remain independent.
 
 The immutable `InputSetHash` MUST cover the complete `ModeInitializationInputs` wrapper, its type and schema version, the full Family Brawl payload, the roster reference, the participant bindings and the generic initial actor states. A change to any of these values produces a different input-set hash.
 
-The name `ModeInitializationInputs` and its placement inside `InputSet` are proposed. They require a contract-level compatibility review against CLF-016 before approval.
+The name `ModeInitializationInputs` and its placement inside `InputSet` are proposed. They require a contract-level compatibility review against CLF-016 before approval. The strict envelope and `PayloadBody` field naming follow the candidate generic contract in `PROPOSAL_CLF-016_INPUTSET_SCHEMA_AND_MODE_INITIALIZATION_CONTRACT.md`; both proposals remain non-normative.
 
 ## 5. Proposed logical payload
 
