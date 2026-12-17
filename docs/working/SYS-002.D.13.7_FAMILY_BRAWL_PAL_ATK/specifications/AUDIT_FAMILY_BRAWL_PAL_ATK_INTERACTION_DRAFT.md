@@ -527,7 +527,7 @@ MOD-FB-004 approves the following functional rules:
 - the separate Pal/companion coefficient and Pal-specific damage multiplier are not independently debuffed by the same group;
 - the same ATK reduction is applied exactly once through the owner-ATK dependency.
 
-The owner-ATK capture boundary follows the existing D.13.5/D.13.6 engagement snapshot contracts. MOD-FB-005 approves the immutable owner-stat snapshot-reference architecture, including contextual cache isolation and provenance invariants. The concrete reference schema, revision mapping, cache-key representation, hash, retention and failure-policy details remain pending in [FB-PAL-ATK-TECH-001](TECHNICAL_SPECIFICATION_PAL_OWNER_ATK_SNAPSHOT_REFERENCE_DRAFT.md).
+The owner-ATK capture boundary follows the existing D.13.5/D.13.6 engagement snapshot contracts. MOD-FB-005 approves the immutable owner-stat snapshot-reference architecture, including contextual cache isolation and provenance invariants; MOD-FB-006 approves the StatSnapshot schema and dedicated OwnerStatSnapshotId binding. Revision mapping, cache-key representation, hash, retention and failure-policy details remain pending in [FB-PAL-ATK-TECH-001 v0.4.0](TECHNICAL_SPECIFICATION_PAL_OWNER_ATK_SNAPSHOT_REFERENCE_DRAFT.md).
 
 **Rationale:** this follows the best-supported historical owner-ATK interpretation without applying the same debuff twice. Current Global/European source-game parity remains unverified.
 
