@@ -2,7 +2,7 @@
 ## Technical specification of the approved immutable dependency architecture
 
 **Specification ID:** FB-PAL-ATK-TECH-001  
-**Version:** 0.1.0  
+**Version:** 0.2.0  
 **Reference date:** 17 December 2026  
 **Scope:** SYS-002 V1 — Family Brawl / Pal damage  
 **Architecture decision:** MOD-FB-005 — approved 17 December 2026  
