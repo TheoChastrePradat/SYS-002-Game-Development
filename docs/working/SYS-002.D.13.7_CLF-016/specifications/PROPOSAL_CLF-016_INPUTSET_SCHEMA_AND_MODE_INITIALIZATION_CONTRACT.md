@@ -74,12 +74,13 @@ InputSet
 │   ├── ModifierContributions: Collection<ModifierContributionSnapshot>
 │   ├── OffensiveSnapshots: Collection<ImmutableSnapshotReference>
 │   ├── PalAttackScheduleStates: Collection<PalAttackScheduleSnapshot>
-│   └── DomainExtensionStates: Collection<VersionedTypedPayload>
+│   └── DomainExtensionStates: Collection<StrictVersionedTypedPayload>
 ├── InitialScheduledOperations: OrderedCollection<ScheduledOperation>
 ├── InitialSchedulerState: InitialSchedulerState
 │   ├── LogicalTimeUs: LogicalTimeUs
 │   ├── CurrentPhase: SchedulerPhase
 │   ├── PhaseResumeCursor: PhaseResumeCursor
+│   ├── PendingOperations: OrderedCollection<PendingOperationRef>
 │   ├── OperationGenerations: Collection<OperationGeneration>
 │   └── DeterministicSequenceCounters: Collection<SequenceCounter>
 ├── InitialCausalQueue: OrderedCollection<PendingCausalOperationRef>
@@ -190,6 +191,8 @@ StrictVersionedTypedPayload
 ├── PayloadSchemaVersion: VersionId
 └── PayloadBody: TypedPayload
 ~~~
+
+This is the proposed common strict envelope for mode-initialization payloads and typed domain-extension state. It gives the generic VersionedTypedPayload description one explicit field shape. The existing TerminalStateSnapshot.ModeOutcomeInputs field-name difference remains a separate consistency item.
 
 - PayloadType is a stable discriminator identifying the domain payload family.
 - PayloadSchemaVersion identifies the exact schema of the body.
