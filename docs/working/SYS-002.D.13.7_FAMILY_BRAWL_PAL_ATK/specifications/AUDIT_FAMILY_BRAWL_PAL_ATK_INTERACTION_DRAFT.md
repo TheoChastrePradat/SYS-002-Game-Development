@@ -2,7 +2,7 @@
 ## Audit of owner ATK inheritance, Family Brawl debuff eligibility and Pal snapshots
 
 **Audit ID:** FB-PAL-ATK-AUD-001  
-**Version:** 1.5  
+**Version:** 1.6  
 **Reference date:** 17 December 2026  
 **Target product scope:** SYS-002 V1 — Family Brawl  
 **Source-game scope:** Legend of Mushroom, with region/version qualifiers  
@@ -102,7 +102,7 @@ Application of the policy:
 - Specific first-party Global evidence takes precedence for claims about Global deployment when it becomes available.
 - Regional conflicts, version differences, mode scope and rollout uncertainty must remain explicit.
 
-**Decision boundary:** EVID-FB-001 approves source selection only. It does not establish Global/European parity and does not amend MOD-FB-001, MOD-FB-002, MOD-FB-003, FB-DEC-04 or FB-DEC-05. In particular, MOD-FB-002 remains authoritative until a separate mechanic-level amendment is explicitly approved.
+**Decision boundary:** EVID-FB-001 approves source selection only. It does not establish Global/European parity and does not itself amend any mechanic-level decision. MOD-FB-004 is the separate explicit owner-approved amendment to the narrow owner-ATK eligibility clauses in MOD-FB-002/003; all non-conflicting provisions remain authoritative.
 
 Decision record: [EVID-FB-001 — Asian official-source fallback policy](../decisions/DECISION_SYS-002.D.13.7_FAMILY_BRAWL_EVID-FB-001_ASIAN_OFFICIAL_SOURCE_FALLBACK_APPROVED.md).
 
@@ -118,14 +118,14 @@ The GDD v1.3.0, chapter 09, defines the Pal's base damage coefficient against th
 D_base = OwnerFinalATK × PalDamageCoefficient(Level)
 ```
 
-This establishes an owner-ATK dependency in the progression/combat model. It does not, by itself, settle whether the relevant value is the persistent out-of-combat final ATK, a mode-adjusted in-combat ATK, or a separately resolved combat snapshot.
+This establishes an owner-ATK dependency in the progression/combat model. D.7 also requires the Pal calculator to consume character snapshots rather than maintain an independent copy of owner ATK. The precise dependency binding is not defined in D.7 itself; D.13.5/D.13.6 provide the action-level snapshot timing constraints audited in [FB-PAL-ATK-AUD-002](AUDIT_OWNER_ATK_SNAPSHOT_CONTRACT_DRAFT.md).
 
 Reference:
 - `docs/GDD/SYS-002_REFERENTIEL_V1.3.0/chapitres/09_acolytes_modele_et_combat.md`, section 1.3, owner ATK and Pal damage coefficient.
 
 ### 3.2 Shared Modifier & Snapshot Engine
 
-D.13.5 establishes that an offensive snapshot captures the offensive values required by an action at its engagement boundary. The snapshot is immutable after creation. Later modifier changes may affect future resolutions, but must not retroactively change an already-created snapshot.
+D.13.5 establishes the action-level sequence: commit, install activation effects, calculate effective offensive statistics, create the immutable offensive snapshot, then schedule impacts. Later modifier changes may affect future resolutions, but must not retroactively change an already-created snapshot. When applied to a Pal action under D.13.6, this constrains the owner-ATK dependency to that Pal action's own engagement/snapshot boundary.
 
 Relevant contracts include:
 - `MOD-010`: offensive snapshot after activation effects, immutable afterwards;
@@ -167,7 +167,7 @@ The approved baseline records are available under `docs/working/SYS-002.D.13.7_C
 - The Family Brawl ATK group applies to eligible player-originated offensive actions whose actual `SourceActorId` is the participant's player character.
 - Pal-originated attacks and Pal combos are excluded from direct action-source eligibility.
 - The owner's ordinary effective ATK contributions feed the Pal damage formula.
-- The Family Brawl ATK group is excluded from the owner-ATK reference consumed by Pal damage calculations.
+- The original owner-reference exclusion was narrowly superseded by MOD-FB-004; the Family Brawl ATK group is now eligible in `PAL_OWNER_ATTACK_REFERENCE`.
 - Player and Pal offensive actions use their respective snapshot boundaries; snapshots remain immutable.
 
 **MOD-FB-003 — contextual stat resolution**
@@ -182,7 +182,7 @@ For `PAL_OWNER_ATTACK_REFERENCE`:
 - the statistic subject is the Pal's owner;
 - the actual action source is the Pal;
 - ordinary eligible owner ATK contributions remain eligible;
-- `FAMILY_BRAWL_ATTACK_DEBUFF` is explicitly ineligible;
+- `FAMILY_BRAWL_ATTACK_DEBUFF` is eligible under MOD-FB-004;
 - the exact representation of this context-specific owner-ATK dependency in the immutable Pal snapshot/reference remains an integration item, not an approved new snapshot field.
 
 **FB-DEC-04 / FB-DEC-05 — streak mechanism and calibration**
@@ -462,21 +462,38 @@ The source-game evidence provides the rationale for this choice: Japanese update
 
 MOD-FB-004 approves the functional owner-ATK eligibility rule for SYS-002. It does not establish current Global/European source-game parity and does not resolve the owner-ATK snapshot or cache boundary.
 
-## 7. Snapshot and temporal integration questions
+## 7. Owner ATK snapshot and temporal integration
 
-The owner-approved MOD-FB-004 resolves functional eligibility but deliberately does not choose the owner-ATK capture boundary. The source evidence does not settle the following engineering questions:
+The cross-document audit in [FB-PAL-ATK-AUD-002 — Owner ATK Snapshot Contract](AUDIT_OWNER_ATK_SNAPSHOT_CONTRACT_DRAFT.md) narrows the unresolved engineering boundary.
 
-1. Is the owner-ATK dependency read once when the combat instance is initialized, once when the Pal action is engaged, dynamically at impact, or at another defined boundary?
-2. If the owner receives an ATK buff/debuff during a duel, which subsequent Pal actions use the changed owner-ATK value?
-3. If a Pal action is already engaged but its impact is delayed, must it retain the owner-ATK value captured at engagement?
-4. Is the owner-ATK dependency embedded in the Pal's `OffensiveSnapshot`, referenced by immutable snapshot identity, or supplied as a separate versioned dependency?
-5. Does the current D.13.6 Pal snapshot include the owner-ATK dependency required by the chapter 09 damage formula, or is that dependency still underspecified?
-6. How do we guarantee that the approved `PAL_OWNER_ATTACK_REFERENCE` contribution is applied exactly once and never duplicated as a separate Pal-damage reduction?
-7. How do modifier cache keys and invalidation account for a changed owner-ATK eligibility context without mutating existing Pal snapshots?
+### 7.1 Capture timing constrained by existing contracts
 
-The 12 July 2024 Chinese official notice documents battle-start synchronization for four named Pal attributes but does not name ATK. The 22 November 2024 notice documents the owner-ATK dependency without stating when it is captured. Therefore, a battle-start snapshot for owner ATK must not be inferred from the four-attribute synchronization list.
+D.13.5 defines the generic offensive snapshot sequence: action commit, activation effects, effective offensive-stat resolution, snapshot creation, then impact scheduling.
 
-Resolving the owner-ATK dependency at each Pal action's engagement and including it in that action's immutable offensive snapshot remains one candidate integration model. MOD-FB-004 does not approve this timing or representation; it requires a separate snapshot/cache specification before implementation.
+D.13.6 applies that sequence to Pal actions:
+- `PAL_BASIC_ATTACK` captures its own Pal offensive snapshot after commit and before impact scheduling;
+- `PAL_COMBO_ATTACK` is a child action and captures its own snapshot at its own engagement;
+- impacts belonging to the same action consume that action's snapshot.
+
+Accordingly, the owner `final_attack` dependency used by Pal damage is resolved at each Pal action's engagement/snapshot boundary. A later owner-stat change affects future Pal actions, not an already-engaged action. A live owner-stat lookup at impact or a single combat-start value for every later Pal action would conflict with the existing snapshot contracts.
+
+### 7.2 Remaining representation and cache questions
+
+The current canonical snapshot schema does not explicitly identify the immutable owner-stat snapshot/revision supplying `final_attack` for a Pal action. D.7 requires the Pal calculator to consume character snapshots rather than maintain an independent owner-ATK copy; D.13.6 defines the Pal's own snapshot but not the binding to that owner-stat snapshot.
+
+The remaining questions are:
+1. Does the Character Stats Engine already expose a general immutable character `StatSnapshot` identity and retention lifecycle?
+2. Should the Pal `OffensiveSnapshot` reference that immutable owner-stat snapshot, or a generic immutable stat-dependency reference?
+3. Which revision identifies the owner-stat state and eligible modifier set, distinct from the Pal source actor's own stat revision?
+4. Does `SnapshotHash` include external immutable dependency identities/content, or must that be specified?
+5. What retention boundary keeps the referenced owner-stat snapshot available for delayed impacts and combat trace reproducibility?
+6. How are the MOD-FB-003 context dimensions included in cache identity and invalidation without mutating existing snapshots?
+
+### 7.3 Recommended direction
+
+The sub-audit recommends an immutable reference from the Pal `OffensiveSnapshot` to the exact context-resolved owner-stat snapshot/result, rather than a mutable owner lookup or persistent per-Pal copy of owner ATK. A candidate field name is `OwnerStatSnapshotId`; it is not approved.
+
+The referenced result must use `PAL_OWNER_ATTACK_REFERENCE` with the actual Pal source actor, its owner as stat subject/action owner, the exact Pal action kind and the owner-stat/modifier revisions current at engagement.
 
 ## 8. Owner arbitration — MOD-FB-004
 
@@ -579,7 +596,7 @@ The Japanese community guide is retained only as historical evidence that the in
 
 EVID-FB-001 remains the approved evidence-selection policy only. MOD-FB-004 is a separate explicit owner-approved mechanic decision that narrowly amends the owner-ATK eligibility provisions of MOD-FB-002 and MOD-FB-003. All non-conflicting provisions of those decisions remain authoritative; FB-DEC-04 and FB-DEC-05 are unchanged.
 
-The functional owner-ATK inheritance rule is approved. The owner-ATK snapshot timing, immutable representation and cache integration remain subject to a separate technical specification. Until those contracts are specified and approved:
+The functional owner-ATK inheritance rule is approved. Capture timing is constrained by the existing D.13.5/D.13.6 engagement snapshot contracts; the immutable owner-stat reference representation and cache integration remain subject to technical specification. Until those contracts are specified and approved:
 - `FAMILY_BRAWL_ATTACK_DEBUFF` is eligible in `PAL_OWNER_ATTACK_REFERENCE`, but remains excluded as a direct Pal-source modifier;
 - the same debuff must not be applied again to Pal coefficients, Pal-specific multipliers or a separate Pal-damage penalty;
 - Asian official source records remain the best available source-game reference when specific Global first-party evidence is unavailable, under EVID-FB-001;
@@ -656,7 +673,7 @@ The functional owner-ATK inheritance rule is approved. The owner-ATK snapshot ti
 21. **4399 official forum — `天空一声巨响，驭魂师闪亮登场！` (posted 12 July 2024):** states that companions synchronize the player's Skill DMG, Skill Crit Rate, Skill Crit DMG and Boss DMG attribute values at battle start. ATK is not among the named attributes; this does not prove the absence of a separate owner-ATK dependency.  
     https://bbs.4399.cn/thread-view-tid-45500549
 
-**Research status:** in-game source-attribution routes assessed as unavailable; China has first-party evidence for a Family Brawl-specific consecutive-win attribute debuff (26 January 2024), battle-start synchronization of four named Pal attributes (12 July 2024), owner-ATK linkage (22 November 2024) and removal of the debuff-caused companion-damage attenuation effective after 3 January 2025. The 26 January notice does not enumerate the attenuated attributes; the July sync list does not name ATK. Japan has a 9 March 2024 in-game hint screenshot reproduced by a player guide that explicitly shows Family Brawl ATK/DEF tiers, plus secondary 2025 update records for owner-ATK linkage and removal and an official App Store record corroborating removal. South Korea, Taiwan, Southeast Asia and Global have version chronology but no mechanic-level confirmation located in this pass. SYS-002 functional owner-ATK inheritance is approved by MOD-FB-004; current European source-game behavior, exact regional rollout dates, source-game calculation path and SYS-002 snapshot timing remain unresolved.  
+**Research status:** in-game source-attribution routes assessed as unavailable; China has first-party evidence for a Family Brawl-specific consecutive-win attribute debuff (26 January 2024), battle-start synchronization of four named Pal attributes (12 July 2024), owner-ATK linkage (22 November 2024) and removal of the debuff-caused companion-damage attenuation effective after 3 January 2025. The 26 January notice does not enumerate the attenuated attributes; the July sync list does not name ATK. Japan has a 9 March 2024 in-game hint screenshot reproduced by a player guide that explicitly shows Family Brawl ATK/DEF tiers, plus secondary 2025 update records for owner-ATK linkage and removal and an official App Store record corroborating removal. South Korea, Taiwan, Southeast Asia and Global have version chronology but no mechanic-level confirmation located in this pass. SYS-002 functional owner-ATK inheritance is approved by MOD-FB-004; D.13.5/D.13.6 constrain the SYS-002 capture timing to each Pal action's engagement boundary; current European source-game behavior, exact regional rollout dates, source-game calculation path, immutable owner-stat reference representation and cache integration remain unresolved.  
 **Evidence policy:** EVID-FB-001 approved.  
 **Mechanic-level owner decision:** MOD-FB-004 functional owner-ATK inheritance approved; snapshot/cache specification pending.  
 **Implementation:** `not_started`.  
