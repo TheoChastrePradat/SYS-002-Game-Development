@@ -317,7 +317,7 @@ ImmutableDependencyManifest
 
 The proposed rules are:
 
-1. Each entry identifies one required direct dependency. `DependencyKey` is unique within the containing artifact and identifies the dependency role/slot; entries are canonically ordered by that key.
+1. Each entry identifies one required direct dependency. `DependencyKey` is a stable identifier of the dependency role/slot, is unique within the containing artifact and is assigned deterministically by the containing artifact schema; entries are canonically ordered by its canonical byte representation.
 2. The manifest contains logical artifact identity and integrity metadata, not physical storage locators. A resolver may change a physical location only if it still returns content matching the exact declared identity, type, schema, canonicalization and hash.
 3. The manifest is part of the containing artifact's canonical payload and is covered by that artifact's `PayloadHash`. Its structural schema is covered by the containing artifact's `PayloadSchemaVersion`; no independent manifest version is proposed at this stage.
 4. Each dependency artifact carries its own manifest when it has further dependencies. The transitive closure is verified recursively; the root hash binds direct dependency hashes, and each child hash binds its own direct dependencies.
