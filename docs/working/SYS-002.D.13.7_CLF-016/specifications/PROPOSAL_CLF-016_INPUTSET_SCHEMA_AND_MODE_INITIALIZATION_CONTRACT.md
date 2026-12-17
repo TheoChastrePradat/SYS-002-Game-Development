@@ -8,7 +8,7 @@
 **Approval:** partial — CLF-016-IS-DEC-001 through IS-DEC-008 approved without reservation; remaining contract decisions pending  
 **Implementation:** not_started  
 **Tests:** not_executed  
-**Dependency:** CLF-016 InputSet audit 0.5; CP-AUD-002; SCHED-018; FB-DEC-07
+**Dependency:** CLF-016 InputSet audit 0.6; CP-AUD-002; SCHED-018; FB-DEC-07
 
 > This is a proposed logical data contract. It does not amend the canonical GDD v1.3.0, ratify CLF-016 globally, approve MOD-FB-005 or authorize implementation. All invariants and acceptance scenarios below remain proposals except the subsets explicitly approved in CLF-016-IS-DEC-001 through IS-DEC-008.
 
@@ -149,7 +149,7 @@ ModePolicyArtifactRef: ImmutableTypedPayloadReference
 
 This reference identifies the exact immutable artifact whose content defines the mode policy selected by `VersionEnvelope.ModePolicyId` and `VersionEnvelope.ModePolicyVersion`. It is a separate root from `ConfigurationSnapshotRef`; it is not nested inside the configuration snapshot's dependency manifest.
 
-Proposed constraints:
+Approved constraints:
 
 1. `PayloadId` identifies the exact immutable mode-policy artifact. It is not assumed to equal `ModePolicyId`; the former identifies the artifact instance, while the latter identifies the semantic policy family.
 2. `PayloadType` is a registered, stable discriminator for the mode-policy artifact family.
@@ -458,7 +458,7 @@ ImmutableDependencyManifest
         └── PayloadHash: HashDigest
 ~~~
 
-Proposed constraints:
+Approved constraints:
 
 1. Every entry identifies one required direct dependency. `DependencyKey` is a stable identifier of the dependency role/slot, is unique within the containing artifact, and is assigned deterministically by the containing artifact schema.
 2. Entries are ordered canonically by the canonical byte representation of `DependencyKey`; dictionary, filesystem, database or Unity iteration order is never authoritative. An artifact with no external dependencies carries an explicit empty collection.
@@ -504,7 +504,7 @@ This decision approves the logical no-dangling-reference invariant only. Numeric
 
 ## 9. Invariants and approval status
 
-| ID | Proposed invariant |
+| ID | Invariant (approval status in §9.1) |
 |---|---|
 | IS-INV-001 | Exactly one immutable InputSet is authoritative for one CombatId. |
 | IS-INV-002 | Repeating the same InputSet identity and canonical content is idempotent; conflicting content under the same identity is an integrity error. |
@@ -526,6 +526,16 @@ This decision approves the logical no-dangling-reference invariant only. Numeric
 | IS-INV-018 | ModePolicyArtifactRef resolves to one immutable artifact whose ModePolicyId / ModePolicyVersion exactly match VersionEnvelope and the authoritative daily/event scope. |
 | IS-INV-019 | Configuration and ModePolicy roots bind their required direct dependencies in canonical manifests; recursive closure is complete, acyclic and fully verified before admission/recovery. |
 | IS-INV-020 | No required immutable artifact or transitive dependency is deleted while any retained durable root/record references it; no dangling reference is permitted. |
+
+
+
+### 9.1 Owner approval status for IS-INV-018 to IS-INV-020
+
+- **IS-INV-018 — approved by IS-DEC-006:** the captured ModePolicyArtifactRef resolves to one immutable artifact whose ModePolicyId / ModePolicyVersion exactly match VersionEnvelope and the authoritative daily/event scope.
+- **IS-INV-019 — approved by IS-DEC-007:** configuration and ModePolicy roots bind required direct dependencies in canonical manifests; recursive closure is complete, acyclic and fully verified before admission/recovery.
+- **IS-INV-020 — approved by IS-DEC-008:** no required immutable artifact or transitive dependency is deleted while any retained durable root/record references it; no dangling reference is permitted.
+
+These approvals ratify only the stated invariants and decision scopes. The other proposed invariants remain pending owner review.
 
 ## 10. Proposed acceptance scenarios
 
@@ -610,12 +620,3 @@ These approvals cover only the explicit scopes of their decision records. IS-DEC
 **Implementation:** not_started  
 **Tests:** not_executed  
 **Canonical GDD v1.3.0:** unchanged
-
-
-### 9.1 Owner approval status for IS-INV-018 to IS-INV-020
-
-- **IS-INV-018 — approved by IS-DEC-006:** the captured ModePolicyArtifactRef resolves to one immutable artifact whose ModePolicyId / ModePolicyVersion exactly match VersionEnvelope and the authoritative daily/event scope.
-- **IS-INV-019 — approved by IS-DEC-007:** configuration and ModePolicy roots bind required direct dependencies in canonical manifests; recursive closure is complete, acyclic and fully verified before admission/recovery.
-- **IS-INV-020 — approved by IS-DEC-008:** no required immutable artifact or transitive dependency is deleted while any retained durable root/record references it; no dangling reference is permitted.
-
-These approvals ratify only the stated invariants and decision scopes. The other proposed invariants remain pending owner review.
