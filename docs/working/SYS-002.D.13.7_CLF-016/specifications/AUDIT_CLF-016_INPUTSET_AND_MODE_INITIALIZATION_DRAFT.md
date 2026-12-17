@@ -190,7 +190,7 @@ MOD-FB-005 currently types ParticipantRosterSnapshotRef as ImmutableInputReferen
 
 That type is defined specifically as the reference to an InputSet and contains InputSetId, InputSetHash, InputSetSchemaVersion and CommandStreamId. A roster snapshot is not a combat InputSet and must not inherit the command-stream identity.
 
-**Required correction:** use a separately defined immutable typed-payload/snapshot reference containing the roster snapshot identity, schema version, content hash and resolvable immutable payload reference. The exact type name is proposed separately; no new physical storage format is implied.
+**Required correction:** use a separately defined immutable typed-payload/snapshot reference containing the roster snapshot identity, payload type, schema version, canonicalization version, content hash and resolvable immutable payload reference. The exact type name is proposed separately; no new physical storage format is implied.
 
 ### 4.7 IS-AUD-007 — Typed-payload envelope consistency
 
