@@ -442,7 +442,7 @@ The following items remain for explicit owner review:
 ## 12. Traceability
 
 - GDD D.13.1.3: ScheduledOperation and initial scheduled work.
-- GDD D.13.1.6 / SCHED-013 to SCHED-018: keyed RNG, deterministic combat inputs and replay equivalence.
+- GDD D.13.3.7 / SCHED-013 to SCHED-018: keyed RNG, deterministic combat inputs and replay equivalence.
 - GDD D.13.3: scheduler input registries and CombatRandomContext.
 - CLF-016-R05: verified checkpoint restore or full replay from immutable inputs and exact command prefix.
 - CP-AUD-002: immutable genesis input reference.
