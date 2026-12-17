@@ -10,7 +10,7 @@
 **Tests:** not_executed  
 **Dependency:** CLF-016 InputSet audit 0.1; CP-AUD-002; SCHED-018; FB-DEC-07
 
-> This is a proposed logical data contract. It does not amend the canonical GDD v1.3.0, ratify CLF-016 globally, approve MOD-FB-005 or authorize implementation. All invariants and acceptance scenarios below are proposals until explicitly approved.
+> This is a proposed logical data contract. It does not amend the canonical GDD v1.3.0, ratify CLF-016 globally, approve MOD-FB-005 or authorize implementation. All invariants and acceptance scenarios below remain proposals except the subset explicitly approved in CLF-016-IS-DEC-001.
 
 ## 1. Objective
 
@@ -162,8 +162,6 @@ The initial-state collections reuse the logical state contracts already present 
 The initial scheduled-operation records use the existing D.13.1.3 ScheduledOperation shape. Their canonical order must follow the approved scheduler ordering contract. InitialSchedulerState contains scheduler cursors/counters, not a second copy of the scheduled-operation bodies. Its pending-operation references are a deterministic projection of InitialScheduledOperations, not a second collection of operation bodies.
 
 The actor/action/effect entries must be complete enough to reconstruct the scheduler's required CombatActorRegistry, CombatActionRegistry and CombatEffectRegistry. In particular, actor entries must preserve combat-scoped ActorId, actor kind, team, owner, source-definition identity, capabilities and initial state; action entries must preserve action identity, actor/owner binding, action kind, origin definition, state and targeting context; effect entries must preserve effect-instance identity, definition, source/owner/target binding, lifetime and tick state. Static definitions and profiles must resolve through the pinned immutable configuration artifact. The exact adapters to the D.13.1–D.13.6 records remain subject to coherence review; these fields are coverage requirements, not a new competing actor/action model.
-
-DeterministicSeed is proposed as an immutable opaque byte sequence. Its allowed length and interpretation are governed by the pinned RngAlgorithmVersion. Recovery reuses the exact seed and never generates a replacement.
 
 All collections, including actor/action/effect registries, initial operations, modifier contributions, snapshots and extension states, use their declared canonical ordering. An empty initial causal queue is represented as an explicit empty collection, not as an absent or inferred value.
 
@@ -470,14 +468,14 @@ The following items remain for explicit owner review:
 1. The exact generic initial-state substructure and whether any existing D.13.1–D.13.6 schema needs an explicit adapter rather than direct reuse.
 2. Whether the common typed-payload envelope uses PayloadBody everywhere; current TSS schema uses Payload.
 3. Whether a mode payload is optional-single with policy-declared presence, as proposed.
-4. The exact immutable configuration reference shape and retention guarantee.
+4. The exact immutable configuration reference shape, transitive dependency-closure manifest and retention guarantee; determine whether the pinned ModePolicy artifact is included in that closure or separately referenced.
 5. The GENESIS status mapping to PREPARING, followed by RUNNING at successful admission.
 6. The lifecycle/recording behavior for invalid inputs before RUNNING.
 7. The canonicalization specification and global integrity contract; this proposal names the versioned boundary but does not choose an algorithm.
 8. The exact initial command cursor rule if a command can be accepted before GENESIS.
 9. The exact initial scheduler phase/cursor and the command-stream cursor boundary at GENESIS, including whether commands may be accepted before execution begins.
 10. The exact command-stream header and per-command payload envelope, including how their schema and canonicalization versions are published and retained.
-11. Physical payload representation, command-stream storage and retention; deliberately not selected here.
+11. The integrity representation for the empty GENESIS RNG-ledger prefix.\n12. The policy for generating a new CombatSeed; the exact seed is captured in InputSet, but its generation policy is not selected here.\n13. Physical payload representation, command-stream storage and retention; deliberately not selected here.
 
 ## 12. Traceability
 
