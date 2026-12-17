@@ -6,6 +6,7 @@
 **Reference date:** 17 December 2026  
 **Target product scope:** SYS-002 V1 — Family Brawl  
 **Source-game scope:** Legend of Mushroom, with region/version qualifiers  
+**Current target client:** Android, Europe, version `3.0.103.12637` (owner-reported 17 December 2026)  
 **Audit status:** `under_audit`  
 **Owner approval:** `none`  
 **Implementation:** `not_started`  
@@ -46,6 +47,18 @@ Unless evidence makes them necessary to resolve the above questions, this audit 
 - target DEF, resistances, shields or damage-type resolution;
 - the Family Brawl streak thresholds already approved by FB-DEC-05;
 - the full Family Brawl lifecycle or scheduler.
+
+## 2.3 Current target client
+
+The owner reports that the currently installed European Android client is **version `3.0.103.12637`** (17 December 2026). The owner also reports that Asian releases are ahead of European releases.
+
+This is the target build for any current-client observation in this audit. It is an owner-reported app version; the exact build identifier and its Family Brawl/Pals behavior have not been independently corroborated by public release notes.
+
+Consequences for evidence handling:
+- Japanese 2025 observations remain historical, region-qualified evidence.
+- They must not be treated as proof of the behavior in European Android `3.0.103.12637`.
+- Any future Japanese-client evidence must retain its own region and version labels.
+- A conclusion about the target client requires direct observation on `3.0.103.12637`, or a reliable release note explicitly covering that build/region.
 
 ## 3. Authoritative SYS-002 baseline
 
@@ -202,6 +215,8 @@ ATK is not listed in that particular synchronization statement. This omission mu
 Source: [Theria Games — update/leak compilation](https://theriagames.com/legend-of-mushroom/guides/leaks).
 
 ### 4.6 Current Global/European applicability
+The target client for this work package is now identified as Android Europe `3.0.103.12637`, reported by the owner on 17 December 2026. This narrows the observational target but does not itself resolve the interaction. The regional version gap is a reason to keep Japanese source evidence separate, not a basis for inferring what the European build does.
+
 
 The evidence above is Japanese-client evidence from 2025. No reliable source located in this audit establishes that the same Pal owner-ATK interaction and debuff-removal behavior remains identical in the current Global/European client in December 2026.
 
