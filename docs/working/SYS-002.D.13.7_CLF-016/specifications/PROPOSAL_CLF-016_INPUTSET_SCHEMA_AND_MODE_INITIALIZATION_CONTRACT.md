@@ -404,7 +404,8 @@ The following items remain for explicit owner review:
 6. The lifecycle/recording behavior for invalid inputs before RUNNING.
 7. The canonicalization specification and global integrity contract; this proposal names the versioned boundary but does not choose an algorithm.
 8. The exact initial command cursor rule if a command can be accepted before GENESIS.
-9. Physical payload representation, command-stream storage and retention; deliberately not selected here.
+9. The exact initial scheduler phase/cursor and the command-stream cursor boundary at GENESIS, including whether commands may be accepted before execution begins.
+10. Physical payload representation, command-stream storage and retention; deliberately not selected here.
 
 ## 12. Traceability
 
