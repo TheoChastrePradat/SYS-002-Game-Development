@@ -2,15 +2,15 @@
 ## Proposal — Immutable InputSet Schema and Mode-Specific Initialization Contract
 
 **Proposal ID:** CLF-016-IS-PROP-001  
-**Version:** 0.21\
+**Version:** 0.22\
 **Date:** 18 December 2026  
 **Status:** proposed_for_owner_review  
-**Approval:** partial — CLF-016-IS-DEC-001 through IS-DEC-019 approved within their explicit scopes. Other contract decisions remain pending.\
+**Approval:** partial — CLF-016-IS-DEC-001 through IS-DEC-020 approved within their explicit scopes. Other contract decisions remain pending.\
 **Implementation:** not_started  
 **Tests:** not_executed  
-**Dependencies** include CLF-016 InputSet audit 0.21, CP-AUD-002, CP-AUD-005, SCHED-018 and FB-DEC-07.
+**Dependencies** include CLF-016 InputSet audit 0.22, CP-AUD-002, CP-AUD-005, SCHED-018 and FB-DEC-07.
 
-> This is a proposed logical data contract. It does not amend the canonical GDD v1.3.0, ratify CLF-016 globally, approve MOD-FB-005 or authorize implementation. All invariants and acceptance scenarios below remain proposals except the subsets explicitly approved in CLF-016-IS-DEC-001 through IS-DEC-019.
+> This is a proposed logical data contract. It does not amend the canonical GDD v1.3.0, ratify CLF-016 globally, approve MOD-FB-005 or authorize implementation. All invariants and acceptance scenarios below remain proposals except the subsets explicitly approved in CLF-016-IS-DEC-001 through IS-DEC-020.
 
 ## 1. Objective
 
@@ -413,13 +413,13 @@ IS-AUD-019 records the unresolved adapters. It grants no permission to seed prio
 - `PendingOperations` includes every pending ordinary operation in canonical order. `NextOperationId` identifies the first independent operation already due and selectable for that instant and phase, or is absent when there is none. No operation is consumed.
 - `CurrentReactionChainId` is absent. `InitialCausalQueue` and `CausalQueueSnapshot.PendingImmediateReactions` must both be explicit `[]`. These initial constraints do not clear later admitted work.
 
-The [queue comparison](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#72-bidirectional-check) still needs verifiable ordering and remaining producer-specific scopes. [The approval boundary](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#82-strict-pre-execution-genesis) leaves POST_COMMIT numbering, the command cursor and lifecycle status open.
+The [queue comparison](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#72-bidirectional-check) still needs verifiable ordering and remaining producer bindings. [The approval boundary](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#82-strict-pre-execution-genesis) leaves POST_COMMIT numbering, the command cursor and lifecycle status open.
 
 #### 7.2.3 Approved source rule for canonical order
 
 [IS-DEC-011](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-011_SCHEDULER_ORDER_KEY_SINGLE_SOURCE_APPROVED.md) approves [one declared source per ordering component](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#74-evidence-for-the-ordering-key) for each category of independent operation. Derive a component from immutable inputs and pinned rules when uniquely reproducible. Otherwise preserve the assigned value once with its logical owner and resolve it by scoped identity. Missing, ambiguous or conflicting evidence blocks verification of that restoration path. Never substitute another source on failure or infer the order from the queue being verified.
 
-The §3.1 record is unchanged. Carrier fields, additional ordinal scopes, event ordinal semantics and additional sequence namespaces require separate review.
+The §3.1 record is unchanged. Carrier fields, additional ordinal scopes, event ordinal semantics and remaining producer bindings require separate review.
 
 #### 7.2.4 Approved logical sources of the five indirect values
 
@@ -455,9 +455,13 @@ The direct `ScheduledTimeUs` and final `OperationId` remain on the existing body
 
 [IS-DEC-019](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-019_COMBAT_SEQUENCES_APPROVED.md) approves [the eight sequences and their combat scope](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#approved-namespace-inventory-and-allocation-scopes). Allocate deterministically and commit atomically with the associated durable state. Never reuse a committed identity. Restoration, a retry of an already committed transition or removal of obsolete work consumes no new value. An effect refresh preserves its instance ID. IS-DEC-018 governs which next values require storage.
 
-#### 7.2.12 Proposed additional identities and cycles
+#### 7.2.12 Approved additional identities and cycles
 
-[Matrix §7.7](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#proposed-additional-identities-and-local-cycles) proposes six combat-scoped identities and local sequences for Pal attack cycles and committed ticks. These scopes await owner review.
+[IS-DEC-020](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-020_RUNTIME_IDENTITIES_AND_LOCAL_CYCLES_APPROVED.md) approves [six combat identities and two local sequences](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#approved-additional-identities-and-local-cycles). Scope attack cycles by combat and Pal, and committed tick ordinals by combat, effect instance and channel. Rescheduling alone advances neither sequence. IS-DEC-018 still governs counter storage.
+
+#### 7.2.13 Proposed event ordinal projection
+
+[Matrix §7.7](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#proposed-interpretation-of-currentexecutionordinal) proposes deriving `CurrentExecutionOrdinal` from the verified journal position at the durable boundary. It is absent for `EMPTY` and equals `LastEventExecutionOrdinal` for `EVENT_PREFIX`. The next allocation, phase progress and commit sequence remain distinct. Owner review is pending.
 
 ### 7.3 Lifecycle status at GENESIS
 
@@ -651,7 +655,11 @@ IS-DEC-018 covers the common counter key, preservation and restoration in §7.2.
 
 ### 9.12 Scope of IS-DEC-019
 
-Section 7.2.11 is approved for the first eight sequences, combat scope and common allocation rules only. Additional scopes, physical adapters and precise algorithms remain open.
+IS-DEC-019 covers the first eight sequences and common allocation rules in §7.2.11.
+
+### 9.13 Scope of IS-DEC-020
+
+Section 7.2.12 is approved for the six identities and two local scopes only. The event ordinal projection, physical adapters and precise algorithms remain open.
 
 ## 10. Proposed acceptance scenarios
 
@@ -696,7 +704,7 @@ The following items remain for explicit owner review:
 5. The lifecycle/recording behavior for invalid inputs before RUNNING.
 6. The complete canonicalization specification and global integrity contract; the logical hash boundaries approved in IS-DEC-002 do not select a cryptographic algorithm.
 7. The exact initial command cursor rule if a command can be accepted before GENESIS.
-8. Review per-category priorities and additional allocation scopes separately. The initial values in §7.2.2 are settled. Later step numbering remains open.
+8. Review per-category priorities and event ordinal semantics separately. The initial values in §7.2.2 are settled. Later step numbering remains open.
 9. The exact command-stream header and per-command payload envelope, including how their schema and canonicalization versions are published and retained.
 10. Physical payload representation, command-stream storage and operational retention calibration; the logical no-dangling-reference guarantee is approved by IS-DEC-008, but its durations, tiers, replication and availability SLAs remain open.
 
@@ -736,6 +744,7 @@ The empty GENESIS RNG-ledger prefix integrity representation and the policy for 
 - [IS-DEC-017](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-017_GENERATION_SCOPES_APPROVED.md) covers active generation ownership and validation of replaceable deadlines.
 - [IS-DEC-018](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-018_DETERMINISTIC_COUNTERS_APPROVED.md) covers the common counter key, exact next value and restoration at the durable boundary.
 - [IS-DEC-019](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-019_COMBAT_SEQUENCES_APPROVED.md) covers the first eight combat-scoped sequences and their common allocation rules.
+- [IS-DEC-020](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-020_RUNTIME_IDENTITIES_AND_LOCAL_CYCLES_APPROVED.md) covers six combat identities, Pal attack cycles and committed tick ordinals.
 
 Each approval is limited to its decision record. The complete InputSet schema, MOD-FB-005, remaining mode-initialization rules and formal acceptance scenarios still require review.
 
@@ -755,6 +764,7 @@ Each approval is limited to its decision record. The complete InputSet schema, M
 - [IS-DEC-017](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-017_GENERATION_SCOPES_APPROVED.md) covers active generation ownership and validation of replaceable deadlines.
 - [IS-DEC-018](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-018_DETERMINISTIC_COUNTERS_APPROVED.md) covers the common counter key, exact next value and restoration at the durable boundary.
 - [IS-DEC-019](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-019_COMBAT_SEQUENCES_APPROVED.md) covers the first eight combat-scoped sequences and their common allocation rules.
+- [IS-DEC-020](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-020_RUNTIME_IDENTITIES_AND_LOCAL_CYCLES_APPROVED.md) covers six combat identities, Pal attack cycles and committed tick ordinals.
 - `decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-001_INPUTSET_IDENTITY_AND_VERSION_ENVELOPE_APPROVED.md`
 - `decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-002_CONFIGURATION_SNAPSHOT_REFERENCE_APPROVED.md`
 - `decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-003_COMBAT_RANDOM_CONTEXT_APPROVED.md`
@@ -762,7 +772,7 @@ Each approval is limited to its decision record. The complete InputSet schema, M
 - `decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-005_RNG_DECISION_KEY_IDENTITY_APPROVED.md`
 
 **Proposal status:** proposed_for_owner_review (partial owner approval)  
-**Approval:** partial — CLF-016-IS-DEC-001 through IS-DEC-019 approved within their explicit scopes. Other contract decisions remain pending.\
+**Approval:** partial — CLF-016-IS-DEC-001 through IS-DEC-020 approved within their explicit scopes. Other contract decisions remain pending.\
 **Implementation:** not_started  
 **Tests:** not_executed  
 **Canonical GDD v1.3.0:** unchanged
