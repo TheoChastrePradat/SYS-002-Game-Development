@@ -2,10 +2,10 @@
 ## Audit 05 — Immutable InputSet and Mode-Specific Initialization Payloads
 
 **Audit ID:** CLF-016-IS-AUD-001  
-**Audit version:** 0.15\
+**Audit version:** 0.16\
 **Reference date:** 18 December 2026  
 **Status:** under_audit  
-**Owner approval:** partial — CLF-016-IS-DEC-001 through IS-DEC-013 approved within their explicit scopes. The remaining InputSet decisions are pending.\
+**Owner approval:** partial — CLF-016-IS-DEC-001 through IS-DEC-014 approved within their explicit scopes. The remaining InputSet decisions are pending.\
 **Implementation:** not_started  
 **Tests:** not_executed  
 **Working branch:** docs/clf-016-recovery-drafts-2026-12-16
@@ -120,7 +120,7 @@ MOD-FB-005 proposes a typed ModeInitializationInputs wrapper inside the InputSet
 | IS-AUD-010 | Medium | The initial RNG seed and decision-ledger identity are not represented in a complete InputSet schema. | open |
 | IS-AUD-011 | Medium | The command-stream envelope, per-command payload schema and command-hash canonicalization versions are not explicitly pinned. | open |
 | IS-AUD-019 | High | Field-level GENESIS state adapters have unbound inputs and reference roles. See §4.19. | open |
-| IS-AUD-020 | High | Phase vocabulary, strict GENESIS and the single-source rule approved. Five logical sources and absent-rank comparison approved. See §4.20. | partially resolved |
+| IS-AUD-020 | High | Phase vocabulary, strict GENESIS and the single-source rule approved. Five logical sources and absent-rank comparison approved. Seven role mappings approved. See §4.20. | partially resolved |
 
 ### 4.1 IS-AUD-001 — Missing InputSet schema
 
@@ -380,9 +380,11 @@ The [Scheduler review](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#7-schedul
 
 **[IS-DEC-012](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-012_SCHEDULER_ORDER_KEY_SOURCES_APPROVED.md) · [Approved sources, matrix §7.5](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#75-sources-for-the-five-indirect-values).** Derive `PhasePriority` and `ActionPriority` from the pinned ordering policy. Bind `RootActionSequence`, `ActorSortKey` and `OperationOrdinal` to the scoped root action, actor and operation respectively, keeping only non-reproducible assignments. The D.13.1.3 body lacks an explicit ordinal. Adding it only to the checkpoint would leave the initial sort unverifiable.
 
-**[IS-DEC-013](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-013_ABSENT_RANK_ORDER_APPROVED.md).** For root and actor ranks separately, compare present values normally, place present before legitimately inapplicable on a tied prefix and continue if both are inapplicable. A missing required rank fails validation. The [seven role mappings](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#proposed-roles-by-operation-kind) and §7.7 remain proposals.
+**[IS-DEC-013](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-013_ABSENT_RANK_ORDER_APPROVED.md).** For root and actor ranks separately, compare present values normally, place present before legitimately inapplicable on a tied prefix and continue if both are inapplicable. A missing required rank fails validation.
 
-**Still open.** Review the category roles and the required adapters. The [GENESIS comparison](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#9-remaining-genesis-equality-checks) flags the wording of CP-INV-007 and R05 separately. Later cursor numbering, command admission, empty ledger proof and lifecycle status remain open. No runtime record pair was supplied for instance-level verification.
+**[IS-DEC-014](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-014_OPERATION_ORDERING_ROLES_APPROVED.md).** The [seven role mappings](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#approved-roles-by-operation-kind) select the actor and root for independent ordering. An autonomous operation requires explicit evidence. The absence of required provenance cannot justify a missing rank.
+
+**Still open.** Review the proposed time origin and the required adapters. The [GENESIS comparison](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#9-remaining-genesis-equality-checks) flags the wording of CP-INV-007 and R05 separately. Later cursor numbering, command admission, empty ledger proof and lifecycle status remain open. No runtime record pair was supplied for instance-level verification.
 
 ## 5. Recommended architecture
 
@@ -392,7 +394,7 @@ The recommended logical schema and cross-record invariants are recorded in:
 
 **PROPOSAL_CLF-016_INPUTSET_SCHEMA_AND_MODE_INITIALIZATION_CONTRACT.md**
 
-IS-DEC-001 through IS-DEC-013 approve only their explicit scopes. The remaining InputSet contract stays non-normative.
+IS-DEC-001 through IS-DEC-014 approve only their explicit scopes. The remaining InputSet contract stays non-normative.
 
 ## 6. Family Brawl integration boundary
 
@@ -427,6 +429,7 @@ The owner has approved the following decision records without reservation:
 - [IS-DEC-011](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-011_SCHEDULER_ORDER_KEY_SINGLE_SOURCE_APPROVED.md) covers one declared source per ordering component and category, independent of stored queue order.
 - [IS-DEC-012](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-012_SCHEDULER_ORDER_KEY_SOURCES_APPROVED.md) records the five logical sources for independent ordering.
 - [IS-DEC-013](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-013_ABSENT_RANK_ORDER_APPROVED.md) covers comparison of present and inapplicable ranks only.
+- [IS-DEC-014](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-014_OPERATION_ORDERING_ROLES_APPROVED.md) covers actor and root roles for the seven independent operation kinds.
 
 The following decisions remain pending before the complete proposed InputSet schema can become normative:
 
@@ -438,7 +441,7 @@ The following decisions remain pending before the complete proposed InputSet sch
 6. Approve or amend the common typed-payload body field naming.
 7. Approve the command-stream schema-version boundary: immutable stream-envelope version plus explicit per-command payload type/schema version.
 8. Approve the exact initial command cursor rule if a command can be accepted before GENESIS.
-9. Review [the seven role mappings](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#proposed-roles-by-operation-kind). Review time origin, references, generations and deterministic counters separately.
+9. Review [the immutable time origin](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#proposed-source-of-the-combat-time-origin). Review references, generations and deterministic counters separately.
 10. Approve the exact command-stream header and per-command payload envelope, including how schema and canonicalization versions are published and retained.
 
 The empty GENESIS RNG-ledger prefix integrity representation and the new CombatSeed generation policy remain explicit open sub-decisions under IS-DEC-003/004; they are not implicit defaults. Operational retention durations, archival tiers, replication, availability SLAs and recovery objectives also remain open and must not weaken IS-DEC-008.
@@ -473,7 +476,7 @@ This audit does not:
 | ConfigurationSnapshotRef and RNG context/ledger/key subsets | approved by CLF-016-IS-DEC-002 to IS-DEC-005 |
 | ModePolicyArtifactRef, dependency manifest and no-dangling artifact retention | approved by CLF-016-IS-DEC-006 through IS-DEC-008 within their explicit scopes |
 | IS-AUD-019 | field matrix drafted, adapters open for owner review |
-| IS-AUD-020 | partially resolved by IS-DEC-010 to IS-DEC-013. Role selection and supporting bindings remain open. |
+| IS-AUD-020 | partially resolved by IS-DEC-010 to IS-DEC-014. Time origin and supporting bindings remain open. |
 | Remaining proposed InputSet contract | draft; owner review pending |
 | MOD-FB-005 | proposed; not approved |
 | Implementation | not_started |
@@ -482,9 +485,9 @@ This audit does not:
 | Branch main | unchanged |
 
 
-## 10. Owner decision integration — IS-DEC-006 to IS-DEC-013
+## 10. Owner decision integration — IS-DEC-006 to IS-DEC-014
 
-The owner approved IS-DEC-006 to IS-DEC-008 on 17 December 2026 and IS-DEC-009 through IS-DEC-013 on 18 December 2026. Each approval is limited to its record.
+The owner approved IS-DEC-006 to IS-DEC-008 on 17 December 2026 and IS-DEC-009 through IS-DEC-014 on 18 December 2026. Each approval is limited to its record.
 
 - **IS-DEC-006 — ModePolicyArtifactRef:** mandatory independent immutable root; exact semantic policy pair resolved through Model A, an immutable version-locked catalog with one non-repointable artifact reference per exact pair. The InputSet captures the reference; recovery does not consult the current catalog. MOD-FB-004 is not amended.
 - **IS-DEC-007 — ImmutableDependencyManifest:** embedded ordered direct-dependency manifest; canonical ordering by DependencyKey; parent hash covers the manifest; recursive closure is acyclic and complete; missing, mutable, unsupported or mismatched dependencies fail closed. No physical encoding or cryptographic algorithm is selected.
@@ -494,6 +497,7 @@ The owner approved IS-DEC-006 to IS-DEC-008 on 17 December 2026 and IS-DEC-009 t
 - **IS-DEC-011 — Scheduler ordering.** Only the single-source rule in §4.20 is approved. Physical adapters remain open.
 - **IS-DEC-012 — Five logical sources.** The two priorities derive from policy. The root, actor and operation own their respective ranks.
 - [IS-DEC-013](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-013_ABSENT_RANK_ORDER_APPROVED.md) covers comparison of present and inapplicable ranks only.
+- [IS-DEC-014](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-014_OPERATION_ORDERING_ROLES_APPROVED.md) covers actor and root roles for the seven independent operation kinds.
 
 These approvals close IS-AUD-015, IS-AUD-016, IS-AUD-017 and IS-AUD-018 within their explicit scopes. They do not ratify the complete InputSet schema, MOD-FB-005, the command-stream contract, the full CLF-016 clauses, implementation or tests.
 
@@ -507,6 +511,7 @@ Decision records:
 - [IS-DEC-011 — One source per Scheduler ordering component](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-011_SCHEDULER_ORDER_KEY_SINGLE_SOURCE_APPROVED.md)
 - [IS-DEC-012](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-012_SCHEDULER_ORDER_KEY_SOURCES_APPROVED.md) records the five logical sources for independent ordering.
 - [IS-DEC-013](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-013_ABSENT_RANK_ORDER_APPROVED.md) covers comparison of present and inapplicable ranks only.
+- [IS-DEC-014](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-014_OPERATION_ORDERING_ROLES_APPROVED.md) covers actor and root roles for the seven independent operation kinds.
 
 **Implementation:** not_started  
 **Tests:** not_executed  
