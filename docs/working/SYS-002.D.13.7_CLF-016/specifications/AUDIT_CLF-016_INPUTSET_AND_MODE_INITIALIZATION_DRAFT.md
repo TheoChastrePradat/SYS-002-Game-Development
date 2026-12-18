@@ -2,7 +2,7 @@
 ## Audit 05 — Immutable InputSet and Mode-Specific Initialization Payloads
 
 **Audit ID:** CLF-016-IS-AUD-001  
-**Audit version:** 0.12\
+**Audit version:** 0.13\
 **Reference date:** 18 December 2026  
 **Status:** under_audit  
 **Owner approval:** partial — CLF-016-IS-DEC-001 through IS-DEC-011 approved within their explicit scopes. The remaining InputSet decisions are pending.\
@@ -120,7 +120,7 @@ MOD-FB-005 proposes a typed ModeInitializationInputs wrapper inside the InputSet
 | IS-AUD-010 | Medium | The initial RNG seed and decision-ledger identity are not represented in a complete InputSet schema. | open |
 | IS-AUD-011 | Medium | The command-stream envelope, per-command payload schema and command-hash canonicalization versions are not explicitly pinned. | open |
 | IS-AUD-019 | High | Field-level GENESIS state adapters have unbound inputs and reference roles. See §4.19. | open |
-| IS-AUD-020 | High | Phase vocabulary, strict GENESIS and the single-source rule approved. Concrete bindings remain open. See §4.20. | partially resolved |
+| IS-AUD-020 | High | Phase vocabulary, strict GENESIS and the single-source rule approved. Five source choices proposed for review. See §4.20. | partially resolved |
 
 ### 4.1 IS-AUD-001 — Missing InputSet schema
 
@@ -378,7 +378,11 @@ The [Scheduler review](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#7-schedul
 
 **[IS-DEC-011](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-011_SCHEDULER_ORDER_KEY_SINGLE_SOURCE_APPROVED.md) · [matrix §7.4](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#74-evidence-for-the-ordering-key).** Each operation category declares one verifiable source per component of the independent ordering key. Derive values uniquely fixed by immutable inputs and pinned rules. Retain each other assignment once with its logical owner and resolve it by scoped identity. Missing, ambiguous or contradictory evidence invalidates that verification. No source substitution is allowed on restore.
 
-**Still open.** Verify the five indirect ordering dimensions, origin source, generation and counter scopes and reference adapters. The [GENESIS comparison](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#9-remaining-genesis-equality-checks) flags the wording of CP-INV-007 and R05 separately. Later cursor numbering, command admission, empty ledger proof and lifecycle status remain open. No runtime record pair was supplied for instance-level verification.
+**[Proposed sources, matrix §7.5](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#75-proposed-sources-for-the-five-indirect-values).** Derive `PhasePriority` and `ActionPriority` from the pinned ordering policy. Bind `RootActionSequence`, `ActorSortKey` and `OperationOrdinal` to the scoped root action, actor and operation respectively, keeping only non-reproducible assignments. The D.13.1.3 body lacks an explicit ordinal. Adding it only to the checkpoint would leave the initial sort unverifiable.
+
+**Separate issues.** Matrix §7.6 traces all seven operation kinds and shows how skipping a missing root in mixed comparisons can create a cycle. Section 7.7 proposes clock, reference, generation and counter bindings. Neither section is included in the §7.5 arbitration.
+
+**Still open.** Review the proposed sources and the required adapters. The [GENESIS comparison](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#9-remaining-genesis-equality-checks) flags the wording of CP-INV-007 and R05 separately. Later cursor numbering, command admission, empty ledger proof and lifecycle status remain open. No runtime record pair was supplied for instance-level verification.
 
 ## 5. Recommended architecture
 
@@ -432,7 +436,7 @@ The following decisions remain pending before the complete proposed InputSet sch
 6. Approve or amend the common typed-payload body field naming.
 7. Approve the command-stream schema-version boundary: immutable stream-envelope version plus explicit per-command payload type/schema version.
 8. Approve the exact initial command cursor rule if a command can be accepted before GENESIS.
-9. Specify the concrete ordering bindings under IS-DEC-011, then the time origin, references, generations and deterministic counters under IS-AUD-020. Keep later step allocation separate.
+9. Review the five sources in [matrix §7.5](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#75-proposed-sources-for-the-five-indirect-values) under IS-DEC-011. Review role selection, missing roles, time origin, references, generations and deterministic counters separately. Keep later step allocation open.
 10. Approve the exact command-stream header and per-command payload envelope, including how schema and canonicalization versions are published and retained.
 
 The empty GENESIS RNG-ledger prefix integrity representation and the new CombatSeed generation policy remain explicit open sub-decisions under IS-DEC-003/004; they are not implicit defaults. Operational retention durations, archival tiers, replication, availability SLAs and recovery objectives also remain open and must not weaken IS-DEC-008.
@@ -467,7 +471,7 @@ This audit does not:
 | ConfigurationSnapshotRef and RNG context/ledger/key subsets | approved by CLF-016-IS-DEC-002 to IS-DEC-005 |
 | ModePolicyArtifactRef, dependency manifest and no-dangling artifact retention | approved by CLF-016-IS-DEC-006 through IS-DEC-008 within their explicit scopes |
 | IS-AUD-019 | field matrix drafted, adapters open for owner review |
-| IS-AUD-020 | partially resolved by IS-DEC-010 and IS-DEC-011. The concrete bindings in §4.20 remain open. |
+| IS-AUD-020 | partially resolved by IS-DEC-010 and IS-DEC-011. The five source choices in §4.20 await review. |
 | Remaining proposed InputSet contract | draft; owner review pending |
 | MOD-FB-005 | proposed; not approved |
 | Implementation | not_started |

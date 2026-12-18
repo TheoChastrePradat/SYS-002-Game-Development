@@ -2,13 +2,13 @@
 ## Proposal — Immutable InputSet Schema and Mode-Specific Initialization Contract
 
 **Proposal ID:** CLF-016-IS-PROP-001  
-**Version:** 0.12\
+**Version:** 0.13\
 **Date:** 18 December 2026  
 **Status:** proposed_for_owner_review  
 **Approval:** partial — CLF-016-IS-DEC-001 through IS-DEC-011 approved within their explicit scopes. Other contract decisions remain pending.\
 **Implementation:** not_started  
 **Tests:** not_executed  
-**Dependencies** include CLF-016 InputSet audit 0.12, CP-AUD-002, CP-AUD-005, SCHED-018 and FB-DEC-07.
+**Dependencies** include CLF-016 InputSet audit 0.13, CP-AUD-002, CP-AUD-005, SCHED-018 and FB-DEC-07.
 
 > This is a proposed logical data contract. It does not amend the canonical GDD v1.3.0, ratify CLF-016 globally, approve MOD-FB-005 or authorize implementation. All invariants and acceptance scenarios below remain proposals except the subsets explicitly approved in CLF-016-IS-DEC-001 through IS-DEC-011.
 
@@ -421,6 +421,12 @@ The [queue comparison](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#72-bidire
 
 The §3.1 record is unchanged. Carrier fields, actorless or rootless comparisons, ordinal scopes, generation owners, clock bindings and counter schemas require separate review.
 
+#### 7.2.4 Proposed binding of the five indirect values
+
+The [five source choices](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#75-proposed-sources-for-the-five-indirect-values) are pending owner review. Derive `PhasePriority` and `ActionPriority` using `VersionEnvelope.EventOrderingPolicyVersion` and the verified category, context and relevant frozen definition. Within `CombatId`, bind `RootActionSequence` to `RootActionId`, `ActorSortKey` to the designated `ActorId` and `OperationOrdinal` to `OperationId` before sorting. Under §7.2.3, keep only necessary assignments with their respective logical owners. Resolve them before validating either queue or its cursor.
+
+The direct `ScheduledTimeUs` and final `OperationId` remain on the existing body. No new fields are added to §3.1 here. [Category and missing-role rules](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#76-operation-categories-and-missing-roles) and [clock, reference, generation and counter bindings](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#77-clock-references-generations-and-counters) need separate decisions.
+
 ### 7.3 Lifecycle status at GENESIS
 
 The proposal recommends that the GENESIS checkpoint capture CombatLifecycleStatus = PREPARING, because it is durable before the first-combat admission boundary and before execution begins.
@@ -581,7 +587,7 @@ Section 7.2.2 is approved for the three phase states and the initial Scheduler p
 
 ### 9.4 Scope of IS-DEC-011
 
-Section 7.2.3 settles only the single-source principle. The examples, field bindings and comparison choices remain proposals. IS-INV-021 retains its existing scope under IS-DEC-009. The complete IS-INV-012 projection is still under review.
+Section 7.2.3 settles only the single-source principle. Section 7.2.4, the examples and comparison choices remain proposals. IS-INV-021 retains its existing scope under IS-DEC-009. The complete IS-INV-012 projection is still under review.
 
 ## 10. Proposed acceptance scenarios
 
@@ -626,7 +632,7 @@ The following items remain for explicit owner review:
 5. The lifecycle/recording behavior for invalid inputs before RUNNING.
 6. The complete canonicalization specification and global integrity contract; the logical hash boundaries approved in IS-DEC-002 do not select a cryptographic algorithm.
 7. The exact initial command cursor rule if a command can be accepted before GENESIS.
-8. Concrete bindings for the five indirect order-key values under §7.2.3, the combat time origin, reference types, generations and deterministic counters. The initial values in §7.2.2 are settled. Later step numbering remains open.
+8. The five logical sources in §7.2.4. Review per-category roles and priorities, missing-role comparisons, the combat time origin, reference types, generations and deterministic counters separately. The initial values in §7.2.2 are settled. Later step numbering remains open.
 9. The exact command-stream header and per-command payload envelope, including how their schema and canonicalization versions are published and retained.
 10. Physical payload representation, command-stream storage and operational retention calibration; the logical no-dangling-reference guarantee is approved by IS-DEC-008, but its durations, tiers, replication and availability SLAs remain open.
 
