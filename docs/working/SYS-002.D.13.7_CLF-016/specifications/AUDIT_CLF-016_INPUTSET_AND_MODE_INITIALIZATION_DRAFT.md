@@ -2,10 +2,10 @@
 ## Audit 05 — Immutable InputSet and Mode-Specific Initialization Payloads
 
 **Audit ID:** CLF-016-IS-AUD-001  
-**Audit version:** 0.22\
+**Audit version:** 0.23\
 **Reference date:** 18 December 2026  
 **Status:** under_audit  
-**Owner approval:** partial — CLF-016-IS-DEC-001 through IS-DEC-020 approved within their explicit scopes. The remaining InputSet decisions are pending.\
+**Owner approval:** partial — CLF-016-IS-DEC-001 through IS-DEC-021 approved within their explicit scopes. The remaining InputSet decisions are pending.\
 **Implementation:** not_started  
 **Tests:** not_executed  
 **Working branch:** docs/clf-016-recovery-drafts-2026-12-16
@@ -120,7 +120,7 @@ MOD-FB-005 proposes a typed ModeInitializationInputs wrapper inside the InputSet
 | IS-AUD-010 | Medium | The initial RNG seed and decision-ledger identity are not represented in a complete InputSet schema. | open |
 | IS-AUD-011 | Medium | The command-stream envelope, per-command payload schema and command-hash canonicalization versions are not explicitly pinned. | open |
 | IS-AUD-019 | High | Field-level GENESIS state adapters have unbound inputs and reference roles. See §4.19. | open |
-| IS-AUD-020 | High | Phase states, GENESIS, ordering sources and roles, clock, references, generations, counter structure and sequence scopes through IS-DEC-020 approved in scope. See §4.20. | partially resolved |
+| IS-AUD-020 | High | Phase states, GENESIS, ordering sources and roles, clock, references, generations, counter structure, sequence scopes and event ordinal through IS-DEC-021 approved in scope. See §4.20. | partially resolved |
 
 ### 4.1 IS-AUD-001 — Missing InputSet schema
 
@@ -372,7 +372,7 @@ The [field matrix](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md) maps the ele
 
 ### 4.20 IS-AUD-020 — Scheduler ordering and initial phase evidence
 
-The [Scheduler review](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#7-scheduler-projection-and-queue-closure) specifies the forward and inverse checks for IS-INV-021 and CP-INV-020. Each reference needs exactly one matching operation body. Each pending body must belong to exactly one correct queue. Verify order independently. Of the seven fields of the independent ordering key, only `ScheduledTimeUs` and `OperationId` occur directly on `ScheduledOperation`. IS-DEC-011 through IS-DEC-020 govern the other five dimensions. Remaining producer contracts and later causal admission order still need explicit bindings.
+The [Scheduler review](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#7-scheduler-projection-and-queue-closure) specifies the forward and inverse checks for IS-INV-021 and CP-INV-020. Each reference needs exactly one matching operation body. Each pending body must belong to exactly one correct queue. Verify order independently. Of the seven fields of the independent ordering key, only `ScheduledTimeUs` and `OperationId` occur directly on `ScheduledOperation`. IS-DEC-011 through IS-DEC-021 govern the other five dimensions. Remaining producer contracts and later causal admission order still need explicit bindings.
 
 **Approved subset.** [IS-DEC-010](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-010_SCHEDULER_PHASE_STATES_AND_GENESIS_CURSOR_APPROVED.md) aligns CP audit §5 and data-schema §3.2 with CP-AUD-005. The cursor distinguishes `NOT_STARTED`, `IN_PROGRESS` and `CLOSED`. The [approved GENESIS values](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#82-strict-pre-execution-genesis) place the Scheduler at the combat origin in phase 0 `EXPIRE_EFFECTS`, `NOT_STARTED`, with zero completed steps, no active chain and an explicit empty causal queue. Retain all ordinary pending references. `NextOperationId` points to the first independent operation due and selectable for that phase and instant in canonical order, or is absent. No automatic migration of `OPEN` is approved.
 
@@ -396,7 +396,9 @@ The [Scheduler review](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#7-schedul
 
 **[IS-DEC-020](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-020_RUNTIME_IDENTITIES_AND_LOCAL_CYCLES_APPROVED.md).** The [additional identities and local cycles](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#approved-additional-identities-and-local-cycles) preserve six combat identities and separate Pal and tick progress from deadline generations. No new counter is implied where reconstruction is exact.
 
-**Still open.** Review [the clock projection of the event ordinal](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#proposed-interpretation-of-currentexecutionordinal) and the required adapters. The [GENESIS comparison](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#9-remaining-genesis-equality-checks) flags the wording of CP-INV-007 and R05 separately. Later cursor numbering, command admission, empty ledger proof and lifecycle status remain open. No runtime record pair was supplied for instance-level verification.
+**[IS-DEC-021](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-021_CURRENT_EXECUTION_ORDINAL_APPROVED.md).** The [clock ordinal](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#approved-interpretation-of-currentexecutionordinal) follows the verified journal prefix, including absence for an empty journal after a technical commit. No next allocation is inferred.
+
+**Still open.** Review [the action commit ordinal](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#proposed-action-commit-ordinal) and the required adapters. The [GENESIS comparison](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#9-remaining-genesis-equality-checks) flags the wording of CP-INV-007 and R05 separately. Later cursor numbering, command admission, empty ledger proof and lifecycle status remain open. No runtime record pair was supplied for instance-level verification.
 
 ## 5. Recommended architecture
 
@@ -406,7 +408,7 @@ The recommended logical schema and cross-record invariants are recorded in:
 
 **PROPOSAL_CLF-016_INPUTSET_SCHEMA_AND_MODE_INITIALIZATION_CONTRACT.md**
 
-IS-DEC-001 through IS-DEC-020 approve only their explicit scopes. The remaining InputSet contract stays non-normative.
+IS-DEC-001 through IS-DEC-021 approve only their explicit scopes. The remaining InputSet contract stays non-normative.
 
 ## 6. Family Brawl integration boundary
 
@@ -448,6 +450,7 @@ The owner has approved the following decision records without reservation:
 - [IS-DEC-018](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-018_DETERMINISTIC_COUNTERS_APPROVED.md) covers the common counter key, exact next value and restoration at the durable boundary.
 - [IS-DEC-019](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-019_COMBAT_SEQUENCES_APPROVED.md) covers the first eight combat-scoped sequences and their common allocation rules.
 - [IS-DEC-020](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-020_RUNTIME_IDENTITIES_AND_LOCAL_CYCLES_APPROVED.md) covers six combat identities, Pal attack cycles and committed tick ordinals.
+- [IS-DEC-021](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-021_CURRENT_EXECUTION_ORDINAL_APPROVED.md) binds the clock ordinal to the last committed domain event, absent for an empty journal.
 
 The following decisions remain pending before the complete proposed InputSet schema can become normative:
 
@@ -459,7 +462,7 @@ The following decisions remain pending before the complete proposed InputSet sch
 6. Approve or amend the common typed-payload body field naming.
 7. Approve the command-stream schema-version boundary: immutable stream-envelope version plus explicit per-command payload type/schema version.
 8. Approve the exact initial command cursor rule if a command can be accepted before GENESIS.
-9. Review [the clock projection](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#proposed-interpretation-of-currentexecutionordinal) before the action commit ordinal, other producers and allocator mechanics.
+9. Review [the action commit ordinal](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#proposed-action-commit-ordinal) before remaining producers and allocator mechanics.
 10. Approve the exact command-stream header and per-command payload envelope, including how schema and canonicalization versions are published and retained.
 
 The empty GENESIS RNG-ledger prefix integrity representation and the new CombatSeed generation policy remain explicit open sub-decisions under IS-DEC-003/004; they are not implicit defaults. Operational retention durations, archival tiers, replication, availability SLAs and recovery objectives also remain open and must not weaken IS-DEC-008.
@@ -494,7 +497,7 @@ This audit does not:
 | ConfigurationSnapshotRef and RNG context/ledger/key subsets | approved by CLF-016-IS-DEC-002 to IS-DEC-005 |
 | ModePolicyArtifactRef, dependency manifest and no-dangling artifact retention | approved by CLF-016-IS-DEC-006 through IS-DEC-008 within their explicit scopes |
 | IS-AUD-019 | field matrix drafted, adapters open for owner review |
-| IS-AUD-020 | partially resolved by IS-DEC-010 to IS-DEC-020. Event ordinal semantics and precise allocator mechanics remain open. |
+| IS-AUD-020 | partially resolved by IS-DEC-010 to IS-DEC-021. The action commit ordinal and allocator mechanics remain open. |
 | Remaining proposed InputSet contract | draft; owner review pending |
 | MOD-FB-005 | proposed; not approved |
 | Implementation | not_started |
@@ -503,9 +506,9 @@ This audit does not:
 | Branch main | unchanged |
 
 
-## 10. Owner decision integration — IS-DEC-006 to IS-DEC-020
+## 10. Owner decision integration — IS-DEC-006 to IS-DEC-021
 
-The owner approved IS-DEC-006 to IS-DEC-008 on 17 December 2026 and IS-DEC-009 through IS-DEC-020 on 18 December 2026. Each approval is limited to its record.
+The owner approved IS-DEC-006 to IS-DEC-008 on 17 December 2026 and IS-DEC-009 through IS-DEC-021 on 18 December 2026. Each approval is limited to its record.
 
 - **IS-DEC-006 — ModePolicyArtifactRef:** mandatory independent immutable root; exact semantic policy pair resolved through Model A, an immutable version-locked catalog with one non-repointable artifact reference per exact pair. The InputSet captures the reference; recovery does not consult the current catalog. MOD-FB-004 is not amended.
 - **IS-DEC-007 — ImmutableDependencyManifest:** embedded ordered direct-dependency manifest; canonical ordering by DependencyKey; parent hash covers the manifest; recursive closure is acyclic and complete; missing, mutable, unsupported or mismatched dependencies fail closed. No physical encoding or cryptographic algorithm is selected.
@@ -522,6 +525,7 @@ The owner approved IS-DEC-006 to IS-DEC-008 on 17 December 2026 and IS-DEC-009 t
 - [IS-DEC-018](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-018_DETERMINISTIC_COUNTERS_APPROVED.md) covers the common counter key, exact next value and restoration at the durable boundary.
 - [IS-DEC-019](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-019_COMBAT_SEQUENCES_APPROVED.md) covers the first eight combat-scoped sequences and their common allocation rules.
 - [IS-DEC-020](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-020_RUNTIME_IDENTITIES_AND_LOCAL_CYCLES_APPROVED.md) covers six combat identities, Pal attack cycles and committed tick ordinals.
+- [IS-DEC-021](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-021_CURRENT_EXECUTION_ORDINAL_APPROVED.md) binds the clock ordinal to the last committed domain event, absent for an empty journal.
 
 These approvals close IS-AUD-015, IS-AUD-016, IS-AUD-017 and IS-AUD-018 within their explicit scopes. They do not ratify the complete InputSet schema, MOD-FB-005, the command-stream contract, the full CLF-016 clauses, implementation or tests.
 
@@ -542,6 +546,7 @@ Decision records:
 - [IS-DEC-018](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-018_DETERMINISTIC_COUNTERS_APPROVED.md) covers the common counter key, exact next value and restoration at the durable boundary.
 - [IS-DEC-019](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-019_COMBAT_SEQUENCES_APPROVED.md) covers the first eight combat-scoped sequences and their common allocation rules.
 - [IS-DEC-020](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-020_RUNTIME_IDENTITIES_AND_LOCAL_CYCLES_APPROVED.md) covers six combat identities, Pal attack cycles and committed tick ordinals.
+- [IS-DEC-021](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-021_CURRENT_EXECUTION_ORDINAL_APPROVED.md) binds the clock ordinal to the last committed domain event, absent for an empty journal.
 
 **Implementation:** not_started  
 **Tests:** not_executed  
