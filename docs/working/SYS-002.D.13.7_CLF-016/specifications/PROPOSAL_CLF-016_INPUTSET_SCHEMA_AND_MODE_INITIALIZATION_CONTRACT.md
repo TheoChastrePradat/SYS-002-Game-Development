@@ -2,13 +2,13 @@
 ## Proposal — Immutable InputSet Schema and Mode-Specific Initialization Contract
 
 **Proposal ID:** CLF-016-IS-PROP-001  
-**Version:** 0.8\
+**Version:** 0.9\
 **Date:** 18 December 2026  
 **Status:** proposed_for_owner_review  
 **Approval:** partial — CLF-016-IS-DEC-001 through IS-DEC-009 approved within their explicit scopes; remaining contract decisions pending  
 **Implementation:** not_started  
 **Tests:** not_executed  
-**Dependency:** CLF-016 InputSet audit 0.8; CP-AUD-002; SCHED-018; FB-DEC-07
+**Dependency:** CLF-016 InputSet audit 0.9; CP-AUD-002; SCHED-018; FB-DEC-07
 
 > This is a proposed logical data contract. It does not amend the canonical GDD v1.3.0, ratify CLF-016 globally, approve MOD-FB-005 or authorize implementation. All invariants and acceptance scenarios below remain proposals except the subsets explicitly approved in CLF-016-IS-DEC-001 through IS-DEC-009.
 
@@ -399,6 +399,14 @@ The [InitialState to GENESIS matrix](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAF
 
 IS-AUD-019 records the unresolved adapters. It grants no permission to seed prior same-combat commitments into GENESIS. The §3.1 record and §9 approval boundary are unchanged.
 
+#### 7.2.2 Scheduler comparison under review
+
+[IS-AUD-020](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#72-bidirectional-check) compares both ordered reference sequences and their exact inverse membership against independently classified pending bodies. This also requires generation, counter and ordering evidence. The proposal's current §3.1 shape does not establish that evidence by itself.
+
+**Candidate for owner review only.** Use the three phase states in the accepted CP-AUD-005 recommendation. At the bound combat time origin, start at `EXPIRE_EFFECTS` (phase 0), `NOT_STARTED`, with zero completed phase steps, no current reaction chain and an explicit empty causal queue. `NextOperationId` points to the first already due and selectable independent operation in that same phase and timestamp, if any. Preserve all remaining ordinary work.
+
+The [complete candidate and exclusions](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#82-strict-pre-execution-genesis) leave the stored enum, initial clock binding, POST_COMMIT details and migration subject to review. Never infer the meaning of `OPEN` from queue contents. This proposal does not change the checkpoint draft or apply the GENESIS absence rule to later cuts.
+
 ### 7.3 Lifecycle status at GENESIS
 
 The proposal recommends that the GENESIS checkpoint capture CombatLifecycleStatus = PREPARING, because it is durable before the first-combat admission boundary and before execution begins.
@@ -596,7 +604,7 @@ The following items remain for explicit owner review:
 5. The lifecycle/recording behavior for invalid inputs before RUNNING.
 6. The complete canonicalization specification and global integrity contract; the logical hash boundaries approved in IS-DEC-002 do not select a cryptographic algorithm.
 7. The exact initial command cursor rule if a command can be accepted before GENESIS.
-8. The exact initial scheduler phase/cursor and the command-stream cursor boundary at GENESIS, including whether commands may be accepted before execution begins.
+8. The exact initial Scheduler cut in §7.2.2, including time origin, ordering evidence and phase-state representation. Review the initial command boundary independently under item 7.
 9. The exact command-stream header and per-command payload envelope, including how their schema and canonicalization versions are published and retained.
 10. Physical payload representation, command-stream storage and operational retention calibration; the logical no-dangling-reference guarantee is approved by IS-DEC-008, but its durations, tiers, replication and availability SLAs remain open.
 
@@ -604,6 +612,7 @@ The empty GENESIS RNG-ledger prefix integrity representation and the policy for 
 
 ## 12. Traceability
 
+- [GENESIS mapping, §§2–10](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md) documents IS-AUD-019 and IS-AUD-020, including the field checks and remaining evidence gaps.
 - GDD D.13.1.3: ScheduledOperation and initial scheduled work.
 - GDD D.13.3.7 / SCHED-013 to SCHED-018: keyed RNG, deterministic combat inputs and replay equivalence.
 - GDD D.13.3: scheduler input registries and CombatRandomContext.

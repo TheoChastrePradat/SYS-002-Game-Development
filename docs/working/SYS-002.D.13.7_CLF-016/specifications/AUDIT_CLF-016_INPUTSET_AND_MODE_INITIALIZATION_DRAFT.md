@@ -2,7 +2,7 @@
 ## Audit 05 — Immutable InputSet and Mode-Specific Initialization Payloads
 
 **Audit ID:** CLF-016-IS-AUD-001  
-**Audit version:** 0.8\
+**Audit version:** 0.9\
 **Reference date:** 18 December 2026  
 **Status:** under_audit  
 **Owner approval:** partial — CLF-016-IS-DEC-001 through IS-DEC-009 approved without reservation within their explicit scopes; remaining InputSet contract decisions pending  
@@ -120,6 +120,7 @@ MOD-FB-005 proposes a typed ModeInitializationInputs wrapper inside the InputSet
 | IS-AUD-010 | Medium | The initial RNG seed and decision-ledger identity are not represented in a complete InputSet schema. | open |
 | IS-AUD-011 | Medium | The command-stream envelope, per-command payload schema and command-hash canonicalization versions are not explicitly pinned. | open |
 | IS-AUD-019 | High | Field-level GENESIS state adapters have unbound inputs and reference roles. See §4.19. | open |
+| IS-AUD-020 | High | Pending-work order, clock evidence and the initial cursor cannot yet be verified losslessly. See §4.20. | open |
 
 ### 4.1 IS-AUD-001 — Missing InputSet schema
 
@@ -369,6 +370,14 @@ The [field matrix](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md) maps the ele
 
 **Open.** Captured base values and revisions, non-Pal schedules, action accounting and evidence, primary-owner roles, resource and cooldown slots, tick channels, immutable snapshot bindings and typed extensions still need explicit adapters. The matrix distinguishes a field required for restoration from permission to seed a prior gameplay fact into GENESIS. No adapter is ratified by IS-DEC-009.
 
+### 4.20 IS-AUD-020 — Scheduler ordering and initial phase evidence
+
+The [Scheduler review](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#7-scheduler-projection-and-queue-closure) specifies the forward and inverse checks for IS-INV-021 and CP-INV-020. Each reference needs exactly one matching operation body. Each pending body must belong to exactly one correct queue. Verify order independently. Of the seven fields of the independent ordering key, only `ScheduledTimeUs` and `OperationId` occur directly on `ScheduledOperation`. Five more dimensions require bindings. Generation scopes, counter namespaces, causal admission order, clock origin and initial chain evidence also need explicit sources.
+
+CP-DEC-05 and the accepted CP-AUD-005 recommendation preserve three semantic states. CP audit §5 and schema §3.2 print two values. [The proposed reconciliation](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#8-phase-and-cursor-reconciliation) retains all three distinctions without converting `OPEN` automatically. Proposal §3.1 has no explicit initial `CurrentReactionChainId` source. A strict pre-execution cut could guarantee absence at GENESIS while preserving the field for later recovery.
+
+**Open for owner review.** The proposed initial tuple, reference bindings and any schema alignment remain unapproved. The [GENESIS comparison](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#9-remaining-genesis-equality-checks) also flags unconditional post-commit wording around the empty GENESIS boundary. It keeps command admission, empty ledger proof and lifecycle status open. No runtime record pair was supplied for instance-level verification.
+
 ## 5. Recommended architecture
 
 Adopt a generic immutable InputSet with one optional, strictly typed mode-initialization envelope. Keep generic engine state separate from mode-specific orchestration metadata. In addition to the configuration root, require a separately pinned immutable ModePolicy artifact root. Give each root its own recursively verified dependency closure, and preserve all reachable artifacts for the retention lifetime of every referencing durable record.
@@ -419,7 +428,7 @@ The following decisions remain pending before the complete proposed InputSet sch
 6. Approve or amend the common typed-payload body field naming.
 7. Approve the command-stream schema-version boundary: immutable stream-envelope version plus explicit per-command payload type/schema version.
 8. Approve the exact initial command cursor rule if a command can be accepted before GENESIS.
-9. Approve the exact initial scheduler phase/cursor and command-stream cursor boundary at GENESIS. Reconcile the CP-AUD-005 phase-state recommendation (`NOT_STARTED`, `IN_PROGRESS`, `CLOSED`) with the current data-schema draft (`OPEN`, `CLOSED`) explicitly; the two representations are not silently interchangeable.
+9. Review the initial Scheduler cut proposed under IS-AUD-020 and the explicit correction of the two-value draft. The command-stream cursor is a separate arbitration.
 10. Approve the exact command-stream header and per-command payload envelope, including how schema and canonicalization versions are published and retained.
 
 The empty GENESIS RNG-ledger prefix integrity representation and the new CombatSeed generation policy remain explicit open sub-decisions under IS-DEC-003/004; they are not implicit defaults. Operational retention durations, archival tiers, replication, availability SLAs and recovery objectives also remain open and must not weaken IS-DEC-008.
@@ -454,6 +463,7 @@ This audit does not:
 | ConfigurationSnapshotRef and RNG context/ledger/key subsets | approved by CLF-016-IS-DEC-002 to IS-DEC-005 |
 | ModePolicyArtifactRef, dependency manifest and no-dangling artifact retention | approved by CLF-016-IS-DEC-006 through IS-DEC-008 within their explicit scopes |
 | IS-AUD-019 | field matrix drafted, adapters open for owner review |
+| IS-AUD-020 | bidirectional queue review and cursor reconciliation drafted, owner arbitration pending |
 | Remaining proposed InputSet contract | draft; owner review pending |
 | MOD-FB-005 | proposed; not approved |
 | Implementation | not_started |
