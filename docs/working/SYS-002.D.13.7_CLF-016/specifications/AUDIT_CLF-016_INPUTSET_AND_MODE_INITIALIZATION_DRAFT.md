@@ -2,7 +2,7 @@
 ## Audit 05 — Immutable InputSet and Mode-Specific Initialization Payloads
 
 **Audit ID:** CLF-016-IS-AUD-001  
-**Audit version:** 0.7  
+**Audit version:** 0.8\
 **Reference date:** 18 December 2026  
 **Status:** under_audit  
 **Owner approval:** partial — CLF-016-IS-DEC-001 through IS-DEC-009 approved without reservation within their explicit scopes; remaining InputSet contract decisions pending  
@@ -119,6 +119,7 @@ MOD-FB-005 proposes a typed ModeInitializationInputs wrapper inside the InputSet
 | IS-AUD-009 | High | The configuration hash is defined, but the exact immutable configuration artifact/reference and its resolvability are not fully represented in InputSet. | open |
 | IS-AUD-010 | Medium | The initial RNG seed and decision-ledger identity are not represented in a complete InputSet schema. | open |
 | IS-AUD-011 | Medium | The command-stream envelope, per-command payload schema and command-hash canonicalization versions are not explicitly pinned. | open |
+| IS-AUD-019 | High | Field-level GENESIS state adapters have unbound inputs and reference roles. See §4.19. | open |
 
 ### 4.1 IS-AUD-001 — Missing InputSet schema
 
@@ -362,6 +363,12 @@ The proposed InputSet correctly separates `InitialState`, `InitialScheduledOpera
 
 **Disposition:** approved without reservation by CLF-016-IS-DEC-009 on 18 December 2026, within the scope above. The field-by-field adapters, exact nullability/cardinality rules, complete GENESIS mapping and scheduler phase/cursor semantics remain open. This approval does not ratify the complete InputSet schema or MOD-FB-005.
 
+### 4.19 IS-AUD-019 — Runtime fields and GENESIS state coverage
+
+The [field matrix](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md) maps the eleven `InitialState` collections and the separate operation bodies to all twelve `CombatStateSnapshot` collections. It records authority, identity, optionality, reference closure and derived values for each family. This advances IS-AUD-002 and IS-AUD-005 without closing either.
+
+**Open.** Captured base values and revisions, non-Pal schedules, action accounting and evidence, primary-owner roles, resource and cooldown slots, tick channels, immutable snapshot bindings and typed extensions still need explicit adapters. The matrix distinguishes a field required for restoration from permission to seed a prior gameplay fact into GENESIS. No adapter is ratified by IS-DEC-009.
+
 ## 5. Recommended architecture
 
 Adopt a generic immutable InputSet with one optional, strictly typed mode-initialization envelope. Keep generic engine state separate from mode-specific orchestration metadata. In addition to the configuration root, require a separately pinned immutable ModePolicy artifact root. Give each root its own recursively verified dependency closure, and preserve all reachable artifacts for the retention lifetime of every referencing durable record.
@@ -370,7 +377,7 @@ The recommended logical schema and cross-record invariants are recorded in:
 
 **PROPOSAL_CLF-016_INPUTSET_SCHEMA_AND_MODE_INITIALIZATION_CONTRACT.md**
 
-The proposal is partially owner-approved: IS-DEC-001 through IS-DEC-008 ratify only their expressly defined scopes. The remaining InputSet contract remains non-normative.
+IS-DEC-001 through IS-DEC-009 approve only their explicit scopes. The remaining InputSet contract stays non-normative.
 
 ## 6. Family Brawl integration boundary
 
@@ -383,7 +390,7 @@ If the generic contract is approved, MOD-FB-005 should map as follows:
 - The actual starting HP and all generic combat resources belong to the generic initial actor/resource state, not to a second mode-specific copy.
 - Pal actors, Pal schedules and owner references remain in the generic combat initial state; a Pal is not a Family Brawl participant binding.
 - ModePolicyId / ModePolicyVersion remain authoritative in the InputSet version envelope and must match the pinned daily confrontation; they are not duplicated in the mode payload.
-- The exact immutable ModePolicy artifact is separately referenced by the proposed mandatory ModePolicyArtifactRef. Its resolved payload must declare the same ModePolicyId / ModePolicyVersion. The reference is not embedded in ConfigurationSnapshotRef's dependency closure.
+- The exact immutable ModePolicy artifact is separately referenced by the mandatory ModePolicyArtifactRef approved by IS-DEC-006. Its resolved payload must declare the same ModePolicyId / ModePolicyVersion. The reference is not embedded in ConfigurationSnapshotRef's dependency closure.
 - The complete mode wrapper and body are included in InputSetHash.
 
 This audit does not resolve HP carry-over provenance or the D.7 Pal owner-ATK snapshot bridge.
@@ -400,6 +407,7 @@ The owner has approved the following decision records without reservation:
 - `CLF-016-IS-DEC-006`: mandatory independent ModePolicyArtifactRef and Model A immutable version-locked catalog/resolver.
 - `CLF-016-IS-DEC-007`: ImmutableDependencyManifest logical schema, canonical direct-dependency ordering and recursive acyclic closure.
 - `CLF-016-IS-DEC-008`: no-dangling-reference retention guarantee for immutable roots and transitive dependencies.
+- `CLF-016-IS-DEC-009` covers initial-state closure and the separation of canonical operation bodies from ordered, disjoint queue references.
 
 The following decisions remain pending before the complete proposed InputSet schema can become normative:
 
@@ -445,6 +453,7 @@ This audit does not:
 | InputSet identity/version-envelope subset | approved by CLF-016-IS-DEC-001 |
 | ConfigurationSnapshotRef and RNG context/ledger/key subsets | approved by CLF-016-IS-DEC-002 to IS-DEC-005 |
 | ModePolicyArtifactRef, dependency manifest and no-dangling artifact retention | approved by CLF-016-IS-DEC-006 through IS-DEC-008 within their explicit scopes |
+| IS-AUD-019 | field matrix drafted, adapters open for owner review |
 | Remaining proposed InputSet contract | draft; owner review pending |
 | MOD-FB-005 | proposed; not approved |
 | Implementation | not_started |
@@ -455,7 +464,7 @@ This audit does not:
 
 ## 10. Owner decision integration — IS-DEC-006 to IS-DEC-009
 
-On 17 December 2026, the owner approved the three previously proposed decisions without reservation:
+The owner approved IS-DEC-006 to IS-DEC-008 on 17 December 2026 and IS-DEC-009 on 18 December 2026. Each approval is limited to its record.
 
 - **IS-DEC-006 — ModePolicyArtifactRef:** mandatory independent immutable root; exact semantic policy pair resolved through Model A, an immutable version-locked catalog with one non-repointable artifact reference per exact pair. The InputSet captures the reference; recovery does not consult the current catalog. MOD-FB-004 is not amended.
 - **IS-DEC-007 — ImmutableDependencyManifest:** embedded ordered direct-dependency manifest; canonical ordering by DependencyKey; parent hash covers the manifest; recursive closure is acyclic and complete; missing, mutable, unsupported or mismatched dependencies fail closed. No physical encoding or cryptographic algorithm is selected.

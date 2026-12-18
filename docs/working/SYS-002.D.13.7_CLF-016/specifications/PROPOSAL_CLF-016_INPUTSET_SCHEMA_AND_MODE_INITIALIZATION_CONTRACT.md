@@ -2,13 +2,13 @@
 ## Proposal — Immutable InputSet Schema and Mode-Specific Initialization Contract
 
 **Proposal ID:** CLF-016-IS-PROP-001  
-**Version:** 0.7  
+**Version:** 0.8\
 **Date:** 18 December 2026  
 **Status:** proposed_for_owner_review  
 **Approval:** partial — CLF-016-IS-DEC-001 through IS-DEC-009 approved within their explicit scopes; remaining contract decisions pending  
 **Implementation:** not_started  
 **Tests:** not_executed  
-**Dependency:** CLF-016 InputSet audit 0.7; CP-AUD-002; SCHED-018; FB-DEC-07
+**Dependency:** CLF-016 InputSet audit 0.8; CP-AUD-002; SCHED-018; FB-DEC-07
 
 > This is a proposed logical data contract. It does not amend the canonical GDD v1.3.0, ratify CLF-016 globally, approve MOD-FB-005 or authorize implementation. All invariants and acceptance scenarios below remain proposals except the subsets explicitly approved in CLF-016-IS-DEC-001 through IS-DEC-009.
 
@@ -393,6 +393,12 @@ At GENESIS:
 - the command cursor represents the exact accepted/applied prefix; when empty, all command ordinal/ID/hash fields are absent;
 - no runtime mutation or gameplay event has been executed.
 
+#### 7.2.1 State comparison under review
+
+The [InitialState to GENESIS matrix](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md) is a companion audit, outside the approved data shape. Compare the eleven `InitialState` collections by exact scoped identity, membership, presence and logical value. Populate `StateSnapshot.OperationStates` only from `InitialScheduledOperations`. Verify all embedded indices and external references, preserve captured offensive values and rebuild only provably derived caches. A matching collection name or total cannot establish equivalence.
+
+IS-AUD-019 records the unresolved adapters. It grants no permission to seed prior same-combat commitments into GENESIS. The §3.1 record and §9 approval boundary are unchanged.
+
 ### 7.3 Lifecycle status at GENESIS
 
 The proposal recommends that the GENESIS checkpoint capture CombatLifecycleStatus = PREPARING, because it is durable before the first-combat admission boundary and before execution begins.
@@ -506,7 +512,7 @@ This decision approves the logical no-dangling-reference invariant only. Numeric
 
 ## 9. Invariants and approval status
 
-| ID | Invariant (approval status in §9.1) |
+| ID | Invariant (approval scope in §§9.1–9.2 and §13) |
 |---|---|
 | IS-INV-001 | Exactly one immutable InputSet is authoritative for one CombatId. |
 | IS-INV-002 | Repeating the same InputSet identity and canonical content is idempotent; conflicting content under the same identity is an integrity error. |
@@ -538,7 +544,7 @@ This decision approves the logical no-dangling-reference invariant only. Numeric
 - **IS-INV-019 — approved by IS-DEC-007:** configuration and ModePolicy roots bind required direct dependencies in canonical manifests; recursive closure is complete, acyclic and fully verified before admission/recovery.
 - **IS-INV-020 — approved by IS-DEC-008:** no required immutable artifact or transitive dependency is deleted while any retained durable root/record references it; no dangling reference is permitted.
 
-These approvals ratify only the stated invariants and decision scopes. The other proposed invariants remain pending owner review.
+These approvals apply only to the stated invariants and decision scopes. See §9.2 for IS-DEC-009.
 
 ### 9.2 Owner approval status for IS-INV-004 and IS-INV-021
 
@@ -603,7 +609,7 @@ The empty GENESIS RNG-ledger prefix integrity representation and the policy for 
 - GDD D.13.3: scheduler input registries and CombatRandomContext.
 - CLF-016-R05: verified checkpoint restore or full replay from immutable inputs and exact command prefix.
 - CP-AUD-002: immutable genesis input reference.
-- CLF-016 data-schema draft 1.2: DeterministicInputReference, checkpoint state/cursors and version envelope.
+- CLF-016 data-schema draft 1.3, §§2–3, covers DeterministicInputReference, checkpoint state, cursors and version envelope.
 - FB-DEC-07: first-combat admission requires durable immutable InputSet, verified hash and usable GENESIS checkpoint before execution.
 - MOD-FB-004: authoritative Family Brawl daily scope and pinned ModePolicyId / ModePolicyVersion.
 - MOD-FB-005: proposed Family Brawl mode-initialization payload and participant/actor binding; remains unapproved.
