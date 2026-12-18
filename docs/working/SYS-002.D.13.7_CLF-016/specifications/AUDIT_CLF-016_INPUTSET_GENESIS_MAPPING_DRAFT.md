@@ -1,10 +1,10 @@
 # CLF-016 · InitialState to GENESIS
 
-- **Audit** CLF-016-IS-AUD-001 · IS-AUD-019 and IS-AUD-020 · draft 0.2 · 18 December 2026
-- **Status** `under_audit` · field adapters proposed · no new owner approval
+- **Audit** CLF-016-IS-AUD-001 · IS-AUD-019 and IS-AUD-020 · draft 0.3 · 18 December 2026
+- **Status** `under_audit` · [IS-DEC-010](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-010_SCHEDULER_PHASE_STATES_AND_GENESIS_CURSOR_APPROVED.md) approved for phase states and strict GENESIS only
 - **Implementation** `not_started` · **Tests** `not_executed`
 
-**Review guide** · [Collection matrix](#21-collection-matrix) · [Queue checks](#72-bidirectional-check) · [Phase discrepancy](#81-what-the-owner-already-approved) · [Owner arbitration](#82-strict-pre-execution-genesis) · [GENESIS checks](#9-remaining-genesis-equality-checks) · [Examples](#10-review-examples-and-disposition)
+**Review guide** · [Collection matrix](#21-collection-matrix) · [Queue checks](#72-bidirectional-check) · [Phase states](#81-what-the-owner-already-approved) · [Approved GENESIS](#82-strict-pre-execution-genesis) · [GENESIS checks](#9-remaining-genesis-equality-checks) · [Examples](#10-review-examples-and-disposition)
 
 ## 1. Review boundary
 
@@ -16,15 +16,16 @@ Can an independent reader reconstruct the exact initial combat and detect a diff
 |---|---|
 | [GDD chapter 13](../../../GDD/SYS-002_REFERENTIEL_V1.3.0/chapitres/13_shared_combat_engine_contrats_transversaux.md) and [D.13.1–D.13.6 annex](../../../GDD/SYS-002_REFERENTIEL_V1.3.0/annexes/SPECIFICATIONS_DETAILLEES_D13.1_A_D13.6.md) | Ratified functional contracts and their detailed shapes. Section numbers below refer to that annex. An illustrative shape alone does not approve an adapter. |
 | [D.13.7 decisions](../../../GDD/SYS-002_REFERENTIEL_V1.3.0/decisions/DECISION_SYS-002.D.13.7_CLF-001-015_APPROVED.md) | In particular CLF-012 to CLF-015 on Pal availability, causal closure, instance scope and effect lifetime. |
-| [CP-DEC-01 to 08](../decisions/DECISION_SYS-002.D.13.7_CLF-016_COMBATCHECKPOINT_CP-DEC_APPROVED.md) and [CP-AUD-002 to 009, CP-INV-013 to 025](AUDIT_CLF-016_COMBATCHECKPOINT_DRAFT.md) | Approved checkpoint requirements. Checkpoint draft 0.2 still awaits coherence review. |
+| [CP-DEC-01 to 08](../decisions/DECISION_SYS-002.D.13.7_CLF-016_COMBATCHECKPOINT_CP-DEC_APPROVED.md) and [CP-AUD-002 to 009, CP-INV-013 to 025](AUDIT_CLF-016_COMBATCHECKPOINT_DRAFT.md) | Approved checkpoint requirements. Checkpoint draft 0.3 still awaits coherence review. |
 | [IS-DEC-009](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-009_INITIAL_STATE_CLOSURE_AND_SCHEDULER_PROJECTIONS_APPROVED.md) and [parent audit §4.18](AUDIT_CLF-016_INPUTSET_AND_MODE_INITIALIZATION_DRAFT.md) | Initial-state closure and unique operation authority. Field adapters, cardinality and the GENESIS cursor remain outside this approval. |
+| [IS-DEC-010](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-010_SCHEDULER_PHASE_STATES_AND_GENESIS_CURSOR_APPROVED.md) | Three phase states and strict GENESIS initialization. The remaining ordering, clock, counter and reference bindings still require review. |
 | [Recoverable Execution R05 and §8.4](SPECIFICATION_SYS-002.D.13.7_CLF-016_RECOVERABLE_EXECUTION_DRAFT.md) | Restore requires verifiable inputs, versions, facts and an exact command prefix. A bad checkpoint alone does not establish abandonment. |
 
-The field matrix was checkpointed in [d99da229](https://github.com/TheoChastrePradat/SYS-002-Game-Development/commit/d99da22977db776f3716e5cf9ce099116824705a). The original working baseline is commit `3b860c018fbecbd8b09fd828c78e4a54f04e63dd`. The three GDD sources match `main` at `dcee5a201ae16281e770a9a5a5d0bf0df89590de` by blob identity. No release, decision record, runtime schema or migration is changed by this audit.
+The field matrix was checkpointed in [d99da229](https://github.com/TheoChastrePradat/SYS-002-Game-Development/commit/d99da22977db776f3716e5cf9ce099116824705a). The original working baseline is commit `3b860c018fbecbd8b09fd828c78e4a54f04e63dd`. The three GDD sources match `main` at `dcee5a201ae16281e770a9a5a5d0bf0df89590de` by blob identity. This revision tracks IS-DEC-010 in the working drafts. No release or migration is authorized.
 
 ## 2. Equality and authority
 
-The following matrices are **review criteria**. Named fields follow their source records. Proposed slots are described in words where the GDD supplies behavior without a concrete record. No new field name, optionality, ordering encoding or initialization default is ratified here.
+The matrices contain **review criteria**. Explicitly approved rules are identified by their decision records. Named fields follow their source records. Proposed slots are described in words where the GDD supplies behavior without a concrete record. No new field name, optionality, ordering encoding or initialization default is ratified here.
 
 - **B** means authoritative logical body in the immutable input. **R** means exact immutable reference. **P** means a projection checked against the authority. **C** means a reconstructible cache with no independent authority. An input body becomes a projection in GENESIS.
 - `I` denotes `InputSet`, `S` its `InitialState`, `G` the GENESIS checkpoint and `T` its `StateSnapshot`. For a row with matching collection names, map `S.<name>` to `T.<name>`. The fields named in its detailed rows map one for one unless an adapter is stated.
@@ -175,7 +176,7 @@ For a trigger, D.13.1 §12 pins `TriggerDefinitionId`, `Scope`, `EligibleEventKi
 
 ## 7. Scheduler projection and queue closure
 
-**IS-AUD-020 · open.** The current drafts express the required relationship but lack enough field bindings to prove it from their shapes alone. The CLF-016 dossier contains specifications and scenarios, with no instantiated pair of InputSet and GENESIS records to validate. This is a document review. The examples below illustrate the checks and no execution is claimed.
+**IS-AUD-020 · partially resolved by IS-DEC-010.** The current drafts express the required relationship but lack enough field bindings to prove it from their shapes alone. The CLF-016 dossier contains specifications and scenarios, with no instantiated pair of InputSet and GENESIS records to validate. This is a document review. The examples below illustrate the checks and no execution is claimed.
 
 ### 7.1 Source and destination
 
@@ -183,13 +184,13 @@ For a trigger, D.13.1 §12 pins `TriggerDefinitionId`, `Scope`, `EligibleEventKi
 |---|---|---|
 | `InitialScheduledOperations` | `StateSnapshot.OperationStates` | B → P. Index the ordered complete bodies by combat and operation identity. Require exactly one lossless projection per body as in §6.3. Check source ordering separately from membership in an unordered snapshot collection. |
 | `InitialSchedulerState.PendingOperations` | `SchedulerSnapshot.PendingOperations` | P. Ordinary or deferred work. Compare the entire sequence of `PendingOperationRef` values with multiplicity and order intact. |
-| `InitialCausalQueue` | `CausalQueueSnapshot.PendingImmediateReactions` | P. Admitted immediate work only. Compare the entire `PendingCausalOperationRef` sequence in causal order. Require an explicit empty collection when empty. CP-AUD-005 prose calls this queue `PendingCausalOperations`. The draft has a single destination for this role. |
+| `InitialCausalQueue` | `CausalQueueSnapshot.PendingImmediateReactions` | P. Both must be explicit `[]` at GENESIS. Later checkpoints preserve pending admitted reactions in causal order. CP-AUD-005 uses `PendingCausalOperations` in prose for this same queue. |
 | `InitialSchedulerState.OperationGenerations` | `SchedulerSnapshot.OperationGenerations` | B for independent counters, P for generations already owned by a timer or instance. Preserve the active value by generator kind, scoped owner or instance and channel. Require a declared binding per operation kind. |
 | `InitialSchedulerState.DeterministicSequenceCounters` | `SchedulerSnapshot.DeterministicSequenceCounters` | B for each next value that cannot be recovered unambiguously, otherwise P. Compare namespace, scope and exact next value for every allocated sequence, including action, root, operation, event, effect and component sequences where used. No reset from queue length or reuse of retired IDs. |
-| `CombatClock.CurrentTimeUs` → `InitialSchedulerState.LogicalTimeUs` | `SchedulerSnapshot.LogicalTimeUs` | Equal nonnegative logical microseconds, in the same time origin. Neither UTC nor elapsed device time may substitute. |
+| `CombatClock.CurrentTimeUs` → `InitialSchedulerState.LogicalTimeUs` | `SchedulerSnapshot.LogicalTimeUs` | Equal to `CombatTimeOriginUs` at GENESIS. The immutable source of the origin remains under review. |
 | `CombatClock.CurrentPhase` and `InitialSchedulerState.PhaseResumeCursor` | `SchedulerSnapshot.CurrentPhase` and `PhaseResumeCursor` | Compare phase and all three cursor fields as one cut under §8. |
-| `CombatClock.CurrentReactionChainId?` | `SchedulerSnapshot.CurrentReactionChainId?` | **Missing from proposal §3.1.** If the initial chain is forbidden, an explicit absence rule suffices. Otherwise capture an exact, verifiable chain binding and admission evidence. The first queued ID cannot stand in for the chain. |
-| `CombatClock.CombatTimeOriginUs`, `CurrentExecutionOrdinal` | Logical time basis, event counter and capture boundary | **Unbound.** Pin the origin or prove it from immutable inputs. Specify whether the clock ordinal denotes the last emitted value or the next allocation. GENESIS has no last event. Preserve any non-derivable next value in its own counter. No ordinal sentinel. |
+| `CombatClock.CurrentReactionChainId?` | `SchedulerSnapshot.CurrentReactionChainId?` | Absent by construction at GENESIS under IS-DEC-010. No initial chain ID is required in proposal §3.1. Preserve an admitted chain at a later boundary. |
+| `CombatClock.CombatTimeOriginUs`, `CurrentExecutionOrdinal` | Logical time basis, event counter and capture boundary | **Binding open.** Prove the approved time equality from immutable inputs. Specify whether the clock ordinal denotes the last emitted value or the next allocation. GENESIS has no last event. Preserve any non-derivable next value in its own counter. No ordinal sentinel. |
 
 ### 7.2 Bidirectional check
 
@@ -217,7 +218,7 @@ D.13.3 §8 orders **independent** operations lexicographically by `ScheduledOper
 | `OperationOrdinal` | Bind the assigned value and scope. A next-value counter does not recover the ordinal of each pending operation. |
 | `OperationId` | Stable final tie-breaker after all prior dimensions. Never an arbitrary database or insertion order. |
 
-Immediate reactions use D.13.3 §5 causal closure before the next independent operation. Their admission order, causal parent, chain identity and any sibling tie-break must be provable. Do not globally sort them with independent impacts. IS-DEC-009 requires canonical body order as well. If a mixed initial set is permitted, its cross-queue representation must be specified separately from execution priority. No default concatenation is selected.
+At GENESIS, IS-DEC-010 excludes any admitted immediate reaction. At later boundaries, D.13.3 §5 requires causal closure before the next independent operation. Verify admission order, causal parent, chain identity and any sibling tie-break independently from ordinary ordering.
 
 **Missing evidence.** The two reference shapes, the generation and counter keys, the five indirect order dimensions and the admission evidence need bindings or deterministic derivations. The one-ordinary-commit guard per actor and timestamp and phase 1 readiness, selection and commit progress must also survive a resumable cut if relevant. Without this evidence the draft cannot demonstrate that the next work after restore is identical.
 
@@ -227,11 +228,11 @@ Immediate reactions use D.13.3 §5 causal closure before the next independent op
 
 [CP-DEC-05 and CP-DEC §3](../decisions/DECISION_SYS-002.D.13.7_CLF-016_COMBATCHECKPOINT_CP-DEC_APPROVED.md) require a resumable cursor, preservation of `CurrentReactionChainId` and separate queues. The approval includes [CP-AUD-005 recommendation 1](AUDIT_CLF-016_COMBATCHECKPOINT_DRAFT.md), which explicitly distinguishes `NOT_STARTED`, `IN_PROGRESS` and `CLOSED` at a timestamp and phase, immediately after the last durable work. CP-INV-019 and CP-INV-020 apply.
 
-The **same CP audit**, §5, prints `OPEN` and `CLOSED`. [Data-schema draft 1.3 §3.2](SPECIFICATION_SYS-002.D.13.7_CLF-016_DATA_SCHEMAS_DRAFT.md) repeats that two-value structure, and the explanatory paragraph only distinguishes open from closed. [IS-DEC-009 §4](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-009_INITIAL_STATE_CLOSURE_AND_SCHEDULER_PROJECTIONS_APPROVED.md) explicitly leaves this discrepancy and the exact GENESIS tuple unresolved. A status of `accepted_and_integrated` cannot by itself prove a lossless mapping.
+The [earlier schema 1.3, §3.2](https://github.com/TheoChastrePradat/SYS-002-Game-Development/blob/1fdbf92fd2c1198f55b801c9987d5392cf2b85db/docs/working/SYS-002.D.13.7_CLF-016/specifications/SPECIFICATION_SYS-002.D.13.7_CLF-016_DATA_SCHEMAS_DRAFT.md#L121-L133) and CP audit 0.2 §5 printed `OPEN` and `CLOSED`. IS-DEC-009 deliberately left the discrepancy unresolved.
 
-**Reconciliation proposed for review.** Preserve all three approved semantic states explicitly in the shared cursor used by both records. Update the schema enum and prose together with the consolidated CP audit view after owner review. Retain the original decision text and record the correction. No schema edit or compatibility rule is made here.
+**Resolved by [IS-DEC-010](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-010_SCHEDULER_PHASE_STATES_AND_GENESIS_CURSOR_APPROVED.md).** The shared cursor uses all three phase states. [Data-schema draft 1.4 §3.2](SPECIFICATION_SYS-002.D.13.7_CLF-016_DATA_SCHEMAS_DRAFT.md) and [CP audit 0.3 §5](AUDIT_CLF-016_COMBATCHECKPOINT_DRAFT.md) now agree. No migration of old records is approved.
 
-| State to preserve | Evidence at the cut | Resume behavior proposed |
+| Approved state | Evidence at the cut | Resume behavior under review |
 |---|---|---|
 | `NOT_STARTED` | The current timestamp and phase have been selected. No step in that phase has begun. | Enter it once, including any required entry work. |
 | `IN_PROGRESS` | The phase has been entered and its exact durable position is known. No transaction is partially captured. | Continue after that position. Finish any admitted local causal chain before independently scheduled work. |
@@ -241,24 +242,24 @@ The **same CP audit**, §5, prints `OPEN` and `CLOSED`. [Data-schema draft 1.3 �
 
 ### 8.2 Strict pre-execution GENESIS
 
-The following **candidate for the initial Scheduler cut** awaits owner approval. It avoids fabricating prior work while keeping ordinary scheduled opening checks representable.
+**Approved on 18 December 2026 under [IS-DEC-010](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-010_SCHEDULER_PHASE_STATES_AND_GENESIS_CURSOR_APPROVED.md).** Apply these values before any Scheduler step. Preserve ordinary opening checks without executing them.
 
-| Field | Candidate at GENESIS | Reason |
+| Field | Approved at GENESIS | Reason |
 |---|---|---|
 | `LogicalTimeUs` | Equal to the explicitly bound `CombatTimeOriginUs` of this combat. | No elapsed gameplay. No universal literal origin is assumed. The origin binding is a prerequisite. |
 | `CurrentPhase` | Phase 0, `EXPIRE_EFFECTS`. | D.13.3 §4.1 starts with expiry. A later due operation does not move the initial cursor past earlier phases. |
 | `PhaseResumeCursor.PhaseState` | `NOT_STARTED`. | No phase entry or prior work at this cut. |
-| `PhaseResumeCursor.PhaseStepOrdinal` | `0` as a count of completed durable steps in this timestamp and phase. | Zero counts completed steps. It never substitutes for a missing event, commit, command or RNG ordinal. The proposed unit is local to this cursor. |
+| `PhaseResumeCursor.PhaseStepOrdinal` | `0` as a count of completed durable steps in this timestamp and phase. | Zero counts completed steps. It never substitutes for a missing event, commit, command or RNG ordinal. Later step numbering remains open. |
 | `PhaseResumeCursor.NextOperationId?` | If an independent operation is already due and selectable for this timestamp and phase, the first such ID in verified order. Otherwise absent. | This is a checked pointer into `O`. A future deadline or a later phase remains queued. It cannot consume a reaction, jump a phase or itself trigger work. |
-| `CurrentReactionChainId?` | Absent by explicit construction on both sides. | No triggering impact has committed. This supplies a candidate absence rule for the missing input field, limited to GENESIS. |
-| `InitialCausalQueue` → `PendingImmediateReactions` | Explicit `[]` on both sides. | No admitted reaction without its prior triggering fact. This restriction is stronger than the approved requirement to represent an empty queue explicitly **when empty**. |
-| Ordinary pending work, generations, sequence counters | Preserve the complete §7 projection. | Preallocated IDs, a nonempty ordinary queue and a zero phase-step count can coexist. |
+| `CurrentReactionChainId?` | Absent by explicit construction on both sides. | No triggering impact has committed. The absence rule applies at GENESIS only. |
+| `InitialCausalQueue` → `PendingImmediateReactions` | Explicit `[]` on both sides. | IS-DEC-010 requires emptiness at GENESIS. IS-DEC-009 requires explicit representation of the empty collection. |
+| `PendingOperations` | All pending ordinary operations in canonical order. | Future work remains queued even when the next ID is absent. Generation and sequence bindings remain under audit. |
 
-A different profile supporting already admitted initial reactions would need a separate source of immutable causal and admission evidence compatible with the empty journal, an explicit initial chain binding and a total ordering rule. None is presumed. Imported HP or a deployment effect alone is no such evidence.
+Any future profile with already admitted initial reactions would require a new explicit decision amending IS-DEC-010. Imported HP or a deployment effect alone cannot justify a reaction chain.
 
-**POST_COMMIT guardrail.** The proposed initial absences do not apply after a completed impact. R03 lists causal admission, queues and cursors in the atomic Scheduler operation. At a durable cut with an admitted reaction, preserve the current phase, reaction chain, exact next causal work, counters and the independent continuation. Finish the chain first, then recheck the independent candidate against the resulting state, cancellation rules and any terminal condition. No capture is permitted inside the impact or an AoE. No intra-AoE visibility rule is chosen. A complete later-cursor contract still needs precise step allocation for phase 1 subphases, local reactions and empty-phase transitions.
+**POST_COMMIT guardrail.** The approved initial absences do not apply after a completed impact. R03 lists causal admission, queues and cursors in the atomic Scheduler operation. At a durable cut with an admitted reaction, preserve the current phase, reaction chain, exact next causal work, counters and the independent continuation. Finish the chain first, then recheck the independent candidate against the resulting state, cancellation rules and any terminal condition. No capture is permitted inside the impact or an AoE. No intra-AoE visibility rule is chosen. A complete later-cursor contract still needs precise step allocation for phase 1 subphases, local reactions and empty-phase transitions.
 
-**Approval boundary.** Accepting the initial tuple would neither decide the lifecycle status `PREPARING` or `RUNNING` nor approve all Scheduler adapters, POST_COMMIT numbering, migration, mode payloads, command cursors, hash formats or the full InputSet. The phase of execution and the daily Family Brawl status are different fields.
+**Approval boundary.** The combat lifecycle status, Scheduler adapters, POST_COMMIT numbering, migration, mode payloads, command cursors, hash formats and complete InputSet remain outside IS-DEC-010. The execution phase and the daily Family Brawl status are distinct.
 
 ## 9. Remaining GENESIS equality checks
 
@@ -318,9 +319,11 @@ These are reasoning examples, outside the formal test register.
 | One body X, with X present in both queues or present only under another combat. | Reject the overlap or unresolved identity, respectively. A matching raw ID is insufficient. |
 | Two due operations have reversed priority but sorted IDs. | A set comparison passes incorrectly. Reconstruct the full ordering key and reject the reversed sequence. |
 | Only a future Pal readiness operation exists. | Under §8.2 the body and ordinary reference remain present. Phase 0 has no due independent ID. |
+| Two phase-0 operations are due at the origin, and a third is due later. | `NextOperationId` identifies the first selectable independent operation in canonical order. All three remain pending. An unprovable order leaves verification incomplete. |
+| At GENESIS the causal collection is missing, nonempty or paired with a chain ID. | Each case conflicts with IS-DEC-010. A later admitted reaction requires the separate POST_COMMIT checks. |
 | A full impact commit leaves reaction R and independent impact B. | A valid later cut preserves the chain and resumes R before reconsidering B. This example requires a later cut. |
 | `OPEN`, zero steps and an absent next ID. | Insufficient evidence to distinguish entry from progress. No automatic translation. |
 | Identical semantic versions but different InputSet and checkpoint schema versions. | Permitted if each is supported and the input reference names the exact InputSet version. A different configuration hash or optional outcome-version presence fails equality. |
 | No journal events, no RNG decisions and a command accepted but not applied. | The three prefixes are independent. Verify the command policy and exact prefix. Never infer empty commands or an empty-ledger digest from `JournalPosition`. |
 
-**Disposition.** IS-AUD-019 and IS-AUD-020 remain open. First seek an explicit owner position on the strict GENESIS cut in §8.2 and the three-state alignment in §8.1. Then review the concrete data bindings in §§3–7 and the boundary wording in §9, including the missing clock and ordering evidence. Keep IS-AUD-002 and IS-AUD-005 open until the approved rules are integrated and the cross-record review succeeds. No acceptance scenario, mode initialization policy or complete contract is approved by this document.
+**Disposition.** IS-DEC-010 resolves §8.1 and the initial values in §8.2. IS-AUD-020 remains open for §7 ordering, clock, counter and reference bindings. IS-AUD-019 still requires field adapters in §§3–6. Review the boundary wording in §9 separately. Keep IS-AUD-002 and IS-AUD-005 open until cross-record coherence is demonstrated. No acceptance scenario, mode initialization policy or complete contract has been ratified here.

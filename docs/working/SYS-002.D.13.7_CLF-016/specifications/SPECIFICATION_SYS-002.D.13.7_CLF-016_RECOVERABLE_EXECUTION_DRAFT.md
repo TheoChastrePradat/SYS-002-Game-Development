@@ -1,8 +1,8 @@
 # SYS-002.D.13.7 — CLF-016
 ## Recoverable Execution, cohérence transactionnelle et abandon technique
 
-**Version du document :** draft 0.5  
-**Date :** 16 décembre 2026  
+**Version du document :** draft 0.6\
+**Date :** 18 décembre 2026\
 **Référentiel de travail :** SYS-002 GDD v1.3.0 + décisions complémentaires de staging  
 **Statut :** `draft_under_review` · structure R01–R07 approuvée  
 **Contrat global CLF-016 :** `pending_validation`  
@@ -402,6 +402,9 @@ CombatCheckpoint
 │   ├── LogicalTimeUs
 │   ├── CurrentPhase
 │   ├── PhaseResumeCursor
+│   │   ├── PhaseStepOrdinal
+│   │   ├── NextOperationId?
+│   │   └── PhaseState: NOT_STARTED | IN_PROGRESS | CLOSED
 │   ├── CurrentReactionChainId?
 │   ├── PendingOperations
 │   ├── OperationGenerations
@@ -437,6 +440,8 @@ CombatCheckpoint
 ```
 
 `CombatId` est l'identifiant unique de l'instance runtime ; aucun champ `CombatInstanceId` ne lui fait doublon. `CommitSequence` est distinct de `CombatEvent.ExecutionOrdinal`. `GENESIS`/`POST_COMMIT` qualifie la frontière transactionnelle ; `EMPTY`/`EVENT_PREFIX` qualifie indépendamment la position du journal.
+
+[IS-DEC-010](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-010_SCHEDULER_PHASE_STATES_AND_GENESIS_CURSOR_APPROVED.md) fixe le point de départ du Scheduler à `GENESIS`. À l’origine logique du combat, la phase 0 `EXPIRE_EFFECTS` est `NOT_STARTED` avec `PhaseStepOrdinal = 0`. `CurrentReactionChainId` est absent et `PendingImmediateReactions` vaut explicitement `[]`. La file ordinaire conserve toutes les opérations en attente dans l’ordre canonique. `NextOperationId` désigne la première opération indépendante échue et admissible pour cette phase et cet instant, ou reste absent. À `POST_COMMIT`, la reprise conserve le curseur durable, la chaîne et les réactions admises conformément à CP-INV-019 et CP-INV-020. La décision laisse ouvert le statut de cycle de vie à GENESIS.
 
 Le registre RNG durable contient les décisions committées et leur transaction consommatrice ; le checkpoint conserve un curseur d'intégrité, pas une copie historique complète. Le flux de commandes est durable et append-only ; son curseur distingue les commandes acceptées des commandes appliquées. Les snapshots offensifs déjà capturés restent immuables ; les statistiques dérivées sont reconstruites depuis les contributions versionnées.
 
@@ -715,7 +720,7 @@ Un événement de mode tel qu'un forfait, une déconnexion ou un timeout ne doit
 
 Les décisions propriétaires déjà approuvées ne sont pas rouvertes. Les éléments suivants nécessitent encore une spécification ou un arbitrage ciblé :
 
-1. **Schémas de données :** la revue de cohérence de `CombatAbortRecord` draft 0.4 est passée ; poursuivre avec l'audit de `TerminalStateSnapshot`, puis `FinalizationCandidate` et `CombatResult`. La revue de cohérence de `CombatCheckpoint` draft 0.2 reste un point de validation distinct à fermer avant la validation globale.
+1. La revue de cohérence de `CombatCheckpoint` draft 0.3 reste ouverte après intégration du curseur initial. Le [tableau de suivi du dossier](../README.md) précise les statuts des autres schémas.
 2. **Journal :** sérialisation canonique, calcul d'empreinte, chaîne de hachage, rétention et règles de vérification du suffixe.
 3. **Versions :** matrice de compatibilité entre `EngineVersion`, `SchemaVersion`, `RulesetVersion`, `ConfigurationVersion`, `EventOrderingPolicyVersion` et `RngAlgorithmVersion`, y compris migrations autorisées.
 4. **Persistance :** garantie transactionnelle concrète entre état de combat, journal, files et marqueurs de commit.

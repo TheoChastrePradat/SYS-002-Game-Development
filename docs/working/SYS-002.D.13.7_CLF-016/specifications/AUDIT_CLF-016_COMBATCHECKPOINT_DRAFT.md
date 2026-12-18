@@ -1,8 +1,8 @@
 # SYS-002.D.13.7 — CLF-016
 ## Audit technique 01 — `CombatCheckpoint`
 
-**Version :** audit 0.2  
-**Date :** 16 décembre 2026  
+**Version :** audit 0.3\
+**Date :** 18 décembre 2026\
 **Statut :** `owner_decisions_approved; schema_coherence_review_pending`  
 **Structure contractuelle CLF-016-R01 à R07 :** `approved`  
 **Schéma `CombatCheckpoint` :** `approved_decisions_integrated_pending_coherence_review`  
@@ -41,7 +41,7 @@ Les contrats SCHED établissent notamment un ordre de phases et d'opérations, u
 
 ## 3. Verdict synthétique
 
-Le schéma v0.1 contenait les grandes familles d'état nécessaires, mais ne suffisait pas à prouver une restauration déterministe. Les neuf constats ont été acceptés par le propriétaire et intégrés dans le schéma draft 0.2. La revue de cohérence de cette révision doit encore confirmer que les nouveaux champs et invariants sont non ambigus et compatibles avec les contrats producteurs.
+Le schéma 0.2 a intégré les neuf recommandations du 16 décembre 2026. Sa représentation binaire des phases ne conservait toutefois pas les trois états prévus par CP-AUD-005. La révision 0.3 corrige ce point et intègre le curseur initial approuvé le 18 décembre dans [IS-DEC-010](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-010_SCHEDULER_PHASE_STATES_AND_GENESIS_CURSOR_APPROVED.md). La revue de cohérence des autres champs et de leurs contrats producteurs reste ouverte.
 
 1. l'identité de l'instance et la référence aux entrées initiales immuables ;
 2. la définition exacte de la frontière de commit et du préfixe du journal ;
@@ -173,6 +173,8 @@ Le checkpoint ne peut être capturé au milieu d'une transaction d'impact ou d'u
 
 **Statut :** `accepted_and_integrated`.
 
+**Complément du 18 décembre 2026.** [IS-DEC-010](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-010_SCHEDULER_PHASE_STATES_AND_GENESIS_CURSOR_APPROVED.md) fixe `LogicalTimeUs` à l’origine logique du combat, `CurrentPhase` à `EXPIRE_EFFECTS` (phase 0), `PhaseState` à `NOT_STARTED` et `PhaseStepOrdinal` à `0` pour GENESIS. `CurrentReactionChainId` est absent et `PendingImmediateReactions` vaut explicitement `[]`. La file ordinaire conserve toutes les opérations en attente dans l’ordre canonique. `NextOperationId` pointe vers la première opération indépendante échue et admissible à cet instant dans cette phase, ou reste absent. Aucune conversion automatique de l’ancien `OPEN` ni aucune réinitialisation de la chaîne à `POST_COMMIT` n’est autorisée par cet arbitrage.
+
 ### CP-AUD-006 — Décisions RNG : registre durable et rattachement transactionnel
 
 **Constat :** `CommittedRandomDecisionRef` contient `DecisionId`, `DecisionKey`, `ResultReference` et `CommittingEventOrdinal`. Le rattachement à un ordinal d'événement est insuffisant pour prouver quel commit a consommé la décision : une transaction peut produire plusieurs événements, et l'événement n'est pas l'identité de la transaction.
@@ -230,9 +232,9 @@ La validation de l'empreinte du checkpoint et celle du préfixe du journal sont 
 
 ---
 
-## 5. Structure logique consolidée acceptée — intégration dans le schéma draft 0.2
+## 5. Structure logique consolidée de `CombatCheckpoint` draft 0.3
 
-Le schéma logique ci-dessous est repris sans divergence du document de données draft 0.2. Les explications détaillées sur les commandes, les décisions RNG, les phases de ticks, les snapshots offensifs, les contributions de modificateurs, la progression Pal, les frontières de capture et l'intégrité sont normatives pour la revue de cohérence et figurent dans le schéma principal.
+Cette vue reprend le [schéma de données 1.4, §3.2](SPECIFICATION_SYS-002.D.13.7_CLF-016_DATA_SCHEMAS_DRAFT.md). La représentation de `PhaseState` intègre IS-DEC-010. Les conditions de présence à GENESIS sont précisées sous CP-AUD-005 et dans le schéma principal.
 
 ```text
 
@@ -274,7 +276,7 @@ CombatCheckpoint
 │   ├── PhaseResumeCursor: PhaseResumeCursor
 │   │   ├── PhaseStepOrdinal: NonNegativeInteger
 │   │   ├── NextOperationId: Optional<OpaqueId>
-│   │   └── PhaseState: OPEN | CLOSED
+│   │   └── PhaseState: NOT_STARTED | IN_PROGRESS | CLOSED
 │   ├── CurrentReactionChainId: Optional<OpaqueId>
 │   ├── PendingOperations: OrderedCollection<PendingOperationRef>
 │   ├── OperationGenerations: Collection<OperationGeneration>
@@ -300,7 +302,7 @@ CombatCheckpoint
     └── PayloadReference: Optional<PayloadReference>
 ```
 
-**Statut :** décisions CP-DEC-01 à CP-DEC-08 approuvées et intégrées ; revue de cohérence du schéma draft 0.2 encore requise.
+Les décisions `CP-DEC-01` à `CP-DEC-08` et `IS-DEC-010` sont intégrées dans leur périmètre. La revue globale du schéma 0.3 reste requise.
 
 ## 6. Invariants de checkpoint approuvés
 
@@ -351,13 +353,13 @@ Les invariants `CP-INV-013` à `CP-INV-025` sont également approuvés et intég
 | Décisions `CP-DEC-01` à `CP-DEC-08` | `approved` |
 | Invariants `CP-INV-013` à `CP-INV-025` | `approved` |
 | Recommandations `CP-AUD-001` à `CP-AUD-009` | `accepted_and_integrated` |
-| Schéma `CombatCheckpoint` draft 0.2 | `pending_coherence_review` |
-| Schéma `CombatAbortRecord` | `pending_audit` |
-| Trois autres schémas | `pending_audit` |
+| [IS-DEC-010](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-010_SCHEDULER_PHASE_STATES_AND_GENESIS_CURSOR_APPROVED.md) | `approved` pour les états de phase et le curseur GENESIS |
+| Schéma `CombatCheckpoint` draft 0.3 | `pending_coherence_review` |
+| Autres schémas | Voir le [tableau de suivi CLF-016](../README.md) |
 | Contrat global CLF-016 | `pending_validation` |
 | Implémentation | `not_started` |
 | Tests | `not_executed` |
-| Publication GitHub | `pending_working_branch_publication` |
+| Publication GitHub | Branche de travail CLF-016 uniquement |
 
 La décision propriétaire n'approuve ni la technologie de stockage, ni l'algorithme cryptographique concret, ni la matrice de compatibilité, ni la cadence de checkpoint. Ces éléments restent explicitement ouverts.
 

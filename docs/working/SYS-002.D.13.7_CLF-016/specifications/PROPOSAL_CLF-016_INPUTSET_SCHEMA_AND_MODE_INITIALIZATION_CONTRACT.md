@@ -2,15 +2,15 @@
 ## Proposal — Immutable InputSet Schema and Mode-Specific Initialization Contract
 
 **Proposal ID:** CLF-016-IS-PROP-001  
-**Version:** 0.9\
+**Version:** 0.10\
 **Date:** 18 December 2026  
 **Status:** proposed_for_owner_review  
-**Approval:** partial — CLF-016-IS-DEC-001 through IS-DEC-009 approved within their explicit scopes; remaining contract decisions pending  
+**Approval:** partial — CLF-016-IS-DEC-001 through IS-DEC-010 approved within their explicit scopes. Other contract decisions remain pending.\
 **Implementation:** not_started  
 **Tests:** not_executed  
-**Dependency:** CLF-016 InputSet audit 0.9; CP-AUD-002; SCHED-018; FB-DEC-07
+**Dependencies** include CLF-016 InputSet audit 0.10, CP-AUD-002, CP-AUD-005, SCHED-018 and FB-DEC-07.
 
-> This is a proposed logical data contract. It does not amend the canonical GDD v1.3.0, ratify CLF-016 globally, approve MOD-FB-005 or authorize implementation. All invariants and acceptance scenarios below remain proposals except the subsets explicitly approved in CLF-016-IS-DEC-001 through IS-DEC-009.
+> This is a proposed logical data contract. It does not amend the canonical GDD v1.3.0, ratify CLF-016 globally, approve MOD-FB-005 or authorize implementation. All invariants and acceptance scenarios below remain proposals except the subsets explicitly approved in CLF-016-IS-DEC-001 through IS-DEC-010.
 
 ## 1. Objective
 
@@ -79,6 +79,9 @@ InputSet
 │   ├── LogicalTimeUs: LogicalTimeUs
 │   ├── CurrentPhase: SchedulerPhase
 │   ├── PhaseResumeCursor: PhaseResumeCursor
+│   │   ├── PhaseStepOrdinal: NonNegativeInteger
+│   │   ├── NextOperationId: Optional<OpaqueId>
+│   │   └── PhaseState: NOT_STARTED | IN_PROGRESS | CLOSED
 │   ├── PendingOperations: OrderedCollection<PendingOperationRef>
 │   ├── OperationGenerations: Collection<OperationGeneration>
 │   └── DeterministicSequenceCounters: Collection<SequenceCounter>
@@ -112,7 +115,7 @@ This shape is a logical proposal, not a commitment to an inline serialization or
 | InitialState | Complete initial actor/action/resource/effect/modifier/snapshot state required to begin execution. |
 | InitialScheduledOperations | Complete initial set of scheduled operations, represented using the canonical ScheduledOperation contract. |
 | InitialSchedulerState | Initial logical clock, phase/cursor, operation-generation and deterministic sequence state. |
-| InitialCausalQueue | Exact initial causal queue. It is explicitly empty when no initial causal operation exists. |
+| InitialCausalQueue | Explicit `[]` at GENESIS under IS-DEC-010. |
 | ModeInitializationInputs | Optional, strictly typed mode-specific initialization payload. Its presence rule is declared by the pinned mode policy. |
 | CommandStreamId | Identity of the durable append-only command stream associated with this combat. |
 | CommandStreamSchemaVersion | Immutable schema version of the command-stream record envelope; it must match the stream header. |
@@ -199,9 +202,11 @@ The initial scheduled-operation records use the existing D.13.1.3 ScheduledOpera
 
 The actor/action/effect entries must be complete enough to reconstruct the scheduler's required CombatActorRegistry, CombatActionRegistry and CombatEffectRegistry. In particular, actor entries must preserve combat-scoped ActorId, actor kind, team, owner, source-definition identity, capabilities and initial state; action entries must preserve action identity, actor/owner binding, action kind, origin definition, state and targeting context; effect entries must preserve effect-instance identity, definition, source/owner/target binding, lifetime and tick state. Configuration-owned static definitions and profiles must resolve through the pinned immutable configuration artifact; mode-specific semantic rules must resolve through the separate pinned ModePolicyArtifactRef. The exact adapters to the D.13.1–D.13.6 records remain subject to coherence review; these fields are coverage requirements, not a new competing actor/action model.
 
-All collections, including actor/action/effect registries, initial operations, modifier contributions, snapshots and extension states, use their declared canonical ordering. An empty initial causal queue is represented as an explicit empty collection, not as an absent or inferred value.
+All collections, including actor/action/effect registries, initial operations, modifier contributions, snapshots and extension states, use their declared canonical ordering. IS-DEC-010 requires an explicit empty initial causal queue.
 
 **Owner-approved scope — IS-DEC-009 (18 December 2026):** `InitialState` is closure-complete for all execution-relevant initial runtime state and reuses the existing D.13.1–D.13.6 logical contracts. `InitialScheduledOperations` is the authoritative collection of complete `ScheduledOperation` bodies. `InitialSchedulerState.PendingOperations` and `InitialCausalQueue` are ordered, disjoint reference projections; every reference resolves exactly once to an operation body. This approval does not ratify the exact field-level adapters, nullability/cardinality rules, the complete InputSet schema or the GENESIS phase/cursor contract.
+
+**[IS-DEC-010](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-010_SCHEDULER_PHASE_STATES_AND_GENESIS_CURSOR_APPROVED.md)** separately approves the phase vocabulary and strict GENESIS values in §7.2.2.
 
 ### 3.3 InputSet schema version
 
@@ -397,15 +402,18 @@ At GENESIS:
 
 The [InitialState to GENESIS matrix](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md) is a companion audit, outside the approved data shape. Compare the eleven `InitialState` collections by exact scoped identity, membership, presence and logical value. Populate `StateSnapshot.OperationStates` only from `InitialScheduledOperations`. Verify all embedded indices and external references, preserve captured offensive values and rebuild only provably derived caches. A matching collection name or total cannot establish equivalence.
 
-IS-AUD-019 records the unresolved adapters. It grants no permission to seed prior same-combat commitments into GENESIS. The §3.1 record and §9 approval boundary are unchanged.
+IS-AUD-019 records the unresolved adapters. It grants no permission to seed prior same-combat commitments into GENESIS.
 
-#### 7.2.2 Scheduler comparison under review
+#### 7.2.2 Approved Scheduler phase states and strict GENESIS
 
-[IS-AUD-020](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#72-bidirectional-check) compares both ordered reference sequences and their exact inverse membership against independently classified pending bodies. This also requires generation, counter and ordering evidence. The proposal's current §3.1 shape does not establish that evidence by itself.
+[IS-DEC-010](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-010_SCHEDULER_PHASE_STATES_AND_GENESIS_CURSOR_APPROVED.md) approves the shared `PhaseState` vocabulary of `NOT_STARTED`, `IN_PROGRESS` and `CLOSED`. The earlier `OPEN` has no automatic translation. At GENESIS, compare `InitialSchedulerState` and `SchedulerSnapshot` before any Scheduler work.
 
-**Candidate for owner review only.** Use the three phase states in the accepted CP-AUD-005 recommendation. At the bound combat time origin, start at `EXPIRE_EFFECTS` (phase 0), `NOT_STARTED`, with zero completed phase steps, no current reaction chain and an explicit empty causal queue. `NextOperationId` points to the first already due and selectable independent operation in that same phase and timestamp, if any. Preserve all remaining ordinary work.
+- `LogicalTimeUs` equals this combat’s `CombatTimeOriginUs`. `CurrentPhase` is `EXPIRE_EFFECTS` (phase 0).
+- `PhaseResumeCursor.PhaseState` is `NOT_STARTED` and `PhaseStepOrdinal` is `0` completed steps.
+- `PendingOperations` includes every pending ordinary operation in canonical order. `NextOperationId` identifies the first independent operation already due and selectable for that instant and phase, or is absent when there is none. No operation is consumed.
+- `CurrentReactionChainId` is absent. `InitialCausalQueue` and `CausalQueueSnapshot.PendingImmediateReactions` must both be explicit `[]`. These initial constraints do not clear later admitted work.
 
-The [complete candidate and exclusions](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#82-strict-pre-execution-genesis) leave the stored enum, initial clock binding, POST_COMMIT details and migration subject to review. Never infer the meaning of `OPEN` from queue contents. This proposal does not change the checkpoint draft or apply the GENESIS absence rule to later cuts.
+The [queue comparison](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#72-bidirectional-check) still needs verifiable ordering, time-origin, reference, generation and counter bindings. [The approval boundary](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#82-strict-pre-execution-genesis) leaves POST_COMMIT numbering, the command cursor and lifecycle status open.
 
 ### 7.3 Lifecycle status at GENESIS
 
@@ -520,7 +528,7 @@ This decision approves the logical no-dangling-reference invariant only. Numeric
 
 ## 9. Invariants and approval status
 
-| ID | Invariant (approval scope in §§9.1–9.2 and §13) |
+| ID | Invariant (approval scope in §§9.1–9.3 and §13) |
 |---|---|
 | IS-INV-001 | Exactly one immutable InputSet is authoritative for one CombatId. |
 | IS-INV-002 | Repeating the same InputSet identity and canonical content is idempotent; conflicting content under the same identity is an integrity error. |
@@ -559,7 +567,11 @@ These approvals apply only to the stated invariants and decision scopes. See §9
 - **IS-INV-004 — approved by IS-DEC-009 within scope:** all execution-relevant initial runtime state is captured or resolved through immutable, verifiable references; recovery does not reconstruct it from mutable live state. Exact field-level adapters remain under review.
 - **IS-INV-021 — approved by IS-DEC-009:** `InitialScheduledOperations` is authoritative for operation bodies; Scheduler queues contain only ordered, disjoint references that resolve exactly once to those bodies.
 
-These approvals do not ratify the remaining InputSet invariants, the complete schema, the GENESIS phase/cursor contract or the proposed acceptance scenarios as executed tests.
+The exact adapters and remaining invariants require separate review.
+
+### 9.3 Scope of IS-DEC-010
+
+Section 7.2.2 is approved for the three phase states and the initial Scheduler projection only. This settles that portion of IS-AUD-020. It leaves the full projection in IS-INV-012 under review and grants no blanket approval of the remaining invariants or scenarios.
 
 ## 10. Proposed acceptance scenarios
 
@@ -604,7 +616,7 @@ The following items remain for explicit owner review:
 5. The lifecycle/recording behavior for invalid inputs before RUNNING.
 6. The complete canonicalization specification and global integrity contract; the logical hash boundaries approved in IS-DEC-002 do not select a cryptographic algorithm.
 7. The exact initial command cursor rule if a command can be accepted before GENESIS.
-8. The exact initial Scheduler cut in §7.2.2, including time origin, ordering evidence and phase-state representation. Review the initial command boundary independently under item 7.
+8. Verifiable sources for the combat time origin, five indirect order-key values, reference types, generations and deterministic counters. The initial values in §7.2.2 are settled. Later step numbering remains open.
 9. The exact command-stream header and per-command payload envelope, including how their schema and canonicalization versions are published and retained.
 10. Physical payload representation, command-stream storage and operational retention calibration; the logical no-dangling-reference guarantee is approved by IS-DEC-008, but its durations, tiers, replication and availability SLAs remain open.
 
@@ -618,7 +630,7 @@ The empty GENESIS RNG-ledger prefix integrity representation and the policy for 
 - GDD D.13.3: scheduler input registries and CombatRandomContext.
 - CLF-016-R05: verified checkpoint restore or full replay from immutable inputs and exact command prefix.
 - CP-AUD-002: immutable genesis input reference.
-- CLF-016 data-schema draft 1.3, §§2–3, covers DeterministicInputReference, checkpoint state, cursors and version envelope.
+- CLF-016 data-schema draft 1.4, §§2–3, covers DeterministicInputReference, checkpoint state, cursors and version envelope.
 - FB-DEC-07: first-combat admission requires durable immutable InputSet, verified hash and usable GENESIS checkpoint before execution.
 - MOD-FB-004: authoritative Family Brawl daily scope and pinned ModePolicyId / ModePolicyVersion.
 - MOD-FB-005: proposed Family Brawl mode-initialization payload and participant/actor binding; remains unapproved.
@@ -634,8 +646,9 @@ The empty GENESIS RNG-ledger prefix integrity representation and the policy for 
 - `CLF-016-IS-DEC-007` — approved without reservation on 17 December 2026: ImmutableDependencyManifest schema, canonical direct-dependency ordering and recursive acyclic closure.
 - `CLF-016-IS-DEC-008` — approved without reservation on 17 December 2026: logical no-dangling-reference retention guarantee.
 - `CLF-016-IS-DEC-009` — approved without reservation on 18 December 2026: closure-complete initial state and authoritative scheduled-operation bodies with disjoint Scheduler reference projections.
+- [CLF-016-IS-DEC-010](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-010_SCHEDULER_PHASE_STATES_AND_GENESIS_CURSOR_APPROVED.md) — approved on 18 December 2026 for the three phase states and strict GENESIS Scheduler projection in §7.2.2.
 
-These approvals cover only the explicit scopes of their decision records. IS-DEC-006 through IS-DEC-008 approve the ModePolicy root/resolver, dependency manifest/closure and logical artifact-retention guarantee; IS-DEC-009 approves only initial-state closure completeness and Scheduler operation-body/reference separation. None of these decisions approves the complete InputSet schema, MOD-FB-005, the remaining mode-initialization rules or the acceptance scenarios as ratified tests.
+Each approval is limited to its decision record. The complete InputSet schema, MOD-FB-005, remaining mode-initialization rules and formal acceptance scenarios still require review.
 
 **Decision records:**
 - `decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-006_MODE_POLICY_ARTIFACT_REFERENCE_APPROVED.md`
@@ -643,6 +656,7 @@ These approvals cover only the explicit scopes of their decision records. IS-DEC
 - `decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-008_NO_DANGLING_ARTIFACT_RETENTION_APPROVED.md`
 
 - `decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-009_INITIAL_STATE_CLOSURE_AND_SCHEDULER_PROJECTIONS_APPROVED.md`
+- [IS-DEC-010 — Scheduler phase states and GENESIS cursor](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-010_SCHEDULER_PHASE_STATES_AND_GENESIS_CURSOR_APPROVED.md)
 - `decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-001_INPUTSET_IDENTITY_AND_VERSION_ENVELOPE_APPROVED.md`
 - `decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-002_CONFIGURATION_SNAPSHOT_REFERENCE_APPROVED.md`
 - `decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-003_COMBAT_RANDOM_CONTEXT_APPROVED.md`
@@ -650,7 +664,7 @@ These approvals cover only the explicit scopes of their decision records. IS-DEC
 - `decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-005_RNG_DECISION_KEY_IDENTITY_APPROVED.md`
 
 **Proposal status:** proposed_for_owner_review (partial owner approval)  
-**Approval:** partial — CLF-016-IS-DEC-001 through IS-DEC-009 approved within their explicit scopes; remaining contract decisions pending  
+**Approval:** partial — CLF-016-IS-DEC-001 through IS-DEC-010 approved within their explicit scopes. Other contract decisions remain pending.\
 **Implementation:** not_started  
 **Tests:** not_executed  
 **Canonical GDD v1.3.0:** unchanged

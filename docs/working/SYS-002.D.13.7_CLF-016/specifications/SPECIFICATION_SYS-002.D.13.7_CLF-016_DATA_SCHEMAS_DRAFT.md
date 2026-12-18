@@ -1,8 +1,8 @@
 # SYS-002.D.13.7 — CLF-016
 ## Spécification des schémas de données — Recoverable Execution
 
-**Version du document :** draft 1.3  
-**Date :** 17 décembre 2026  
+**Version du document :** draft 1.4\
+**Date :** 18 décembre 2026\
 **Statut :** `draft_under_review`  
 **Structure contractuelle R01–R07 :** `approved`  
 **Schéma `CombatCheckpoint` :** `pending_coherence_review`  
@@ -13,6 +13,8 @@
 **Contrat global CLF-016 :** `pending_validation`  
 **Implémentation :** `not_started`  
 **Tests :** `not_executed`
+
+> La révision 1.4 intègre [IS-DEC-010](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-010_SCHEDULER_PHASE_STATES_AND_GENESIS_CURSOR_APPROVED.md) dans `CombatCheckpoint` draft 0.3. Elle aligne les trois états de phase et précise les valeurs initiales du Scheduler à `GENESIS`. La revue de cohérence du schéma reste ouverte.
 
 > Ce document propose les contrats de données logiques des cinq structures identifiées dans l'audit CLF-016. Il ne choisit aucune technologie de stockage, aucun format binaire, aucune bibliothèque cryptographique ni aucun type propre à un langage. La révision 1.3 intègre CLF-016-IS-DEC-005 : `CommittedRandomDecisionRecord.DecisionKey` réutilise désormais le type canonique `CombatRandomDecisionKey` défini dans le GDD D.13.3, sans modèle concurrent `StableDecisionKey`. Cette modification n'approuve pas le schéma InputSet complet. La révision 1.2 intègre FC-DEC-08 et FC-DEC-09 ainsi que FC-INV-029 et FC-INV-030, approuvés sans réserve le 16 décembre 2026. `FinalizationCandidate.TerminalStateSnapshotHash` est la copie exacte de `TerminalStateSnapshot.PayloadHash` du snapshot committé référencé ; `CandidateId` est l'identité durable et la clé d'idempotence de `FinalizationCandidateCommit`, sans champ `CandidateCommitId` distinct. La transaction conserve l'atomicité, l'idempotence et le fencing de l'epoch du writer actif définis par FC-DEC-07. Le candidat ne déclenche aucune publication ni aucun effet externe avant `FinalCommit`. La révision conserve FC-DEC-01 à FC-DEC-07 et leurs invariants approuvés, dont le payload strictement typé, `ResultVersionCandidate` immuable et l'intégrité canonique versionnée. La traçabilité des schémas de payload de sortie propres aux modes reste à finaliser avant la clôture complète de la revue de cohérence de `FinalizationCandidate`. Les révisions antérieures intègrent les décisions `TSS-DEC-01` à `TSS-DEC-07`, `CP-DEC-01` à `CP-DEC-08` et `ABR-DEC-01` à `ABR-DEC-08` ; `TerminalStateSnapshot` et `CombatAbortRecord` ont passé leur revue de cohérence, tandis que `CombatCheckpoint` reste soumis à sa propre revue. `CombatResult` reste à auditer.
 
@@ -124,7 +126,7 @@ CombatCheckpoint
 │   ├── PhaseResumeCursor: PhaseResumeCursor
 │   │   ├── PhaseStepOrdinal: NonNegativeInteger
 │   │   ├── NextOperationId: Optional<OpaqueId>
-│   │   └── PhaseState: OPEN | CLOSED
+│   │   └── PhaseState: NOT_STARTED | IN_PROGRESS | CLOSED
 │   ├── CurrentReactionChainId: Optional<OpaqueId>
 │   ├── PendingOperations: OrderedCollection<PendingOperationRef>
 │   ├── OperationGenerations: Collection<OperationGeneration>
@@ -175,7 +177,22 @@ CommittedRandomDecisionRecord
 
 Les statistiques effectives dérivées ne sont pas une source de vérité indépendante : elles sont reconstruites à partir des états de base et des contributions versionnées. Les `OffensiveSnapshots` déjà capturés restent au contraire immuables et doivent être disponibles tant qu'une action peut encore les consommer.
 
-`PhaseResumeCursor` identifie la position exacte à reprendre dans la phase courante. `PhaseStepOrdinal` est monotone dans la phase ; `NextOperationId` désigne l'opération indépendante suivante lorsqu'elle existe ; `PhaseState` distingue une phase encore ouverte d'une phase déjà clôturée. La reprise n'effectue aucun retour vers une phase clôturée.
+**Curseur du Scheduler.** [IS-DEC-010](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-010_SCHEDULER_PHASE_STATES_AND_GENESIS_CURSOR_APPROVED.md) conserve les trois états de `PhaseResumeCursor.PhaseState` prévus par CP-AUD-005. Pour la phase et l’instant courants, `NOT_STARTED` indique que la phase n’a pas commencé, `IN_PROGRESS` qu’elle a commencé sans être terminée et `CLOSED` qu’elle est clôturée. La reprise ne revient jamais dans une phase clôturée au même instant. L’ancien état `OPEN` est ambigu. Aucune conversion automatique n’est approuvée.
+
+**Valeurs approuvées à GENESIS.** Le checkpoint reprend l’état initial du même combat avant la première étape du Scheduler.
+
+| Champ | Valeur ou condition |
+|---|---|
+| `SchedulerSnapshot.LogicalTimeUs` | Origine logique du combat `CombatClock.CombatTimeOriginUs`, sans constante universelle implicite. |
+| `SchedulerSnapshot.CurrentPhase` | `EXPIRE_EFFECTS` (phase 0). |
+| `PhaseResumeCursor.PhaseState` | `NOT_STARTED`. |
+| `PhaseResumeCursor.PhaseStepOrdinal` | `0` étape terminée dans la phase à cet instant. |
+| `PhaseResumeCursor.NextOperationId` | Identifiant de la première opération indépendante échue et admissible dans cette phase à cet instant, selon l’ordre canonique. Champ absent s’il n’en existe aucune. |
+| `SchedulerSnapshot.CurrentReactionChainId` | Absent. |
+| `CausalQueueSnapshot.PendingImmediateReactions` | Collection vide explicite `[]`, identique à `InputSet.InitialCausalQueue`. |
+| `SchedulerSnapshot.PendingOperations` | Projection ordonnée complète des opérations ordinaires en attente, y compris les échéances ultérieures. |
+
+Le pointeur `NextOperationId` ne consomme aucune opération. Son absence est compatible avec une file ordinaire non vide. À `POST_COMMIT`, le curseur conserve la position exacte après le dernier travail durable, avec `PhaseStepOrdinal` monotone dans la phase. La chaîne courante et les réactions immédiates admises sont conservées et traitées avant l’opération indépendante suivante. La règle de vacuité initiale ne s’applique pas à cette reprise.
 
 `VersionedTypedPayload` ne permet pas un bloc arbitraire non typé : il doit identifier un type de domaine, une version de schéma et un contenu validable. Une extension inconnue ou incompatible ne peut pas être ignorée silencieusement.
 
@@ -219,7 +236,9 @@ Les checkpoints sont examinés par `CheckpointSequence` décroissante. Pour chaq
 
 ### 3.5 Points restant ouverts pour `CombatCheckpoint`
 
-Les huit décisions `CP-DEC-01` à `CP-DEC-08` sont approuvées et intégrées. Les choix suivants restent volontairement hors de leur portée et ne sont pas décidés par cette révision :
+Les décisions `CP-DEC-01` à `CP-DEC-08` et la portée précise de `IS-DEC-010` sont intégrées. Les points suivants restent ouverts.
+
+- source vérifiable de l’origine temporelle, données de tri, références des opérations, générations, compteurs et numérotation des étapes à `POST_COMMIT`
 
 - algorithme cryptographique concret et format de canonicalisation ;
 - matrice de compatibilité des versions et migrations autorisées ;
@@ -729,7 +748,8 @@ Ce brouillon ne décide pas :
 |---|---|
 | Structure contractuelle `CLF-016-R01` à `R07` | `approved` |
 | Contenu détaillé des clauses R01 à R07 | `pending_detailed_validation` |
-| `CombatCheckpoint` draft 0.2 | `pending_coherence_review` |
+| `CombatCheckpoint` draft 0.3 | `pending_coherence_review` |
+| `CLF-016-IS-DEC-010` | `approved` pour les trois états de phase et le curseur initial à GENESIS |
 | `CombatAbortRecord` draft 0.4 | `coherence_review_passed` |
 | Décisions ABR-DEC-01 à ABR-DEC-08 | `approved` |
 | Audit ABR-AUD-001 à ABR-AUD-008 | `accepted_and_integrated` |

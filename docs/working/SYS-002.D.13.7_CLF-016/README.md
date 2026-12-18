@@ -13,7 +13,7 @@ This directory contains **working drafts and audit records** for the Recoverable
 | Artifact | Status |
 |---|---|
 | CombatCheckpoint decisions CP-DEC-01 to CP-DEC-08 | approved |
-| CombatCheckpoint schema draft 0.2 | pending_coherence_review |
+| [CombatCheckpoint schema](specifications/SPECIFICATION_SYS-002.D.13.7_CLF-016_DATA_SCHEMAS_DRAFT.md) draft 0.3 and [audit](specifications/AUDIT_CLF-016_COMBATCHECKPOINT_DRAFT.md) 0.3 | `pending_coherence_review` after the IS-DEC-010 alignment |
 | CombatAbortRecord decisions ABR-DEC-01 to ABR-DEC-08 | approved |
 | CombatAbortRecord schema draft 0.4 and audit 0.5 | coherence_review_passed |
 | ABR-INV-020 | inherited_approved_from_CP-INV-023 |
@@ -35,14 +35,15 @@ This directory contains **working drafts and audit records** for the Recoverable
 | Family Brawl MOD-FB-004 | approved participant daily-state contracts, daily initialization/reset gate, derived tier and exactly-once atomic lane-result application; lifecycle transition semantics extended by FB-DEC-07 |
 | Family Brawl MOD-FB-005 | proposed versioned combat-initialization payload with ParticipantId-to-FamilyQueueId-to-ActorId binding; roster reference corrected in draft to a distinct immutable typed-payload reference; owner approval and CLF-016 compatibility review pending |
 | Family Brawl research audit draft 1.4 | FB-DEC-01/02/03/04/05/06/07 and MOD-FB-001/002/003/004 approved; version-aware source research added; Japanese Pal ATK/debuff divergence flagged; current Global/European Pal interaction, owner-ATK snapshot bridge, completion predicate, lane reassignment and no-winner edge cases remain open |
-| CLF-016 InputSet audit 0.9 | partial owner approval: IS-DEC-001 to IS-DEC-009 approved within explicit scopes; IS-AUD-015 to IS-AUD-018 closed within their explicit decision scopes; remaining generic InputSet contract decisions open |
-| CLF-016 InputSet proposal 0.9 | partial owner approval: IS-DEC-001 to IS-DEC-009; initial-state closure and Scheduler operation-body/reference separation approved within scope; complete InputSet contract remains non-normative |
-| [InitialState to GENESIS field matrix](specifications/AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md) 0.2 | IS-AUD-019 and IS-AUD-020 open, twelve state projections mapped, [initial Scheduler cut](specifications/AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#82-strict-pre-execution-genesis) awaiting owner review |
-| CLF-016 data-schema draft 1.3 | canonical `CombatRandomDecisionKey` applied to `CommittedRandomDecisionRecord`; full schema remains under review |
+| [CLF-016 InputSet audit](specifications/AUDIT_CLF-016_INPUTSET_AND_MODE_INITIALIZATION_DRAFT.md) 0.10 | IS-DEC-001 through IS-DEC-010 approved only in scope. IS-AUD-019 open and IS-AUD-020 partially resolved. |
+| [CLF-016 InputSet proposal](specifications/PROPOSAL_CLF-016_INPUTSET_SCHEMA_AND_MODE_INITIALIZATION_CONTRACT.md) 0.10 | Initial closure, queue separation, phase states and strict GENESIS approved within scope. The complete contract remains under review. |
+| [IS-DEC-010](decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-010_SCHEDULER_PHASE_STATES_AND_GENESIS_CURSOR_APPROVED.md) | Approved on 18 December 2026 for `NOT_STARTED`, `IN_PROGRESS`, `CLOSED` and the [initial Scheduler values](specifications/AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#82-strict-pre-execution-genesis). |
+| [InitialState to GENESIS field matrix](specifications/AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md) 0.3 | Ordering, clock, counter, generation and reference bindings still need review. |
+| [CLF-016 data-schema](specifications/SPECIFICATION_SYS-002.D.13.7_CLF-016_DATA_SCHEMAS_DRAFT.md) 1.4 and [Recoverable Execution](specifications/SPECIFICATION_SYS-002.D.13.7_CLF-016_RECOVERABLE_EXECUTION_DRAFT.md) 0.6 | Shared cursor aligned with IS-DEC-010. No global ratification or migration. |
 | CombatResult | pending_audit |
 | CLF-016 overall | pending_validation |
 
-Latest continuation point: [PASSATION_SYS-002_2026-12-18_CLF016_GENESIS_COHERENCE.md](PASSATION_SYS-002_2026-12-18_CLF016_GENESIS_COHERENCE.md). Historical passations remain available for provenance.
+Latest continuation point: [PASSATION_SYS-002_2026-12-18_CLF016_GENESIS_CURSOR_APPROVED.md](PASSATION_SYS-002_2026-12-18_CLF016_GENESIS_CURSOR_APPROVED.md). Historical passations remain available for provenance.
 
 
 ## Conversation continuity protocol
