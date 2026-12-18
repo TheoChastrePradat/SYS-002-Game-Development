@@ -1,7 +1,7 @@
 # SYS-002.D.13.7 — CLF-016
 ## Recoverable Execution, cohérence transactionnelle et abandon technique
 
-**Version du document :** draft 0.6\
+**Version du document :** draft 0.7\
 **Date :** 18 décembre 2026\
 **Référentiel de travail :** SYS-002 GDD v1.3.0 + décisions complémentaires de staging  
 **Statut :** `draft_under_review` · structure R01–R07 approuvée  
@@ -103,6 +103,8 @@ EXECUTING → INTERRUPTED → RECOVERING → EXECUTING
 
 L'interruption temporaire ne modifie pas à elle seule `CombatLifecycleStatus`. La transition vers `ABORTED` n'est autorisée qu'après constat qu'aucune voie de restauration complète et vérifiable ne subsiste.
 
+**Précision approuvée — [IS-DEC-025](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-025_CAPACITY_FAILURE_LIFECYCLE_APPROVED.md).** Pour les quatre séquences d'IS-DEC-024, après admission, l'épuisement seul n'interrompt pas les transitions légales sans allocation. Un dépassement de capacité d'une transition obligatoire entraîne son rejet atomique et l'interruption technique, sans modification du statut métier. La reprise et l'abandon suivent les conditions spécifiques ci-dessous.
+
 Après un état terminal (`FINALIZED` ou `ABORTED`), `ExecutionAvailability` n'est plus un état d'exécution actif ; le statut métier terminal prévaut.
 
 ### 3.3 Séparation du résultat
@@ -180,6 +182,8 @@ Exigences :
 6. Si aucun checkpoint n'est utilisable, un rejeu complet depuis les entrées initiales est autorisé uniquement si l'ensemble des entrées, commandes, versions et faits durables nécessaires est complet et vérifiable.
 7. Si aucune voie de restauration intégrale n'est démontrable, l'instance DOIT passer à `ABORTED`.
 8. Les incompatibilités de moteur, schéma, règles, configuration ou RNG interdisent une reprise, sauf mécanisme de compatibilité/migration explicitement versionné et approuvé.
+
+**IS-DEC-025, portée limitée.** Pour une transition obligatoire bloquée par la capacité, une restauration complète exige en plus une continuation vérifiable permettant cette transition. Un checkpoint valide reste valide. Conserver la frontière durable, évaluer les voies de récupération autorisées et exclure tout retour en arrière visant à récupérer de la capacité. Aucun abandon sur la seule base d'un compteur épuisé.
 
 ### `CLF-016-R06` — Finalisation reprenable et commit terminal unique
 
@@ -477,6 +481,8 @@ Les sources de restauration sont essayées dans cet ordre :
 
 Un checkpoint corrompu est rejeté, mais sa corruption ne rend pas automatiquement le combat irrécupérable. Une restauration approximative, partielle ou fondée sur une supposition est interdite.
 
+Pour le cas IS-DEC-025, appliquer également la vérification de la continuation obligatoire. La politique de fallback demeure inchangée : ne pas rejeter un checkpoint valide ni inventer de tentative pour démontrer un blocage déterministe.
+
 ## 9. Procédure de récupération
 
 ### 9.1 Séquence fonctionnelle
@@ -497,6 +503,8 @@ Un checkpoint corrompu est rejeté, mais sa corruption ne rend pas automatiqueme
 11. Vérifier de nouveau les invariants globaux avant de réautoriser l'exécution.
 12. Passer `ExecutionAvailability` à `EXECUTING` et reprendre le Scheduler au prochain point logique admissible.
 13. Si aucune restauration complète n'est démontrable, enregistrer l'incident et passer la `CombatInstance` à `ABORTED`.
+
+**Cas IS-DEC-025.** Avant le retour à `EXECUTING`, vérifier la capacité de la prochaine transition obligatoire. Si aucune continuation licite et vérifiable ne subsiste et que toutes les voies autorisées reproduisent nécessairement le blocage établi, utiliser `AbortCommit` selon les conditions de la décision. Le dernier point vérifié est conservé. Un résultat terminal ou abandon déjà durable reste inchangé.
 
 ### 9.2 Interdictions pendant la récupération
 
@@ -604,6 +612,8 @@ Les catégories suivantes sont candidates et nécessitent une ratification :
 - `FINALIZATION_INTEGRITY_FAILURE`.
 
 Un événement de mode tel qu'un forfait, une déconnexion ou un timeout ne doit pas être inséré dans cette taxonomie sans décision explicite du mode.
+
+La classification et la preuve du blocage de capacité d'IS-DEC-025 font l'objet d'une [proposition spécifique](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#proposed-capacity-failure-evidence) en attente d'arbitrage. Aucune valeur de code ni modification de schéma n'est encore approuvée.
 
 ## 12. Frontières avec les systèmes externes
 
