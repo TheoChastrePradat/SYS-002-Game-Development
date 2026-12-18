@@ -2,15 +2,15 @@
 ## Proposal — Immutable InputSet Schema and Mode-Specific Initialization Contract
 
 **Proposal ID:** CLF-016-IS-PROP-001  
-**Version:** 0.23\
+**Version:** 0.24\
 **Date:** 18 December 2026  
 **Status:** proposed_for_owner_review  
-**Approval:** partial — CLF-016-IS-DEC-001 through IS-DEC-021 approved within their explicit scopes. Other contract decisions remain pending.\
+**Approval:** partial — CLF-016-IS-DEC-001 through IS-DEC-022 approved within their explicit scopes. Other contract decisions remain pending.\
 **Implementation:** not_started  
 **Tests:** not_executed  
-**Dependencies** include CLF-016 InputSet audit 0.23, CP-AUD-002, CP-AUD-005, SCHED-018 and FB-DEC-07.
+**Dependencies** include CLF-016 InputSet audit 0.24, CP-AUD-002, CP-AUD-005, SCHED-018 and FB-DEC-07.
 
-> This is a proposed logical data contract. It does not amend the canonical GDD v1.3.0, ratify CLF-016 globally, approve MOD-FB-005 or authorize implementation. All invariants and acceptance scenarios below remain proposals except the subsets explicitly approved in CLF-016-IS-DEC-001 through IS-DEC-021.
+> This is a proposed logical data contract. It does not amend the canonical GDD v1.3.0, ratify CLF-016 globally, approve MOD-FB-005 or authorize implementation. All invariants and acceptance scenarios below remain proposals except the subsets explicitly approved in CLF-016-IS-DEC-001 through IS-DEC-022.
 
 ## 1. Objective
 
@@ -419,7 +419,7 @@ The [queue comparison](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#72-bidire
 
 [IS-DEC-011](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-011_SCHEDULER_ORDER_KEY_SINGLE_SOURCE_APPROVED.md) approves [one declared source per ordering component](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#74-evidence-for-the-ordering-key) for each category of independent operation. Derive a component from immutable inputs and pinned rules when uniquely reproducible. Otherwise preserve the assigned value once with its logical owner and resolve it by scoped identity. Missing, ambiguous or conflicting evidence blocks verification of that restoration path. Never substitute another source on failure or infer the order from the queue being verified.
 
-The §3.1 record is unchanged. Carrier fields, additional ordinal scopes, action commit ordinal semantics and remaining producer bindings require separate review.
+The §3.1 record is unchanged. Carrier fields, additional ordinal scopes, numeric conventions and remaining producer bindings require separate review.
 
 #### 7.2.4 Approved logical sources of the five indirect values
 
@@ -463,9 +463,13 @@ The direct `ScheduledTimeUs` and final `OperationId` remain on the existing body
 
 [Matrix §7.7](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#approved-interpretation-of-currentexecutionordinal) under IS-DEC-021 requires deriving `CurrentExecutionOrdinal` from the verified journal position at the durable boundary. It is absent for `EMPTY` and equals `LastEventExecutionOrdinal` for `EVENT_PREFIX`. The next allocation, phase progress and commit sequence remain distinct.
 
-#### 7.2.14 Proposed action commit ordinal
+#### 7.2.14 Approved action commit ordinal
 
-[Matrix §7.7](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#proposed-action-commit-ordinal) proposes one strictly increasing ordinal per successful action commitment within the combat. Commit it with the action record and preserve it on retry. This proposal is distinct from the approved journal projection and awaits owner review.
+[IS-DEC-022](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-022_ACTION_COMMIT_ORDINAL_APPROVED.md) approves [one strictly increasing rank per successful action commitment](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#approved-action-commit-ordinal) within a combat. Commit it atomically with the record in Scheduler order. A child needs its own successful commitment to receive a rank. Preserve the ordinal on retry and later cancellation. Rejection and rollback allocate no durable commitment rank. Transaction and journal order remain distinct.
+
+#### 7.2.15 Proposed numeric conventions
+
+[Matrix §7.7](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#proposed-numeric-rules-for-four-combat-sequences) proposes starting four combat sequences at 1 for new combats and advancing each by one per durable assignment. Restore their actual next values under IS-DEC-018. This proposal awaits owner review. Capacity and exhaustion remain separate.
 
 ### 7.3 Lifecycle status at GENESIS
 
@@ -667,7 +671,11 @@ IS-DEC-020 covers six identities and two local scopes.
 
 ### 9.14 Scope of IS-DEC-021
 
-Section 7.2.13 is approved for the last committed domain event or logical absence only. The action commit ordinal, physical adapters and precise allocation rules remain open.
+IS-DEC-021 covers the last committed domain event or logical absence only.
+
+### 9.15 Scope of IS-DEC-022
+
+Section 7.2.14 settles action commitment order and attribution only. Initial values, increments, exhaustion and the history adapter remain open.
 
 ## 10. Proposed acceptance scenarios
 
@@ -712,7 +720,7 @@ The following items remain for explicit owner review:
 5. The lifecycle/recording behavior for invalid inputs before RUNNING.
 6. The complete canonicalization specification and global integrity contract; the logical hash boundaries approved in IS-DEC-002 do not select a cryptographic algorithm.
 7. The exact initial command cursor rule if a command can be accepted before GENESIS.
-8. Review per-category priorities and action commit ordinal semantics separately. The initial values in §7.2.2 are settled. Later step numbering remains open.
+8. Review per-category priorities and numeric allocation rules separately. The initial values in §7.2.2 are settled. Later step numbering remains open.
 9. The exact command-stream header and per-command payload envelope, including how their schema and canonicalization versions are published and retained.
 10. Physical payload representation, command-stream storage and operational retention calibration; the logical no-dangling-reference guarantee is approved by IS-DEC-008, but its durations, tiers, replication and availability SLAs remain open.
 
@@ -754,6 +762,7 @@ The empty GENESIS RNG-ledger prefix integrity representation and the policy for 
 - [IS-DEC-019](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-019_COMBAT_SEQUENCES_APPROVED.md) covers the first eight combat-scoped sequences and their common allocation rules.
 - [IS-DEC-020](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-020_RUNTIME_IDENTITIES_AND_LOCAL_CYCLES_APPROVED.md) covers six combat identities, Pal attack cycles and committed tick ordinals.
 - [IS-DEC-021](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-021_CURRENT_EXECUTION_ORDINAL_APPROVED.md) binds the clock ordinal to the last committed domain event, absent for an empty journal.
+- [IS-DEC-022](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-022_ACTION_COMMIT_ORDINAL_APPROVED.md) covers the order of successful action commitments within a combat.
 
 Each approval is limited to its decision record. The complete InputSet schema, MOD-FB-005, remaining mode-initialization rules and formal acceptance scenarios still require review.
 
@@ -775,6 +784,7 @@ Each approval is limited to its decision record. The complete InputSet schema, M
 - [IS-DEC-019](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-019_COMBAT_SEQUENCES_APPROVED.md) covers the first eight combat-scoped sequences and their common allocation rules.
 - [IS-DEC-020](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-020_RUNTIME_IDENTITIES_AND_LOCAL_CYCLES_APPROVED.md) covers six combat identities, Pal attack cycles and committed tick ordinals.
 - [IS-DEC-021](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-021_CURRENT_EXECUTION_ORDINAL_APPROVED.md) binds the clock ordinal to the last committed domain event, absent for an empty journal.
+- [IS-DEC-022](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-022_ACTION_COMMIT_ORDINAL_APPROVED.md) covers the order of successful action commitments within a combat.
 - `decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-001_INPUTSET_IDENTITY_AND_VERSION_ENVELOPE_APPROVED.md`
 - `decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-002_CONFIGURATION_SNAPSHOT_REFERENCE_APPROVED.md`
 - `decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-003_COMBAT_RANDOM_CONTEXT_APPROVED.md`
@@ -782,7 +792,7 @@ Each approval is limited to its decision record. The complete InputSet schema, M
 - `decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-005_RNG_DECISION_KEY_IDENTITY_APPROVED.md`
 
 **Proposal status:** proposed_for_owner_review (partial owner approval)  
-**Approval:** partial — CLF-016-IS-DEC-001 through IS-DEC-021 approved within their explicit scopes. Other contract decisions remain pending.\
+**Approval:** partial — CLF-016-IS-DEC-001 through IS-DEC-022 approved within their explicit scopes. Other contract decisions remain pending.\
 **Implementation:** not_started  
 **Tests:** not_executed  
 **Canonical GDD v1.3.0:** unchanged
