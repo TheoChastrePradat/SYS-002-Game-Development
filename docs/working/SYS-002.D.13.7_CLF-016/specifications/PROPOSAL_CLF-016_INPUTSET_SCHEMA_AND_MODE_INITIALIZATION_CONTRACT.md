@@ -2,15 +2,15 @@
 ## Proposal — Immutable InputSet Schema and Mode-Specific Initialization Contract
 
 **Proposal ID:** CLF-016-IS-PROP-001  
-**Version:** 0.11\
+**Version:** 0.12\
 **Date:** 18 December 2026  
 **Status:** proposed_for_owner_review  
-**Approval:** partial — CLF-016-IS-DEC-001 through IS-DEC-010 approved within their explicit scopes. Other contract decisions remain pending.\
+**Approval:** partial — CLF-016-IS-DEC-001 through IS-DEC-011 approved within their explicit scopes. Other contract decisions remain pending.\
 **Implementation:** not_started  
 **Tests:** not_executed  
-**Dependencies** include CLF-016 InputSet audit 0.11, CP-AUD-002, CP-AUD-005, SCHED-018 and FB-DEC-07.
+**Dependencies** include CLF-016 InputSet audit 0.12, CP-AUD-002, CP-AUD-005, SCHED-018 and FB-DEC-07.
 
-> This is a proposed logical data contract. It does not amend the canonical GDD v1.3.0, ratify CLF-016 globally, approve MOD-FB-005 or authorize implementation. All invariants and acceptance scenarios below remain proposals except the subsets explicitly approved in CLF-016-IS-DEC-001 through IS-DEC-010.
+> This is a proposed logical data contract. It does not amend the canonical GDD v1.3.0, ratify CLF-016 globally, approve MOD-FB-005 or authorize implementation. All invariants and acceptance scenarios below remain proposals except the subsets explicitly approved in CLF-016-IS-DEC-001 through IS-DEC-011.
 
 ## 1. Objective
 
@@ -415,11 +415,11 @@ IS-AUD-019 records the unresolved adapters. It grants no permission to seed prio
 
 The [queue comparison](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#72-bidirectional-check) still needs verifiable ordering, time-origin, reference, generation and counter bindings. [The approval boundary](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#82-strict-pre-execution-genesis) leaves POST_COMMIT numbering, the command cursor and lifecycle status open.
 
-#### 7.2.3 Proposed evidence for canonical order
+#### 7.2.3 Approved source rule for canonical order
 
-The [binding review](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#74-evidence-for-the-ordering-key) proposes one declared source per component of `ScheduledOperationOrderKey` for each operation category. Derive a component from immutable inputs and pinned rules when uniquely reproducible. Otherwise preserve the assigned value once with its logical owner and resolve it by scoped identity. Missing or conflicting evidence blocks verification. Never recover the ordinal from the queue position being verified.
+[IS-DEC-011](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-011_SCHEDULER_ORDER_KEY_SINGLE_SOURCE_APPROVED.md) approves [one declared source per ordering component](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#74-evidence-for-the-ordering-key) for each category of independent operation. Derive a component from immutable inputs and pinned rules when uniquely reproducible. Otherwise preserve the assigned value once with its logical owner and resolve it by scoped identity. Missing, ambiguous or conflicting evidence blocks verification of that restoration path. Never substitute another source on failure or infer the order from the queue being verified.
 
-This proposal leaves the §3.1 record unchanged. Carrier fields, actorless or rootless comparisons, ordinal scopes, generation owners, clock bindings and counter schemas require separate review. Only §7.2.2 has owner approval within this Scheduler comparison.
+The §3.1 record is unchanged. Carrier fields, actorless or rootless comparisons, ordinal scopes, generation owners, clock bindings and counter schemas require separate review.
 
 ### 7.3 Lifecycle status at GENESIS
 
@@ -579,6 +579,10 @@ The exact adapters and remaining invariants require separate review.
 
 Section 7.2.2 is approved for the three phase states and the initial Scheduler projection only. This settles that portion of IS-AUD-020. It leaves the full projection in IS-INV-012 under review and grants no blanket approval of the remaining invariants or scenarios.
 
+### 9.4 Scope of IS-DEC-011
+
+Section 7.2.3 settles only the single-source principle. The examples, field bindings and comparison choices remain proposals. IS-INV-021 retains its existing scope under IS-DEC-009. The complete IS-INV-012 projection is still under review.
+
 ## 10. Proposed acceptance scenarios
 
 | ID | Scenario | Expected result |
@@ -622,7 +626,7 @@ The following items remain for explicit owner review:
 5. The lifecycle/recording behavior for invalid inputs before RUNNING.
 6. The complete canonicalization specification and global integrity contract; the logical hash boundaries approved in IS-DEC-002 do not select a cryptographic algorithm.
 7. The exact initial command cursor rule if a command can be accepted before GENESIS.
-8. The proposed source rule in §7.2.3 and verifiable sources for the combat time origin, five indirect order-key values, reference types, generations and deterministic counters. The initial values in §7.2.2 are settled. Later step numbering remains open.
+8. Concrete bindings for the five indirect order-key values under §7.2.3, the combat time origin, reference types, generations and deterministic counters. The initial values in §7.2.2 are settled. Later step numbering remains open.
 9. The exact command-stream header and per-command payload envelope, including how their schema and canonicalization versions are published and retained.
 10. Physical payload representation, command-stream storage and operational retention calibration; the logical no-dangling-reference guarantee is approved by IS-DEC-008, but its durations, tiers, replication and availability SLAs remain open.
 
@@ -653,6 +657,7 @@ The empty GENESIS RNG-ledger prefix integrity representation and the policy for 
 - `CLF-016-IS-DEC-008` — approved without reservation on 17 December 2026: logical no-dangling-reference retention guarantee.
 - `CLF-016-IS-DEC-009` — approved without reservation on 18 December 2026: closure-complete initial state and authoritative scheduled-operation bodies with disjoint Scheduler reference projections.
 - [CLF-016-IS-DEC-010](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-010_SCHEDULER_PHASE_STATES_AND_GENESIS_CURSOR_APPROVED.md) — approved on 18 December 2026 for the three phase states and strict GENESIS Scheduler projection in §7.2.2.
+- [IS-DEC-011](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-011_SCHEDULER_ORDER_KEY_SINGLE_SOURCE_APPROVED.md) — approved on 18 December 2026 for the single-source rule in §7.2.3 only.
 
 Each approval is limited to its decision record. The complete InputSet schema, MOD-FB-005, remaining mode-initialization rules and formal acceptance scenarios still require review.
 
@@ -663,6 +668,7 @@ Each approval is limited to its decision record. The complete InputSet schema, M
 
 - `decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-009_INITIAL_STATE_CLOSURE_AND_SCHEDULER_PROJECTIONS_APPROVED.md`
 - [IS-DEC-010 — Scheduler phase states and GENESIS cursor](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-010_SCHEDULER_PHASE_STATES_AND_GENESIS_CURSOR_APPROVED.md)
+- [IS-DEC-011 — One source per Scheduler ordering component](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-011_SCHEDULER_ORDER_KEY_SINGLE_SOURCE_APPROVED.md)
 - `decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-001_INPUTSET_IDENTITY_AND_VERSION_ENVELOPE_APPROVED.md`
 - `decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-002_CONFIGURATION_SNAPSHOT_REFERENCE_APPROVED.md`
 - `decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-003_COMBAT_RANDOM_CONTEXT_APPROVED.md`
@@ -670,7 +676,7 @@ Each approval is limited to its decision record. The complete InputSet schema, M
 - `decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-005_RNG_DECISION_KEY_IDENTITY_APPROVED.md`
 
 **Proposal status:** proposed_for_owner_review (partial owner approval)  
-**Approval:** partial — CLF-016-IS-DEC-001 through IS-DEC-010 approved within their explicit scopes. Other contract decisions remain pending.\
+**Approval:** partial — CLF-016-IS-DEC-001 through IS-DEC-011 approved within their explicit scopes. Other contract decisions remain pending.\
 **Implementation:** not_started  
 **Tests:** not_executed  
 **Canonical GDD v1.3.0:** unchanged
