@@ -1,7 +1,7 @@
 # CLF-016 · InitialState to GENESIS
 
-- **Audit** CLF-016-IS-AUD-001 · IS-AUD-019 and IS-AUD-020 · draft 0.17 · 18 December 2026
-- **Status** `under_audit` · [IS-DEC-010](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-010_SCHEDULER_PHASE_STATES_AND_GENESIS_CURSOR_APPROVED.md) approved for phase states and strict GENESIS only · [IS-DEC-011](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-011_SCHEDULER_ORDER_KEY_SINGLE_SOURCE_APPROVED.md) approved for the single-source rule only · [IS-DEC-012](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-012_SCHEDULER_ORDER_KEY_SOURCES_APPROVED.md) approved for the five logical sources · [IS-DEC-013](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-013_ABSENT_RANK_ORDER_APPROVED.md) approved for absent-rank comparison · [IS-DEC-014](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-014_OPERATION_ORDERING_ROLES_APPROVED.md) approved for seven role mappings · [IS-DEC-015](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-015_COMBAT_TIME_ORIGIN_APPROVED.md) approved for the combat clock · [IS-DEC-016](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-016_OPERATION_REFERENCES_APPROVED.md) approved for logical references · [IS-DEC-017](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-017_GENERATION_SCOPES_APPROVED.md) approved for generations · [IS-DEC-018](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-018_DETERMINISTIC_COUNTERS_APPROVED.md) approved for counter keys and restoration · [IS-DEC-019](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-019_COMBAT_SEQUENCES_APPROVED.md) approved for eight sequences · [IS-DEC-020](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-020_RUNTIME_IDENTITIES_AND_LOCAL_CYCLES_APPROVED.md) approved for six identities and two local sequences · [IS-DEC-021](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-021_CURRENT_EXECUTION_ORDINAL_APPROVED.md) approved for the clock ordinal · [IS-DEC-022](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-022_ACTION_COMMIT_ORDINAL_APPROVED.md) approved for successful action commitments
+- **Audit** CLF-016-IS-AUD-001 · IS-AUD-019 and IS-AUD-020 · draft 0.18 · 18 December 2026
+- **Status** `under_audit` · [IS-DEC-010](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-010_SCHEDULER_PHASE_STATES_AND_GENESIS_CURSOR_APPROVED.md) approved for phase states and strict GENESIS only · [IS-DEC-011](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-011_SCHEDULER_ORDER_KEY_SINGLE_SOURCE_APPROVED.md) approved for the single-source rule only · [IS-DEC-012](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-012_SCHEDULER_ORDER_KEY_SOURCES_APPROVED.md) approved for the five logical sources · [IS-DEC-013](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-013_ABSENT_RANK_ORDER_APPROVED.md) approved for absent-rank comparison · [IS-DEC-014](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-014_OPERATION_ORDERING_ROLES_APPROVED.md) approved for seven role mappings · [IS-DEC-015](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-015_COMBAT_TIME_ORIGIN_APPROVED.md) approved for the combat clock · [IS-DEC-016](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-016_OPERATION_REFERENCES_APPROVED.md) approved for logical references · [IS-DEC-017](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-017_GENERATION_SCOPES_APPROVED.md) approved for generations · [IS-DEC-018](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-018_DETERMINISTIC_COUNTERS_APPROVED.md) approved for counter keys and restoration · [IS-DEC-019](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-019_COMBAT_SEQUENCES_APPROVED.md) approved for eight sequences · [IS-DEC-020](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-020_RUNTIME_IDENTITIES_AND_LOCAL_CYCLES_APPROVED.md) approved for six identities and two local sequences · [IS-DEC-021](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-021_CURRENT_EXECUTION_ORDINAL_APPROVED.md) approved for the clock ordinal · [IS-DEC-022](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-022_ACTION_COMMIT_ORDINAL_APPROVED.md) approved for successful action commitments · [IS-DEC-023](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-023_NUMERIC_SEQUENCE_RULES_APPROVED.md) approved for four numeric sequences
 - **Implementation** `not_started` · **Tests** `not_executed`
 
 **Review guide** · [Collection matrix](#21-collection-matrix) · [Queue checks](#72-bidirectional-check) · [Ordering rule](#74-evidence-for-the-ordering-key) · [Approved sources](#75-sources-for-the-five-indirect-values) · [Missing roles](#76-operation-categories-and-missing-roles) · [Supporting evidence](#77-clock-references-generations-and-counters) · [Phase states](#81-what-the-owner-already-approved) · [Approved GENESIS](#82-strict-pre-execution-genesis) · [GENESIS checks](#9-remaining-genesis-equality-checks) · [Examples](#10-review-examples-and-disposition)
@@ -31,9 +31,10 @@ Can an independent reader reconstruct the exact initial combat and detect a diff
 | [IS-DEC-020](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-020_RUNTIME_IDENTITIES_AND_LOCAL_CYCLES_APPROVED.md) | Six additional combat identities, Pal attack cycles and committed tick ordinals. |
 | [IS-DEC-021](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-021_CURRENT_EXECUTION_ORDINAL_APPROVED.md) | Last committed domain event in the verified prefix, absent for an empty journal. |
 | [IS-DEC-022](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-022_ACTION_COMMIT_ORDINAL_APPROVED.md) | Strict order of successful action commitments within each combat. |
+| [IS-DEC-023](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-023_NUMERIC_SEQUENCE_RULES_APPROVED.md) | First value 1 and unit increments for four independent sequences in new combats. |
 | [Recoverable Execution R05 and §8.4](SPECIFICATION_SYS-002.D.13.7_CLF-016_RECOVERABLE_EXECUTION_DRAFT.md) | Restore requires verifiable inputs, versions, facts and an exact command prefix. A bad checkpoint alone does not establish abandonment. |
 
-The field matrix was checkpointed in [d99da229](https://github.com/TheoChastrePradat/SYS-002-Game-Development/commit/d99da22977db776f3716e5cf9ce099116824705a). The original working baseline is commit `3b860c018fbecbd8b09fd828c78e4a54f04e63dd`. The three GDD sources match `main` at `dcee5a201ae16281e770a9a5a5d0bf0df89590de` by blob identity. This revision tracks IS-DEC-010 through IS-DEC-022 in the working drafts. No release or migration is authorized.
+The field matrix was checkpointed in [d99da229](https://github.com/TheoChastrePradat/SYS-002-Game-Development/commit/d99da22977db776f3716e5cf9ce099116824705a). The original working baseline is commit `3b860c018fbecbd8b09fd828c78e4a54f04e63dd`. The three GDD sources match `main` at `dcee5a201ae16281e770a9a5a5d0bf0df89590de` by blob identity. This revision tracks IS-DEC-010 through IS-DEC-023 in the working drafts. No release or migration is authorized.
 
 ## 2. Equality and authority
 
@@ -188,7 +189,7 @@ For a trigger, D.13.1 §12 pins `TriggerDefinitionId`, `Scope`, `EligibleEventKi
 
 ## 7. Scheduler projection and queue closure
 
-**IS-AUD-020 · partially resolved by IS-DEC-010 through IS-DEC-022.** The current drafts express the required relationship but lack enough field bindings to prove it from their shapes alone. The CLF-016 dossier contains specifications and scenarios, with no instantiated pair of InputSet and GENESIS records to validate. This is a document review. The examples below illustrate the checks and no execution is claimed.
+**IS-AUD-020 · partially resolved by IS-DEC-010 through IS-DEC-023.** The current drafts express the required relationship but lack enough field bindings to prove it from their shapes alone. The CLF-016 dossier contains specifications and scenarios, with no instantiated pair of InputSet and GENESIS records to validate. This is a document review. The examples below illustrate the checks and no execution is claimed.
 
 ### 7.1 Source and destination
 
@@ -240,7 +241,7 @@ At GENESIS, IS-DEC-010 excludes any admitted immediate reaction. At later bounda
 
 **Approved rule.** For each operation category, the versioned ordering contract declares one source for every component of the existing seven-part key. Derive a component when its value is uniquely determined by the verified bodies and pinned rules. Preserve a value assigned during construction or scheduling once with its logical owner when it cannot be derived. Resolve that value by scoped identity. Reject missing, conflicting or ambiguous evidence. A failed derivation cannot switch to a different source at restore time. Keep both queue projections as references and preserve the sole `ScheduledOperation` body collection.
 
-**Review boundary.** IS-DEC-012 approves the five logical sources. IS-DEC-013 approves the comparison in §7.6. IS-DEC-014 approves the seven role mappings. IS-DEC-015 settles the clock in §7.7. IS-DEC-016 settles the logical references. IS-DEC-017 settles generation scopes. IS-DEC-018 settles the common counter structure. IS-DEC-019 settles eight sequences. IS-DEC-020 settles six additional identities and two local sequences. IS-DEC-021 settles the event ordinal. IS-DEC-022 settles action commitment order. Physical adapters remain proposals.
+**Review boundary.** IS-DEC-012 approves the five logical sources. IS-DEC-013 approves the comparison in §7.6. IS-DEC-014 approves the seven role mappings. IS-DEC-015 settles the clock in §7.7. IS-DEC-016 settles the logical references. IS-DEC-017 settles generation scopes. IS-DEC-018 settles the common counter structure. IS-DEC-019 settles eight sequences. IS-DEC-020 settles six additional identities and two local sequences. IS-DEC-021 settles the event ordinal. IS-DEC-022 settles action commitment order. IS-DEC-023 settles four initial values and increments. Physical adapters remain proposals.
 
 **Worked counterexample.** Two phase-0 expirations A and B have equal preceding ranks and the same actor rank. Suppose a declared common ordinal scope assigns A the value 8 and B the value 3. Both are due and selectable. B must precede A even if A's ID sorts first. The same incorrect `[A, B]` in both snapshots and a pointer to A would pass a simple equality check. Reconstructing the key independently exposes the error. A counter whose next value is 9 could fit either assignment, so it cannot settle the tie. These numbers illustrate a document review only.
 
@@ -296,7 +297,7 @@ Respect [CLF-013 §14](../../../GDD/SYS-002_REFERENTIEL_V1.3.0/decisions/DECISIO
 
 ### 7.7 Clock, references, generations and counters
 
-**Separate review.** The following bindings complement [CP-AUD-005](AUDIT_CLF-016_COMBATCHECKPOINT_DRAFT.md) and [data-schema §3.2](SPECIFICATION_SYS-002.D.13.7_CLF-016_DATA_SCHEMAS_DRAFT.md). The clock and logical references are approved. Generation scopes are approved. The counter structure is approved. The first eight sequences are approved. Six additional identities and two local scopes are approved. The event ordinal projection is approved. Action commitment order is approved. Numeric conventions remain proposed.
+**Separate review.** The following bindings complement [CP-AUD-005](AUDIT_CLF-016_COMBATCHECKPOINT_DRAFT.md) and [data-schema §3.2](SPECIFICATION_SYS-002.D.13.7_CLF-016_DATA_SCHEMAS_DRAFT.md). The clock and logical references are approved. Generation scopes are approved. The counter structure is approved. The first eight sequences are approved. Six additional identities and two local scopes are approved. The event ordinal projection is approved. Action commitment order is approved. The first values and increments of four sequences are approved. Capacity remains proposed.
 
 | Evidence | Authority and validation |
 |---|---|
@@ -375,7 +376,7 @@ At GENESIS compare with `InitialSchedulerState.DeterministicSequenceCounters` af
 
 **Example.** In an illustrative increasing sequence with unit steps, operations 1 through 8 were allocated and only 2 and 5 remain pending. The next value is 9. Neither the two remaining entries nor the maximum surviving ID proves it. If the allocation history cannot be reconstructed, the stored value is required.
 
-Additional namespaces and scopes, initial values, increment rules, and exhaustion behavior remain separate. Do not introduce a second journal, RNG, command or commit cursor.
+Additional namespaces and scopes, other numeric conventions and exhaustion behavior remain separate. Do not introduce a second journal, RNG, command or commit cursor.
 
 #### Approved namespace inventory and allocation scopes
 
@@ -433,7 +434,7 @@ Reject a contradictory clock projection or unverifiable journal position for the
 
 **Example.** If the verified prefix ends at ordinal 42, a transaction with no domain event leaves the clock at 42. If the next transaction publishes events 43 and 44, the clock becomes 44 on commit. These illustrative values impose no contiguous numbering. Never infer the next allocation by adding one without an approved allocator rule.
 
-**Remaining producers.** Keep `CommitSequence` with the transaction boundary, command positions with the command stream, `DecisionLedgerOrdinal` with its ledger and `PhaseStepOrdinal` with the phase cursor. The action-specific `CommitOrdinal` in D.13.2 §15 is governed by IS-DEC-022. Do not equate it with a transaction sequence or event ordinal. The clock adapter for absence, numeric allocation rules and exhaustion behavior remain open.
+**Remaining producers.** Keep `CommitSequence` with the transaction boundary, command positions with the command stream, `DecisionLedgerOrdinal` with its ledger and `PhaseStepOrdinal` with the phase cursor. The action-specific `CommitOrdinal` in D.13.2 §15 is governed by IS-DEC-022. Do not equate it with a transaction sequence or event ordinal. The clock adapter for absence, capacity and exhaustion behavior remain open.
 
 #### Approved action commit ordinal
 
@@ -446,11 +447,11 @@ Reject a contradictory clock projection or unverifiable journal position for the
 
 **Example.** An action commits and publishes two events. A separate technical transaction then commits without an event. The action still has one ordinal, the clock points to the second event, and only the transaction position advances during the technical commit. Replaying a lost acknowledgement returns the same action record.
 
-IS-DEC-022 leaves the storage adapter for action history, exact starting value, increment, exhaustion and other allocation mechanics open.
+IS-DEC-023 subsequently fixes the first value and increment for new combats. The action history adapter and exhaustion handling remain open.
 
-#### Proposed numeric rules for four combat sequences
+#### Approved numeric rules for four combat sequences
 
-**Next arbitration.** For a new combat using this proposed policy, start each of the following independent sequences at 1 and advance its next value by one for every new durable assignment. Pin the policy before construction. Never renumber an existing combat or infer compatibility with an earlier revision.
+**Approved under [IS-DEC-023](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-023_NUMERIC_SEQUENCE_RULES_APPROVED.md).** For a new combat using this policy, start each of the following independent sequences at 1 and advance its next value by one for every new durable assignment. Pin the policy before construction. Never renumber an existing combat or infer compatibility with an earlier revision.
 
 | Sequence | What consumes one value |
 |---|---|
@@ -461,13 +462,28 @@ IS-DEC-022 leaves the storage adapter for action history, exact starting value, 
 
 **Atomicity.** Commit all affected advances with their facts. Rejection, rollback or retry of a committed fact consumes no additional value for that fact. A separately recorded rejection event still takes its own event ordinal. A later cancellation never frees an assigned value. The surviving queue may have gaps.
 
-**Recovery.** Preserve IS-DEC-018. Use the actual boundary after initial scheduling. An empty journal means the current event ordinal is absent under IS-DEC-021, while the first event allocation would be 1. Do not initialize all four sequences to 1 on restore.
+**Recovery.** Preserve IS-DEC-018. Use the actual boundary after initial scheduling. An empty journal means the current event ordinal is absent under IS-DEC-021, while the first event allocation is 1. Do not initialize all four sequences to 1 on restore.
 
 **Example.** If the next action ordinal is 4 and the next event ordinal is 11, one successful commitment publishing three events uses action rank 4 and event ranks 11, 12 and 13. After commit the clock displays 13. The next values are 5 and 14. A retry leaves them unchanged.
 
 **Remaining producers.** No numeric conversion is proposed for opaque IDs, including `CommitId`, `AttackCycleId` or chain identities. The committed tick ordinal is channel-local. `PhaseStepOrdinal` counts completed steps and retains its approved initial zero. Generations identify revisions. Transaction, command and RNG cursors retain their own authorities. No extra counter follows from a reference alone.
 
-**Separate capacity review.** Specify the maximum, how to represent exhaustion, and how to reject an entire allocation batch before any partial write if its range is unavailable. Never infer that a rollover is safe. The damage arithmetic rule in D.13.4 §23 concerns another contract. No numeric width, exhaustion policy, encoding or migration is selected here.
+#### Proposed capacity and exhaustion rules
+
+**Next arbitration.** For the four sequences in IS-DEC-023 only, use the positive signed 64-bit range, from 1 through `M = 9 223 372 036 854 775 807` inclusive. This is a proposed logical limit. D.13.4 §23 covers damage arithmetic and does not decide the range of these sequences.
+
+**Last assignment.** Use the last value once. A sequence is either available with its exact `NextValue` or exhausted with no numeric next value. The latter is a proposed extension to the IS-DEC-018 representation for this boundary only. It must be explicit or uniquely derivable from verified evidence. A missing required count is never proof of exhaustion. Do not wrap, clamp, reuse a value or calculate `M + 1`.
+
+**Atomic check.** Determine new assignments after resolving retries. For each affected sequence with next value `n` and positive demand `k`, check `1 ≤ n ≤ M` and `k − 1 ≤ M − n` before computing a last value. Require every affected sequence to pass before publishing any change. An exhausted sequence can satisfy only zero demand. When the check succeeds, the last assigned value is `n + (k − 1)`. If it equals `M`, commit exhaustion with the facts. Otherwise commit its successor.
+
+| Starting state | Demand | Expected result under review |
+|---|---|---|
+| Available at `M − 1` | Two events | Assign both final values and mark the event sequence exhausted. |
+| Available at `M − 1` | Three events plus a new action commitment | Reject the whole transaction. No event, action rank, cost or cooldown change becomes durable. Two event values remain available. |
+| Exhausted | Retry of the last successful transaction | Return the original result without allocating. |
+| Exhausted | One new assignment | Report a deterministic capacity failure and preserve the last valid boundary. |
+
+**Recovery.** Preserve exhaustion on restore. A valid checkpoint containing an exhausted sequence is still a valid historical state. Do not rewind to recover capacity or issue a rejection event from an exhausted journal. Distinguish an insufficient batch from a corrupt checkpoint. The incident code, combat lifecycle response, recovery disposition, physical representation and unrelated numeric domains require separate review.
 
 ## 8. Phase and cursor reconciliation
 
@@ -573,4 +589,4 @@ These are reasoning examples, outside the formal test register.
 | Identical semantic versions but different InputSet and checkpoint schema versions. | Permitted if each is supported and the input reference names the exact InputSet version. A different configuration hash or optional outcome-version presence fails equality. |
 | No journal events, no RNG decisions and a command accepted but not applied. | The three prefixes are independent. Verify the command policy and exact prefix. Never infer empty commands or an empty-ledger digest from `JournalPosition`. |
 
-**Disposition.** IS-DEC-010 resolves §8.1 and the initial values in §8.2. IS-DEC-011 settles the rule in §7.4. IS-AUD-020 remains partially resolved. IS-DEC-012 settles the five logical sources in §7.5. IS-DEC-013 settles the comparison. IS-DEC-014 settles the seven role mappings. IS-DEC-015 settles origin and current time. IS-DEC-016 settles operation references. IS-DEC-017 settles generation scopes. IS-DEC-018 settles counter structure and restoration. IS-DEC-019 settles the first eight combat sequences. IS-DEC-020 settles additional identities and local cycles. IS-DEC-021 settles the event ordinal. IS-DEC-022 settles the action commit ordinal. Numeric conventions remain proposed. IS-AUD-019 still requires field adapters in §§3–6. Review the boundary wording in §9 separately. Keep IS-AUD-002 and IS-AUD-005 open until cross-record coherence is demonstrated. No acceptance scenario, mode initialization policy or complete contract has been ratified here.
+**Disposition.** IS-DEC-010 resolves §8.1 and the initial values in §8.2. IS-DEC-011 settles the rule in §7.4. IS-AUD-020 remains partially resolved. IS-DEC-012 settles the five logical sources in §7.5. IS-DEC-013 settles the comparison. IS-DEC-014 settles the seven role mappings. IS-DEC-015 settles origin and current time. IS-DEC-016 settles operation references. IS-DEC-017 settles generation scopes. IS-DEC-018 settles counter structure and restoration. IS-DEC-019 settles the first eight combat sequences. IS-DEC-020 settles additional identities and local cycles. IS-DEC-021 settles the event ordinal. IS-DEC-022 settles the action commit ordinal. IS-DEC-023 settles initial values and increments for four sequences. Capacity and exhaustion remain proposed. IS-AUD-019 still requires field adapters in §§3–6. Review the boundary wording in §9 separately. Keep IS-AUD-002 and IS-AUD-005 open until cross-record coherence is demonstrated. No acceptance scenario, mode initialization policy or complete contract has been ratified here.
