@@ -2,13 +2,13 @@
 ## Proposal — Immutable InputSet Schema and Mode-Specific Initialization Contract
 
 **Proposal ID:** CLF-016-IS-PROP-001  
-**Version:** 0.10\
+**Version:** 0.11\
 **Date:** 18 December 2026  
 **Status:** proposed_for_owner_review  
 **Approval:** partial — CLF-016-IS-DEC-001 through IS-DEC-010 approved within their explicit scopes. Other contract decisions remain pending.\
 **Implementation:** not_started  
 **Tests:** not_executed  
-**Dependencies** include CLF-016 InputSet audit 0.10, CP-AUD-002, CP-AUD-005, SCHED-018 and FB-DEC-07.
+**Dependencies** include CLF-016 InputSet audit 0.11, CP-AUD-002, CP-AUD-005, SCHED-018 and FB-DEC-07.
 
 > This is a proposed logical data contract. It does not amend the canonical GDD v1.3.0, ratify CLF-016 globally, approve MOD-FB-005 or authorize implementation. All invariants and acceptance scenarios below remain proposals except the subsets explicitly approved in CLF-016-IS-DEC-001 through IS-DEC-010.
 
@@ -415,6 +415,12 @@ IS-AUD-019 records the unresolved adapters. It grants no permission to seed prio
 
 The [queue comparison](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#72-bidirectional-check) still needs verifiable ordering, time-origin, reference, generation and counter bindings. [The approval boundary](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#82-strict-pre-execution-genesis) leaves POST_COMMIT numbering, the command cursor and lifecycle status open.
 
+#### 7.2.3 Proposed evidence for canonical order
+
+The [binding review](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#74-evidence-for-the-ordering-key) proposes one declared source per component of `ScheduledOperationOrderKey` for each operation category. Derive a component from immutable inputs and pinned rules when uniquely reproducible. Otherwise preserve the assigned value once with its logical owner and resolve it by scoped identity. Missing or conflicting evidence blocks verification. Never recover the ordinal from the queue position being verified.
+
+This proposal leaves the §3.1 record unchanged. Carrier fields, actorless or rootless comparisons, ordinal scopes, generation owners, clock bindings and counter schemas require separate review. Only §7.2.2 has owner approval within this Scheduler comparison.
+
 ### 7.3 Lifecycle status at GENESIS
 
 The proposal recommends that the GENESIS checkpoint capture CombatLifecycleStatus = PREPARING, because it is durable before the first-combat admission boundary and before execution begins.
@@ -616,7 +622,7 @@ The following items remain for explicit owner review:
 5. The lifecycle/recording behavior for invalid inputs before RUNNING.
 6. The complete canonicalization specification and global integrity contract; the logical hash boundaries approved in IS-DEC-002 do not select a cryptographic algorithm.
 7. The exact initial command cursor rule if a command can be accepted before GENESIS.
-8. Verifiable sources for the combat time origin, five indirect order-key values, reference types, generations and deterministic counters. The initial values in §7.2.2 are settled. Later step numbering remains open.
+8. The proposed source rule in §7.2.3 and verifiable sources for the combat time origin, five indirect order-key values, reference types, generations and deterministic counters. The initial values in §7.2.2 are settled. Later step numbering remains open.
 9. The exact command-stream header and per-command payload envelope, including how their schema and canonicalization versions are published and retained.
 10. Physical payload representation, command-stream storage and operational retention calibration; the logical no-dangling-reference guarantee is approved by IS-DEC-008, but its durations, tiers, replication and availability SLAs remain open.
 

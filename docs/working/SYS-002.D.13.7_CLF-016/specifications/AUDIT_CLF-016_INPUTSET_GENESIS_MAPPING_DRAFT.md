@@ -1,10 +1,10 @@
 # CLF-016 · InitialState to GENESIS
 
-- **Audit** CLF-016-IS-AUD-001 · IS-AUD-019 and IS-AUD-020 · draft 0.3 · 18 December 2026
+- **Audit** CLF-016-IS-AUD-001 · IS-AUD-019 and IS-AUD-020 · draft 0.4 · 18 December 2026
 - **Status** `under_audit` · [IS-DEC-010](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-010_SCHEDULER_PHASE_STATES_AND_GENESIS_CURSOR_APPROVED.md) approved for phase states and strict GENESIS only
 - **Implementation** `not_started` · **Tests** `not_executed`
 
-**Review guide** · [Collection matrix](#21-collection-matrix) · [Queue checks](#72-bidirectional-check) · [Phase states](#81-what-the-owner-already-approved) · [Approved GENESIS](#82-strict-pre-execution-genesis) · [GENESIS checks](#9-remaining-genesis-equality-checks) · [Examples](#10-review-examples-and-disposition)
+**Review guide** · [Collection matrix](#21-collection-matrix) · [Queue checks](#72-bidirectional-check) · [Ordering proposal](#74-evidence-for-the-ordering-key) · [Phase states](#81-what-the-owner-already-approved) · [Approved GENESIS](#82-strict-pre-execution-genesis) · [GENESIS checks](#9-remaining-genesis-equality-checks) · [Examples](#10-review-examples-and-disposition)
 
 ## 1. Review boundary
 
@@ -222,6 +222,42 @@ At GENESIS, IS-DEC-010 excludes any admitted immediate reaction. At later bounda
 
 **Missing evidence.** The two reference shapes, the generation and counter keys, the five indirect order dimensions and the admission evidence need bindings or deterministic derivations. The one-ordinary-commit guard per actor and timestamp and phase 1 readiness, selection and commit progress must also survive a resumable cut if relevant. Without this evidence the draft cannot demonstrate that the next work after restore is identical.
 
+### 7.4 Evidence for the ordering key
+
+**IS-AUD-020 · proposal for review only.** IS-DEC-010 fixes the initial cursor, including how to select `NextOperationId`. It leaves the source of each ordering value open. A queue and a checkpoint with the same incorrect order could agree on that pointer. Verification therefore needs evidence independent of the two sequences being compared.
+
+**Proposed rule.** For each operation category, the versioned ordering contract declares one source for every component of the existing seven-part key. Derive a component when its value is uniquely determined by the verified bodies and pinned rules. Preserve a value assigned during construction or scheduling once with its logical owner when it cannot be derived. Resolve that value by scoped identity. Reject missing, conflicting or ambiguous evidence. A failed derivation cannot switch to a different source at restore time. Keep both queue projections as references and preserve the sole `ScheduledOperation` body collection.
+
+| Indirect component | Evidence to verify | Ambiguity the proposal must prevent |
+|---|---|---|
+| `PhasePriority` | From the versioned mapping of operation kind, relevant origin and scheduling context to the legal phase and subphase. Validate `PhaseHint` against it. | A phase 1 readiness update precedes selection and commitment. Phase number alone does not distinguish 1A, 1B and 1C. A resource tick and an effect tick have different duties. |
+| `ActionPriority` | Resolve by the pinned policy for this category and the applicable action or definition. | D.13.3 §4.3 describes selection in 1B. Its suggested ranks cannot be extended to expirations or system checks by analogy. |
+| `RootActionSequence` | Resolve the originating action and its root where this rank applies. Preserve the assigned sequence against the root if immutable creation evidence cannot reproduce it. | Root ID, event ordinal and the next free root sequence do not establish an existing root's rank. The policy must cover rootless work. |
+| `ActorSortKey` | Select the actor role declared for this operation. Reproduce the construction-time rank from immutable composition and identities, or preserve that assigned rank once per actor. | Source, owner, required actor and target can differ. The owner of a Pal cannot automatically replace its actor. Actorless work needs an explicit rule. |
+| `OperationOrdinal` | Use the ordinal assigned to this operation in its declared scope. Persist the assignment by operation identity if the allocation cannot be reproduced. | Queue position would make the check circular. Removing an earlier entry cannot change the ordinal. A next-value counter does not recover prior assignments. |
+
+`ScheduledTimeUs` and `OperationId` come directly from the body. `OperationId` stays last. A component that has no natural value still needs declared comparison behavior against all relevant categories, including mixed-origin ties. Neither a zero rank, an empty ID, a lexical ID shortcut nor a default relative order is selected here.
+
+#### Origin checks
+
+| Origin or producer | Minimum verification path under review |
+|---|---|
+| Action or child action | Resolve `OriginActionId` → action → `RootActionId` and the applicable executor. Check direct ownership and policy. A later impact example does not authorize an earlier action commit at GENESIS. |
+| Effect, tick or shield expiry | Resolve `OriginEffectInstanceId` → effect → declared timer or channel, role and generation. Follow an action only when the policy requires its lineage. An effect can outlive its action. |
+| Actor readiness, cooldown, resource or Pal clock | Resolve the producer slot and scheduled operation link, applicable actor and generation. A due readiness check can precede any action identity. A Pal's attack cycle and its owner's action sequence are distinct. |
+| Engine or actorless work | Resolve explicit system context and the rule covering its position relative to other work. Missing action and effect IDs alone cannot prove this origin. |
+
+#### Clock, references and counters
+
+- **Time.** The equality at GENESIS is settled. A candidate is to use immutable `InputSet.InitialSchedulerState.LogicalTimeUs` as the captured value of `CombatClock.CombatTimeOriginUs` for later reconstruction. Verify it against the construction clock at preparation and against the GENESIS projection on restore. If an independent origin proof is required, the projection cannot certify itself. No approval of a source or universal zero is inferred.
+- **Reference.** Resolve one `OperationId` within the enclosing `CombatId`. A repeated combat identifier, if present, must match. A producer reference or cursor is an additional link to the same body, never another executable membership. Keep the chain and admission evidence for later reactions separate.
+- **Generation.** Determine the generation owner and channel before comparing the value. Two cooldowns can both have generation 1 without becoming interchangeable. The active generation comes from the responsible producer or an explicitly declared independent generator.
+- **Counter.** Preserve each non-derivable next value with its namespace and allocation scope. Keep `CurrentExecutionOrdinal`, the event journal boundary, assigned operation ordinals, future allocations and `PhaseStepOrdinal` distinct. A zero phase-step count can coexist with allocated IDs.
+
+**Worked counterexample.** Two phase-0 expirations A and B have equal preceding ranks and the same actor rank. Suppose a declared common ordinal scope assigns A the value 8 and B the value 3. Both are due and selectable. B must precede A even if A's ID sorts first. The same incorrect `[A, B]` in both snapshots and a pointer to A would pass a simple equality check. Reconstructing the key independently exposes the error. A counter whose next value is 9 could fit either assignment, so it cannot settle the tie. These numbers illustrate a document review only.
+
+**Next arbitration.** Approve or amend only the single-source rule above. The concrete carrier of assigned ranks, comparison rules for missing roles, scope definitions, time-origin binding and counter schemas remain separate. No decision number is reserved.
+
 ## 8. Phase and cursor reconciliation
 
 ### 8.1 What the owner already approved
@@ -326,4 +362,4 @@ These are reasoning examples, outside the formal test register.
 | Identical semantic versions but different InputSet and checkpoint schema versions. | Permitted if each is supported and the input reference names the exact InputSet version. A different configuration hash or optional outcome-version presence fails equality. |
 | No journal events, no RNG decisions and a command accepted but not applied. | The three prefixes are independent. Verify the command policy and exact prefix. Never infer empty commands or an empty-ledger digest from `JournalPosition`. |
 
-**Disposition.** IS-DEC-010 resolves §8.1 and the initial values in §8.2. IS-AUD-020 remains open for §7 ordering, clock, counter and reference bindings. IS-AUD-019 still requires field adapters in §§3–6. Review the boundary wording in §9 separately. Keep IS-AUD-002 and IS-AUD-005 open until cross-record coherence is demonstrated. No acceptance scenario, mode initialization policy or complete contract has been ratified here.
+**Disposition.** IS-DEC-010 resolves §8.1 and the initial values in §8.2. IS-AUD-020 remains open. Review the proposed rule in §7.4 before selecting concrete ordering, clock, counter and reference bindings. IS-AUD-019 still requires field adapters in §§3–6. Review the boundary wording in §9 separately. Keep IS-AUD-002 and IS-AUD-005 open until cross-record coherence is demonstrated. No acceptance scenario, mode initialization policy or complete contract has been ratified here.

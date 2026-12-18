@@ -2,7 +2,7 @@
 ## Audit 05 — Immutable InputSet and Mode-Specific Initialization Payloads
 
 **Audit ID:** CLF-016-IS-AUD-001  
-**Audit version:** 0.10\
+**Audit version:** 0.11\
 **Reference date:** 18 December 2026  
 **Status:** under_audit  
 **Owner approval:** partial — CLF-016-IS-DEC-001 through IS-DEC-010 approved within their explicit scopes. The remaining InputSet decisions are pending.\
@@ -376,6 +376,8 @@ The [Scheduler review](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#7-schedul
 
 **Approved subset.** [IS-DEC-010](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-010_SCHEDULER_PHASE_STATES_AND_GENESIS_CURSOR_APPROVED.md) aligns CP audit §5 and data-schema §3.2 with CP-AUD-005. The cursor distinguishes `NOT_STARTED`, `IN_PROGRESS` and `CLOSED`. The [approved GENESIS values](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#82-strict-pre-execution-genesis) place the Scheduler at the combat origin in phase 0 `EXPIRE_EFFECTS`, `NOT_STARTED`, with zero completed steps, no active chain and an explicit empty causal queue. Retain all ordinary pending references. `NextOperationId` points to the first independent operation due and selectable for that phase and instant in canonical order, or is absent. No automatic migration of `OPEN` is approved.
 
+**[Ordering review, matrix §7.4](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#74-evidence-for-the-ordering-key).** The same wrong queue order can appear in both records. Verify each component from one declared source independent of the stored queue position. Derive values uniquely fixed by immutable inputs and pinned rules. Preserve any non-derivable assignment once by scoped identity. This is a proposal awaiting owner review. IS-DEC-010 does not approve any of these bindings.
+
 **Still open.** Verify the five indirect ordering dimensions, origin source, generation and counter scopes and reference adapters. The [GENESIS comparison](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#9-remaining-genesis-equality-checks) flags the wording of CP-INV-007 and R05 separately. Later cursor numbering, command admission, empty ledger proof and lifecycle status remain open. No runtime record pair was supplied for instance-level verification.
 
 ## 5. Recommended architecture
@@ -464,7 +466,7 @@ This audit does not:
 | ConfigurationSnapshotRef and RNG context/ledger/key subsets | approved by CLF-016-IS-DEC-002 to IS-DEC-005 |
 | ModePolicyArtifactRef, dependency manifest and no-dangling artifact retention | approved by CLF-016-IS-DEC-006 through IS-DEC-008 within their explicit scopes |
 | IS-AUD-019 | field matrix drafted, adapters open for owner review |
-| IS-AUD-020 | partially resolved by IS-DEC-010, with outstanding bindings under §4.20 |
+| IS-AUD-020 | partially resolved by IS-DEC-010. The ordering proposal in §4.20 awaits review. |
 | Remaining proposed InputSet contract | draft; owner review pending |
 | MOD-FB-005 | proposed; not approved |
 | Implementation | not_started |
