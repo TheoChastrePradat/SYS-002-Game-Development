@@ -1,7 +1,7 @@
 # SYS-002.D.13.7 — CLF-016
 ## Recoverable Execution, cohérence transactionnelle et abandon technique
 
-**Version du document :** draft 0.10\
+**Version du document :** draft 0.11\
 **Date :** 19 décembre 2026\
 **Référentiel de travail :** SYS-002 GDD v1.3.0 + décisions complémentaires de staging  
 **Statut :** `draft_under_review` · structure R01–R07 approuvée  
@@ -280,6 +280,10 @@ Chaque réaction admise est ensuite résolue dans sa propre `SchedulerOperation`
 **[IS-DEC-027](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-027_CAUSAL_ADMISSION_FIFO_APPROVED.md) — portée approuvée.** L’identité de l’opération couvre le rôle précédemment appelé `ReactionId` pour cette correspondance un à un. Une admission durable laisse une opération en attente. Seule sa résolution durable établit son traitement. Lors d’une reprise, restituer les admissions ou le résultat déjà enregistré selon la transaction concernée, sans dupliquer les effets, les tirages ou les rangs.
 
 Le rang commence à 1 par chaîne dans le combat et avance de 1 par nouvelle admission. Dans un lot atomique, suivre les `ExecutionOrdinal` croissants des événements déclencheurs, puis l’ordre déterministe fixé pour chaque événement. Selon [IS-DEC-028](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-028_SAME_EVENT_ORDER_APPROVED.md), avant toute nouvelle allocation, trier les sorties immédiates distinctes et éligibles de chaque événement par rang de définition, rang d’occurrence du producteur puis position de sortie, dans l’ordre lexicographique croissant. Si une liaison requise manque, si les politiques se contredisent ou si deux sorties distinctes ont la même clé, rejeter l’unité atomique avant publication, sans abandon automatique. Vérifier la reprise sur les faits d’origine et la politique figée. Si la preuve est invérifiable, appliquer le repli existant. Résoudre en FIFO. Les descendants rejoignent la fin de la file sans interrompre une AoE. Conserver les liens causaux, les preuves de déduplication et la prochaine valeur à la même frontière durable. Les règles de capacité d’IS-DEC-024 à IS-DEC-026 ne s’étendent pas à ce rang.
+
+**[IS-DEC-029](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-029_PRODUCER_ORDER_EVIDENCE_APPROVED.md) — preuve de l’ordre.** Pour chaque groupe non vide, conserver le contexte de l’événement d’origine, les liens causaux et la politique figée. Relier la définition, l’instance exacte du producteur et la position de chaque sortie à l’opération et à son rang. Ne recalculer une position que si les faits immuables d’origine la déterminent sans ambiguïté. Sinon, conserver la preuve minimale requise dans la transaction source, sur la base de l’ordre établi avant allocation.
+
+À la reprise, vérifier le groupe initial complet, y compris les opérations résolues ou invalidées, puis la file restante. Un membre manquant, en double, ajouté ou remplacé invalide le candidat. Appliquer le repli existant sans réévaluer l’éligibilité sur un état ultérieur.
 
 ### 5.5 Opérations indépendantes
 
