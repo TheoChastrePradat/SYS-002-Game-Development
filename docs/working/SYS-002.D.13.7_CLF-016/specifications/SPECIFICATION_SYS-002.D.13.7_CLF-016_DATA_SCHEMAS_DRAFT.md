@@ -1,7 +1,7 @@
 # SYS-002.D.13.7 — CLF-016
 ## Spécification des schémas de données — Recoverable Execution
 
-**Version du document :** draft 1.5\
+**Version du document :** draft 1.6\
 **Date :** 19 décembre 2026\
 **Statut :** `draft_under_review`  
 **Structure contractuelle R01–R07 :** `approved`  
@@ -13,6 +13,8 @@
 **Contrat global CLF-016 :** `pending_validation`  
 **Implémentation :** `not_started`  
 **Tests :** `not_executed`
+
+> La révision 1.6 intègre [IS-DEC-027](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-027_CAUSAL_ADMISSION_FIFO_APPROVED.md) dans les contraintes logiques de reprise du Scheduler. Les champs physiques et la revue de cohérence restent ouverts.
 
 > La révision 1.5 intègre [IS-DEC-026](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-026_CAPACITY_FAILURE_EVIDENCE_APPROVED.md) sous forme d'exigences logiques ciblées pour les incidents de capacité. La revue de cohérence du schéma ABR 0.4 reste acquise dans sa portée historique ; les liaisons de preuve de cette extension et leur revue restent à réaliser.
 
@@ -195,6 +197,10 @@ Les statistiques effectives dérivées ne sont pas une source de vérité indép
 | `SchedulerSnapshot.PendingOperations` | Projection ordonnée complète des opérations ordinaires en attente, y compris les échéances ultérieures. |
 
 Le pointeur `NextOperationId` ne consomme aucune opération. Son absence est compatible avec une file ordinaire non vide. À `POST_COMMIT`, le curseur conserve la position exacte après le dernier travail durable, avec `PhaseStepOrdinal` monotone dans la phase. La chaîne courante et les réactions immédiates admises sont conservées et traitées avant l’opération indépendante suivante. La règle de vacuité initiale ne s’applique pas à cette reprise.
+
+**[IS-DEC-027](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-027_CAUSAL_ADMISSION_FIFO_APPROVED.md) — file causale après admission.** Chaque référence immédiate résout un seul corps par `OperationId` dans le combat. Vérifier la chaîne active, les liens causaux et le `CausalAdmissionOrdinal` de chaque opération admise à la même frontière. La file conserve les rangs croissants, sans copie concurrente dans la référence. L’admission durable et la résolution durable sont distinctes. Un descendant nouvellement admis se place après les opérations en attente.
+
+La clé logique du compteur est (`CombatId`, `CausalAdmissionOrdinal`, identité de chaîne). La première valeur est 1, le pas est 1. Appliquer IS-DEC-018 pour la prochaine valeur. La longueur de file ne suffit pas à la reconstruire. Préserver les rangs sans réaffectation. Une preuve incohérente invalide le candidat à la reprise. La règle de départage au sein d’un événement, la capacité et les adaptations physiques restent ouvertes.
 
 `VersionedTypedPayload` ne permet pas un bloc arbitraire non typé : il doit identifier un type de domaine, une version de schéma et un contenu validable. Une extension inconnue ou incompatible ne peut pas être ignorée silencieusement.
 

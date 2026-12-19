@@ -1,7 +1,7 @@
 # SYS-002.D.13.7 — CLF-016
 ## Recoverable Execution, cohérence transactionnelle et abandon technique
 
-**Version du document :** draft 0.8\
+**Version du document :** draft 0.9\
 **Date :** 19 décembre 2026\
 **Référentiel de travail :** SYS-002 GDD v1.3.0 + décisions complémentaires de staging  
 **Statut :** `draft_under_review` · structure R01–R07 approuvée  
@@ -270,12 +270,16 @@ La transaction de l'opération source valide simultanément :
 
 - l'événement déclencheur ;
 - l'éligibilité de chaque réaction ;
-- les `ReactionId` stables ;
+- l’unique `OperationId` de chaque réaction immédiate admise correspondant à une opération, ainsi que son `CausalAdmissionOrdinal` dans la chaîne,
 - les références `TriggerEventId`, `ParentActionId` et `RootActionId` requises ;
 - l'ordre logique de la file causale ;
 - l'état de déduplication propre à la mécanique.
 
 Chaque réaction admise est ensuite résolue dans sa propre `SchedulerOperation` atomique. La reprise ne doit jamais créer une réaction orpheline, oublier une réaction admise ou répéter une réaction déjà committée.
+
+**[IS-DEC-027](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-027_CAUSAL_ADMISSION_FIFO_APPROVED.md) — portée approuvée.** L’identité de l’opération couvre le rôle précédemment appelé `ReactionId` pour cette correspondance un à un. Une admission durable laisse une opération en attente. Seule sa résolution durable établit son traitement. Lors d’une reprise, restituer les admissions ou le résultat déjà enregistré selon la transaction concernée, sans dupliquer les effets, les tirages ou les rangs.
+
+Le rang commence à 1 par chaîne dans le combat et avance de 1 par nouvelle admission. Dans un lot atomique, suivre les `ExecutionOrdinal` croissants des événements déclencheurs, puis l’ordre déterministe fixé pour chaque événement. Le départage précis au sein d’un événement reste à arbitrer. Résoudre en FIFO. Les descendants rejoignent la fin de la file sans interrompre une AoE. Conserver les liens causaux, les preuves de déduplication et la prochaine valeur à la même frontière durable. Les règles de capacité d’IS-DEC-024 à IS-DEC-026 ne s’étendent pas à ce rang.
 
 ### 5.5 Opérations indépendantes
 
