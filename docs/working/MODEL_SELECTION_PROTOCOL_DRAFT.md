@@ -103,6 +103,20 @@ The prior CLF-016 instance reportedly used **GPT-6.3 Astra with High reasoning**
 
 Escalation notes must identify the unresolved question, evidence already checked, failed lower-tier attempt and the precise decision needed.
 
+### Owner authorization required for exceptional effort escalation
+
+**GPT-6.3 Astra / Très élevé and GPT-6.3 Astra / Maximum both require the owner's explicit prior authorization.** No model or operator may switch to either setting autonomously, even when it believes the task warrants escalation.
+
+Before requesting authorization, provide:
+
+1. The exact unresolved technical question or risk.
+2. The evidence and checks already completed at the current effort.
+3. Why GPT-6.3 Astra / Élevé was insufficient.
+4. The proposed next setting (Très élevé or Maximum) and why that specific setting is proportionate.
+5. The expected bounded output of the escalation.
+
+Until the owner authorizes the escalation, continue only with safe work that fits the currently authorized tier, or checkpoint and pause. Do not silently substitute another model/effort configuration for a critical task.
+
 ### Use M3 only when
 
 - the potential impact is architecture-wide or difficult to reverse;
@@ -201,6 +215,7 @@ Follow `docs/REPOSITORY_WORKFLOW.md`:
 - [ ] The account-specific model and effort inventory from 19 December 2026 is recorded accurately.
 - [ ] Terra and Luna remain unclassified pending evaluation.
 - [ ] Très élevé and Maximum are escalation-only settings, not routine defaults.
+- [ ] Explicit prior owner authorization is required before either Très élevé or Maximum is selected.
 - [ ] GPT-6.2 Sol / GPT-6.3 Astra are distinguished from effort settings, and Pro access is not assumed.
 - [ ] Historical GPT-6.3 Astra / High use is correctly treated as historical evidence, not a blanket default.
 - [ ] The protocol does not alter any SYS-002 decision or CLF-016 approval boundary.
