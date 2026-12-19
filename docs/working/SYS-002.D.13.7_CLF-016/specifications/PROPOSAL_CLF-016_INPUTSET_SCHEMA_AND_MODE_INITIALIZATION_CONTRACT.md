@@ -2,13 +2,13 @@
 ## Proposal — Immutable InputSet Schema and Mode-Specific Initialization Contract
 
 **Proposal ID:** CLF-016-IS-PROP-001  
-**Version:** 0.32\
+**Version:** 0.33\
 **Date:** 19 December 2026\
 **Status:** proposed_for_owner_review  
 **Approval:** partial — CLF-016-IS-DEC-001 through IS-DEC-030 approved within their explicit scopes. Other contract decisions remain pending.\
 **Implementation:** not_started  
 **Tests:** not_executed  
-**Dependencies** include CLF-016 InputSet audit 0.32, CP-AUD-002, CP-AUD-005, SCHED-018 and FB-DEC-07.
+**Dependencies** include CLF-016 InputSet audit 0.33, CP-AUD-002, CP-AUD-005, SCHED-018 and FB-DEC-07.
 
 > This is a proposed logical data contract. It does not amend the canonical GDD v1.3.0, ratify CLF-016 globally, approve MOD-FB-005 or authorize implementation. All invariants and acceptance scenarios below remain proposals except the subsets explicitly approved in CLF-016-IS-DEC-001 through IS-DEC-030.
 
@@ -498,6 +498,10 @@ The direct `ScheduledTimeUs` and final `OperationId` remain on the existing body
 #### 7.2.22 Approved phase progress after GENESIS
 
 [IS-DEC-030](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-030_PHASE_PROGRESS_APPROVED.md) approves [phase progress after GENESIS](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#83-approved-phase-progress-after-genesis). Count each distinct separately committed phase operation once, including local reaction processing, and an AoE only once. Preserve the count across subphases and closure. Begin at zero for each new timestamp and phase pair. Pure transitions, admissions within the source operation, retries and uncommitted attempts add no steps. Exact subphase evidence and concrete phase 1 mappings remain open.
+
+#### 7.2.23 Proposed phase 1 continuation
+
+[IS-DEC-031](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#84-proposed-phase-1-continuation) maps readiness, selection and commitment to existing durable units. An in-progress phase 1 cursor must identify the exact subphase, completed work and remaining continuation even across transitions with equal counts. Preserve ordered choices and final eligibility checks. Reject unverifiable recovery candidates under existing rules. Owner review pending.
 
 ### 7.3 Lifecycle status at GENESIS
 

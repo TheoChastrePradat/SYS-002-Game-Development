@@ -2,7 +2,7 @@
 ## Audit 05 — Immutable InputSet and Mode-Specific Initialization Payloads
 
 **Audit ID:** CLF-016-IS-AUD-001  
-**Audit version:** 0.32\
+**Audit version:** 0.33\
 **Reference date:** 19 December 2026\
 **Status:** under_audit  
 **Owner approval:** partial — CLF-016-IS-DEC-001 through IS-DEC-030 approved within their explicit scopes. The remaining InputSet decisions are pending.\
@@ -416,7 +416,7 @@ The [Scheduler review](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#7-schedul
 
 [IS-DEC-030](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-030_PHASE_PROGRESS_APPROVED.md) settles [phase progress after GENESIS](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#83-approved-phase-progress-after-genesis). Count each distinct durably completed unit once within the same timestamp and phase, including separate committed reactions. Pure transitions and retries do not increment the count. The explicit phase state and exact continuation still require evidence.
 
-**Still open.** Review exact phase 1 work-unit bindings, subphase evidence and the required adapters. The [GENESIS comparison](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#9-remaining-genesis-equality-checks) flags the wording of CP-INV-007 and R05 separately. Concrete cursor bindings, command admission, empty ledger proof and lifecycle status remain open. No runtime record pair was supplied for instance-level verification.
+**Still open.** [IS-DEC-031](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#84-proposed-phase-1-continuation) proposes the phase 1 work-unit mappings and proof of exact subphase continuation. Owner review and adapters remain pending. The [GENESIS comparison](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#9-remaining-genesis-equality-checks) flags the wording of CP-INV-007 and R05 separately. Concrete cursor bindings, command admission, empty ledger proof and lifecycle status remain open. No runtime record pair was supplied for instance-level verification.
 
 ## 5. Recommended architecture
 
@@ -489,7 +489,7 @@ The following decisions remain pending before the complete proposed InputSet sch
 6. Approve or amend the common typed-payload body field naming.
 7. Approve the command-stream schema-version boundary: immutable stream-envelope version plus explicit per-command payload type/schema version.
 8. Approve the exact initial command cursor rule if a command can be accepted before GENESIS.
-9. Review concrete phase 1 work-unit bindings and exact subphase continuation under IS-AUD-020 before closing remaining producer and adapter questions.
+9. Obtain owner arbitration on [IS-DEC-031](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#84-proposed-phase-1-continuation) under IS-AUD-020 before closing remaining producer and adapter questions.
 10. Approve the exact command-stream header and per-command payload envelope, including how schema and canonicalization versions are published and retained.
 
 The empty GENESIS RNG-ledger prefix integrity representation and the new CombatSeed generation policy remain explicit open sub-decisions under IS-DEC-003/004; they are not implicit defaults. Operational retention durations, archival tiers, replication, availability SLAs and recovery objectives also remain open and must not weaken IS-DEC-008.
