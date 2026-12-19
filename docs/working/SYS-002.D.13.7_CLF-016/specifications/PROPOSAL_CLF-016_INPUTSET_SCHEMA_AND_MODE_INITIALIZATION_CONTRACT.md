@@ -2,15 +2,15 @@
 ## Proposal — Immutable InputSet Schema and Mode-Specific Initialization Contract
 
 **Proposal ID:** CLF-016-IS-PROP-001  
-**Version:** 0.35\
+**Version:** 0.36\
 **Date:** 19 December 2026\
 **Status:** proposed_for_owner_review  
-**Approval:** partial — CLF-016-IS-DEC-001 through IS-DEC-031 approved within their explicit scopes. Other contract decisions remain pending.\
+**Approval:** partial — CLF-016-IS-DEC-001 through IS-DEC-032 approved within their explicit scopes. Other contract decisions remain pending.\
 **Implementation:** not_started  
 **Tests:** not_executed  
-**Dependencies** include CLF-016 InputSet audit 0.35, CP-AUD-002, CP-AUD-005, SCHED-018 and FB-DEC-07.
+**Dependencies** include CLF-016 InputSet audit 0.36, CP-AUD-002, CP-AUD-005, SCHED-018 and FB-DEC-07.
 
-> This is a proposed logical data contract. It does not amend the canonical GDD v1.3.0, ratify CLF-016 globally, approve MOD-FB-005 or authorize implementation. All invariants and acceptance scenarios below remain proposals except the subsets explicitly approved in CLF-016-IS-DEC-001 through IS-DEC-031.
+> This is a proposed logical data contract. It does not amend the canonical GDD v1.3.0, ratify CLF-016 globally, approve MOD-FB-005 or authorize implementation. All invariants and acceptance scenarios below remain proposals except the subsets explicitly approved in CLF-016-IS-DEC-001 through IS-DEC-032.
 
 ## 1. Objective
 
@@ -503,9 +503,9 @@ The direct `ScheduledTimeUs` and final `OperationId` remain on the existing body
 
 [IS-DEC-031](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-031_PHASE_1_CONTINUATION_APPROVED.md) approves [phase 1 continuation](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#84-approved-phase-1-continuation). Readiness, selection and commitment map to existing durable units. An in-progress phase 1 cursor must identify the exact subphase, completed work and remaining continuation even across transitions with equal counts. Preserve ordered choices, final eligibility checks and original outcomes on retry. Reject unverifiable recovery candidates under existing rules.
 
-#### 7.2.24 Proposed recovery evidence for SCHED-006
+#### 7.2.24 Approved recovery evidence for SCHED-006
 
-[Chapter 13, T147](../../../GDD/SYS-002_REFERENTIEL_V1.3.0/chapitres/13_shared_combat_engine_contrats_transversaux.md) ratifies SCHED-006. [IS-DEC-032](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#85-proposed-recovery-evidence-for-sched-006) proposes evidence of zero or one ordinary success per combat, executor and logical instant, preserving the original commitment through cancellation and retry. A Pal acts under its own actor identity. Verify complete coverage before inferring absence. Existing phase and action ordinals retain their scopes. Owner review pending.
+[Chapter 13, T147](../../../GDD/SYS-002_REFERENTIEL_V1.3.0/chapitres/13_shared_combat_engine_contrats_transversaux.md) ratifies SCHED-006. [IS-DEC-032](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-032_SCHED_006_RECOVERY_APPROVED.md) approves evidence of zero or one ordinary success per combat, executor and logical instant, preserving the original commitment through cancellation and retry. A Pal acts under its own actor identity. Verify complete coverage before inferring absence. Existing phase and action ordinals retain their scopes.
 
 ### 7.3 Lifecycle status at GENESIS
 
@@ -747,7 +747,11 @@ Section 7.2.22 approves the phase-local count only. Section 7.2.23 subsequently 
 
 ### 9.24 Scope of IS-DEC-031
 
-Section 7.2.23 approves phase 1 work-unit mappings and exact continuation. Physical encoding, priority values, actor limit, RNG policy and the introduction of new transaction boundaries remain outside scope.
+Section 7.2.23 approves phase 1 work-unit mappings and exact continuation. Physical encoding, priority values, actor limit, RNG policy and the introduction of new transaction boundaries remain outside that decision.
+
+### 9.25 Scope of IS-DEC-032
+
+Section 7.2.24 approves the recovery evidence for SCHED-006 only. No change to the original limit or any priority, encoding or retention rule.
 
 ## 10. Proposed acceptance scenarios
 
@@ -792,7 +796,7 @@ The following items remain for explicit owner review:
 5. The lifecycle/recording behavior for invalid inputs before RUNNING.
 6. The complete canonicalization specification and global integrity contract; the logical hash boundaries approved in IS-DEC-002 do not select a cryptographic algorithm.
 7. The exact initial command cursor rule if a command can be accepted before GENESIS.
-8. Review the proof of SCHED-006 on restore and remaining producer bindings separately from per-category priorities. The initial values, phase count and logical phase 1 continuation are settled within their scopes.
+8. Review concrete phase 1 action-category precedence and remaining producer bindings. SCHED-006 recovery evidence is approved. The initial values, phase count and logical phase 1 continuation are settled within their scopes.
 9. The exact command-stream header and per-command payload envelope, including how their schema and canonicalization versions are published and retained.
 10. Physical payload representation, command-stream storage and operational retention calibration; the logical no-dangling-reference guarantee is approved by IS-DEC-008, but its durations, tiers, replication and availability SLAs remain open.
 
@@ -806,7 +810,7 @@ The empty GENESIS RNG-ledger prefix integrity representation and the policy for 
 - GDD D.13.3: scheduler input registries and CombatRandomContext.
 - CLF-016-R05: verified checkpoint restore or full replay from immutable inputs and exact command prefix.
 - CP-AUD-002: immutable genesis input reference.
-- CLF-016 data-schema draft 1.11, §§2–3, covers DeterministicInputReference, checkpoint state, cursors and version envelope.
+- CLF-016 data-schema draft 1.12, §§2–3, covers DeterministicInputReference, checkpoint state, cursors and version envelope.
 - FB-DEC-07: first-combat admission requires durable immutable InputSet, verified hash and usable GENESIS checkpoint before execution.
 - MOD-FB-004: authoritative Family Brawl daily scope and pinned ModePolicyId / ModePolicyVersion.
 - MOD-FB-005: proposed Family Brawl mode-initialization payload and participant/actor binding; remains unapproved.
@@ -844,6 +848,7 @@ The empty GENESIS RNG-ledger prefix integrity representation and the policy for 
 - [IS-DEC-029](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-029_PRODUCER_ORDER_EVIDENCE_APPROVED.md) covers conditional retention of order evidence and verification of the full original admission group.
 - [IS-DEC-030](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-030_PHASE_PROGRESS_APPROVED.md) covers the phase-local count of completed durable work and its reset, closure and retry semantics.
 - [IS-DEC-031](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-031_PHASE_1_CONTINUATION_APPROVED.md) covers phase 1 work-unit mappings and proof of exact subphase continuation.
+- [IS-DEC-032](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-032_SCHED_006_RECOVERY_APPROVED.md) covers the logical recovery evidence for SCHED-006.
 
 Each approval is limited to its decision record. The complete InputSet schema, MOD-FB-005, remaining mode-initialization rules and formal acceptance scenarios still require review.
 
@@ -875,6 +880,7 @@ Each approval is limited to its decision record. The complete InputSet schema, M
 - [IS-DEC-029](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-029_PRODUCER_ORDER_EVIDENCE_APPROVED.md) covers conditional retention of order evidence and verification of the full original admission group.
 - [IS-DEC-030](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-030_PHASE_PROGRESS_APPROVED.md) covers the phase-local count of completed durable work and its reset, closure and retry semantics.
 - [IS-DEC-031](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-031_PHASE_1_CONTINUATION_APPROVED.md) covers phase 1 work-unit mappings and proof of exact subphase continuation.
+- [IS-DEC-032](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-032_SCHED_006_RECOVERY_APPROVED.md) covers the logical recovery evidence for SCHED-006.
 - `decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-001_INPUTSET_IDENTITY_AND_VERSION_ENVELOPE_APPROVED.md`
 - `decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-002_CONFIGURATION_SNAPSHOT_REFERENCE_APPROVED.md`
 - `decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-003_COMBAT_RANDOM_CONTEXT_APPROVED.md`
@@ -882,7 +888,7 @@ Each approval is limited to its decision record. The complete InputSet schema, M
 - `decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-005_RNG_DECISION_KEY_IDENTITY_APPROVED.md`
 
 **Proposal status:** proposed_for_owner_review (partial owner approval)  
-**Approval:** partial — CLF-016-IS-DEC-001 through IS-DEC-031 approved within their explicit scopes. Other contract decisions remain pending.\
+**Approval:** partial — CLF-016-IS-DEC-001 through IS-DEC-032 approved within their explicit scopes. Other contract decisions remain pending.\
 **Implementation:** not_started  
 **Tests:** not_executed  
 **Canonical GDD v1.3.0:** unchanged

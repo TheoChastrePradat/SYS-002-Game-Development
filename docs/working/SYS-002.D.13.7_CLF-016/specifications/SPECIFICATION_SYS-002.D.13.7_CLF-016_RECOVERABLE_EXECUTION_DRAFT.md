@@ -1,7 +1,7 @@
 # SYS-002.D.13.7 — CLF-016
 ## Recoverable Execution, cohérence transactionnelle et abandon technique
 
-**Version du document :** draft 0.13\
+**Version du document :** draft 0.14\
 **Date :** 19 décembre 2026\
 **Référentiel de travail :** SYS-002 GDD v1.3.0 + décisions complémentaires de staging  
 **Statut :** `draft_under_review` · structure R01–R07 approuvée  
@@ -226,6 +226,8 @@ Le commit comprend :
 **Crash avant commit :** aucune ressource, aucun cooldown, aucun effet d'activation et aucune opération planifiée ne subsistent comme faits durables de ce commit. La demande peut être réévaluée conformément aux règles de décision.
 
 **Crash après commit, accusé de réception perdu :** le système retrouve le même `CommitId`/`ActionId`, retourne le commit existant et ne consomme rien à nouveau.
+
+**[IS-DEC-032](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-032_SCHED_006_RECOVERY_APPROVED.md) — preuve de SCHED-006 à la reprise.** La limite d’une activation ordinaire par acteur et par instant logique est déjà approuvée. Identifier chaque succès par le combat, l’acteur exécutant, `CommittedAtUs`, `CommitId` et `ActionId`. Chaque Pal autonome est un acteur distinct. Vérifier la nature et l’origine de l’action selon sa définition figée. Une sélection, un rejet ou une tentative non validée ne consomme rien. Les combos enfants, réactions déclenchées et impacts n’utilisent pas cette autorisation. Reconnaître d’abord le rejeu vérifié et restituer le résultat existant. Pour un nouvel engagement, vérifier atomiquement l’éligibilité, la limite, le résultat et le curseur. Le second engagement ordinaire distinct au même instant ne peut aboutir et ne consomme ni coût, ni cooldown, ni ordinal d’engagement. Une annulation ultérieure ne supprime pas le succès initial. Préserver les preuves originales à la même frontière durable, avec couverture suffisante pour démontrer l’absence de succès. Si les enregistrements existants ne permettent pas cette preuve, conserver la preuve minimale atomiquement. Écarter un candidat invérifiable selon le repli existant. Aucun nouveau découpage transactionnel ou champ physique n’est imposé.
 
 ### 5.2 Transaction `SchedulerOperation`
 
