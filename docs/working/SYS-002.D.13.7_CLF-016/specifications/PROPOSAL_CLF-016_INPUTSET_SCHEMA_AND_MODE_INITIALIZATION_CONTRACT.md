@@ -2,13 +2,13 @@
 ## Proposal — Immutable InputSet Schema and Mode-Specific Initialization Contract
 
 **Proposal ID:** CLF-016-IS-PROP-001  
-**Version:** 0.34\
+**Version:** 0.35\
 **Date:** 19 December 2026\
 **Status:** proposed_for_owner_review  
 **Approval:** partial — CLF-016-IS-DEC-001 through IS-DEC-031 approved within their explicit scopes. Other contract decisions remain pending.\
 **Implementation:** not_started  
 **Tests:** not_executed  
-**Dependencies** include CLF-016 InputSet audit 0.34, CP-AUD-002, CP-AUD-005, SCHED-018 and FB-DEC-07.
+**Dependencies** include CLF-016 InputSet audit 0.35, CP-AUD-002, CP-AUD-005, SCHED-018 and FB-DEC-07.
 
 > This is a proposed logical data contract. It does not amend the canonical GDD v1.3.0, ratify CLF-016 globally, approve MOD-FB-005 or authorize implementation. All invariants and acceptance scenarios below remain proposals except the subsets explicitly approved in CLF-016-IS-DEC-001 through IS-DEC-031.
 
@@ -497,11 +497,15 @@ The direct `ScheduledTimeUs` and final `OperationId` remain on the existing body
 
 #### 7.2.22 Approved phase progress after GENESIS
 
-[IS-DEC-030](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-030_PHASE_PROGRESS_APPROVED.md) approves [phase progress after GENESIS](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#83-approved-phase-progress-after-genesis). Count each distinct separately committed phase operation once, including local reaction processing, and an AoE only once. Preserve the count across subphases and closure. Begin at zero for each new timestamp and phase pair. Pure transitions, admissions within the source operation, retries and uncommitted attempts add no steps. Exact subphase evidence and concrete phase 1 mappings remain open.
+[IS-DEC-030](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-030_PHASE_PROGRESS_APPROVED.md) approves [phase progress after GENESIS](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#83-approved-phase-progress-after-genesis). Count each distinct separately committed phase operation once, including local reaction processing, and an AoE only once. Preserve the count across subphases and closure. Begin at zero for each new timestamp and phase pair. Pure transitions, admissions within the source operation, retries and uncommitted attempts add no steps. Section 7.2.23 supplies the approved logical phase 1 mappings. Physical encoding remains open.
 
 #### 7.2.23 Approved phase 1 continuation
 
 [IS-DEC-031](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-031_PHASE_1_CONTINUATION_APPROVED.md) approves [phase 1 continuation](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#84-approved-phase-1-continuation). Readiness, selection and commitment map to existing durable units. An in-progress phase 1 cursor must identify the exact subphase, completed work and remaining continuation even across transitions with equal counts. Preserve ordered choices, final eligibility checks and original outcomes on retry. Reject unverifiable recovery candidates under existing rules.
+
+#### 7.2.24 Proposed recovery evidence for SCHED-006
+
+[Chapter 13, T147](../../../GDD/SYS-002_REFERENTIEL_V1.3.0/chapitres/13_shared_combat_engine_contrats_transversaux.md) ratifies SCHED-006. [IS-DEC-032](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#85-proposed-recovery-evidence-for-sched-006) proposes evidence of zero or one ordinary success per combat, executor and logical instant, preserving the original commitment through cancellation and retry. A Pal acts under its own actor identity. Verify complete coverage before inferring absence. Existing phase and action ordinals retain their scopes. Owner review pending.
 
 ### 7.3 Lifecycle status at GENESIS
 
@@ -788,7 +792,7 @@ The following items remain for explicit owner review:
 5. The lifecycle/recording behavior for invalid inputs before RUNNING.
 6. The complete canonicalization specification and global integrity contract; the logical hash boundaries approved in IS-DEC-002 do not select a cryptographic algorithm.
 7. The exact initial command cursor rule if a command can be accepted before GENESIS.
-8. Review the actor/timestamp commitment guard and remaining producer bindings separately from per-category priorities. The initial values, phase count and logical phase 1 continuation are settled within their scopes.
+8. Review the proof of SCHED-006 on restore and remaining producer bindings separately from per-category priorities. The initial values, phase count and logical phase 1 continuation are settled within their scopes.
 9. The exact command-stream header and per-command payload envelope, including how their schema and canonicalization versions are published and retained.
 10. Physical payload representation, command-stream storage and operational retention calibration; the logical no-dangling-reference guarantee is approved by IS-DEC-008, but its durations, tiers, replication and availability SLAs remain open.
 
@@ -802,7 +806,7 @@ The empty GENESIS RNG-ledger prefix integrity representation and the policy for 
 - GDD D.13.3: scheduler input registries and CombatRandomContext.
 - CLF-016-R05: verified checkpoint restore or full replay from immutable inputs and exact command prefix.
 - CP-AUD-002: immutable genesis input reference.
-- CLF-016 data-schema draft 1.10, §§2–3, covers DeterministicInputReference, checkpoint state, cursors and version envelope.
+- CLF-016 data-schema draft 1.11, §§2–3, covers DeterministicInputReference, checkpoint state, cursors and version envelope.
 - FB-DEC-07: first-combat admission requires durable immutable InputSet, verified hash and usable GENESIS checkpoint before execution.
 - MOD-FB-004: authoritative Family Brawl daily scope and pinned ModePolicyId / ModePolicyVersion.
 - MOD-FB-005: proposed Family Brawl mode-initialization payload and participant/actor binding; remains unapproved.

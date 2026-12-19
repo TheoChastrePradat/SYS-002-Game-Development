@@ -2,7 +2,7 @@
 ## Audit 05 — Immutable InputSet and Mode-Specific Initialization Payloads
 
 **Audit ID:** CLF-016-IS-AUD-001  
-**Audit version:** 0.34\
+**Audit version:** 0.35\
 **Reference date:** 19 December 2026\
 **Status:** under_audit  
 **Owner approval:** partial — CLF-016-IS-DEC-001 through IS-DEC-031 approved within their explicit scopes. The remaining InputSet decisions are pending.\
@@ -418,7 +418,9 @@ The [Scheduler review](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#7-schedul
 
 [IS-DEC-031](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-031_PHASE_1_CONTINUATION_APPROVED.md) settles [phase 1 continuation](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#84-approved-phase-1-continuation) and requires exact evidence of completed work, pending requests and the next unit.
 
-**Still open.** Review the actor/timestamp commitment guard and remaining physical adapters. The [GENESIS comparison](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#9-remaining-genesis-equality-checks) flags the wording of CP-INV-007 and R05 separately. Concrete cursor bindings, command admission, empty ledger proof and lifecycle status remain open. No runtime record pair was supplied for instance-level verification.
+**Authority.** [Chapter 13, T147](../../../GDD/SYS-002_REFERENTIEL_V1.3.0/chapitres/13_shared_combat_engine_contrats_transversaux.md) ratifies SCHED-006. Each actor may commit at most one ordinary activation at a logical timestamp. [IS-DEC-032](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#85-proposed-recovery-evidence-for-sched-006) proposes the proof of use or availability on recovery. Owner review pending.
+
+**Still open.** Review recovery evidence and remaining physical adapters. The [GENESIS comparison](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#9-remaining-genesis-equality-checks) flags the wording of CP-INV-007 and R05 separately. Concrete cursor bindings, command admission, empty ledger proof and lifecycle status remain open. No runtime record pair was supplied for instance-level verification.
 
 ## 5. Recommended architecture
 
@@ -492,7 +494,7 @@ The following decisions remain pending before the complete proposed InputSet sch
 6. Approve or amend the common typed-payload body field naming.
 7. Approve the command-stream schema-version boundary: immutable stream-envelope version plus explicit per-command payload type/schema version.
 8. Approve the exact initial command cursor rule if a command can be accepted before GENESIS.
-9. Under IS-AUD-020, review the status, scope and recovery evidence of the ordinary action commitment guard per actor and timestamp.
+9. Under IS-AUD-020, obtain owner arbitration on [IS-DEC-032](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#85-proposed-recovery-evidence-for-sched-006) for recovery evidence only. SCHED-006 remains approved.
 10. Approve the exact command-stream header and per-command payload envelope, including how schema and canonicalization versions are published and retained.
 
 The empty GENESIS RNG-ledger prefix integrity representation and the new CombatSeed generation policy remain explicit open sub-decisions under IS-DEC-003/004; they are not implicit defaults. Operational retention durations, archival tiers, replication, availability SLAs and recovery objectives also remain open and must not weaken IS-DEC-008.
