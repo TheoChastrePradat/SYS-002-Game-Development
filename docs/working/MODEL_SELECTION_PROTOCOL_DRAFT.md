@@ -32,12 +32,14 @@ The model configuration used by a task must be recorded in its work log or hando
 
 The tiers below are capability/effort classes, not promises about specific product model names.
 
-| Tier | Intended profile | Typical Mush work | Default effort |
+| Tier | Preferred model family | Default effort | Typical Mush work |
 |---|---|---|---|
-| **M0 — Routine** | Fast, low-cost general model | Formatting, renaming, simple summaries, mechanical link checks, converting already-approved text without interpretation | Minimal / low |
-| **M1 — Standard** | Reliable general-purpose model | Drafting documentation from explicit sources, ordinary code edits, test scaffolding, straightforward repository inspection, routine consistency checks | Standard / medium |
-| **M2 — Advanced** | Strong technical model | Multi-file reasoning, non-trivial C# or Unity design, cross-document consistency, schema review, debugging with competing hypotheses, audit synthesis | Medium / high only when needed |
-| **M3 — Critical** | Highest-capability model available, with strong reasoning | Architecture-level trade-offs, deterministic simulation and recovery semantics, concurrency/atomicity invariants, irreversible migration planning, high-impact contradiction analysis, independent final audit | High |
+| **M0 — Routine** | GPT-6.2 Sol (or the fastest general model actually exposed) | Instant | Formatting, renaming, simple summaries, mechanical link checks, source-preserving transcription |
+| **M1 — Standard** | GPT-6.2 Sol | Medium | Documentation from explicit sources, ordinary code edits, test scaffolding, routine repository inspection and consistency checks |
+| **M2 — Advanced** | GPT-6.3 Astra, where available; otherwise GPT-6.2 Sol | Medium, escalating to High | Multi-file reasoning, non-trivial C# / Unity design, schema review, debugging with competing hypotheses, audit synthesis |
+| **M3 — Critical** | GPT-6.3 Astra, where available | High; Extra High only if the active picker offers it and the task warrants it | Architecture-level trade-offs, deterministic simulation and recovery semantics, concurrency/atomicity invariants, irreversible migration planning, high-impact contradiction analysis, independent final audit |
+
+The table is a routing default, not a claim that every account exposes every model/effort pair. If the named model is absent, use the nearest available configuration only for non-critical work; for M3, pause and report the missing capability rather than silently downgrading.
 
 ### Assignment rule
 
@@ -52,17 +54,29 @@ Examples:
 
 ## 4. Model and effort selection matrix
 
-The model roster is intentionally not hard-coded here. Product model names and available effort settings can change, differ by plan, or be unavailable in a particular instance.
+The current OpenAI model-selection documentation distinguishes model family from reasoning effort. It describes **GPT-6.2 Sol** as a conversational, multi-step model and **GPT-6.3 Astra** as suited to demanding work such as reviewing several reports or debugging code across files. The picker may also show the broader **GPT-6** family and legacy model choices. Exact labels, model access and effort levels depend on the account, workspace, interface and rollout.
 
-Before adopting this protocol operationally, the owner and operator must fill in a small **instance capability roster** containing:
+For this repository workflow, use the following mapping as the initial operational default:
 
-- exact model label as shown in the model picker;
-- available reasoning-effort settings;
-- whether the model is suitable for code, long-context document review and repository work;
-- observed quota/cost characteristics, if known;
-- date the availability was checked.
+- **GPT-6.2 Sol / Instant:** M0.
+- **GPT-6.2 Sol / Medium:** M1.
+- **GPT-6.3 Astra / Medium or High:** M2, selected according to task complexity.
+- **GPT-6.3 Astra / High:** M3 baseline; use Extra High only if the active picker explicitly offers it and the risk justifies the additional reasoning budget.
+- **GPT-6 Pro / Pro reasoning:** optional escalation only for accounts or workspaces that explicitly expose it. It is not assumed to be available, and it is not required by the M3 definition.
 
-The prior CLF-016 instance reportedly used **GPT-6.3 Astra with High reasoning**. Record this as historical configuration evidence only. It is not a universal default, proof that the model is currently available, or proof that High was necessary for every task.
+The prior CLF-016 instance reportedly used **GPT-6.3 Astra with High reasoning**. Record this as historical configuration evidence only. It supports the M3 baseline as a candidate, but does not prove that Astra High is available in every interface or necessary for every task.
+
+### Product terminology and access caveats
+
+- **Sol and Astra are model variants, not reasoning levels.** Instant, Medium, High and Extra High are effort settings; their availability is model- and plan-dependent.
+- The label **GPT-6** in the picker can map to GPT-6 Sol, while a distinct **GPT-6.2** label can map to GPT-6.2 Sol in interfaces with separate Chat and Work selectors. Record the exact label shown in the active interface.
+- OpenAI's current help documentation says that GPT-6.3 Astra is intended for demanding multi-report analysis and cross-file debugging. Access and available effort levels vary. Do not assume Astra or Extra High is exposed in every Chat, Work or Codex surface.
+- GPT-6 Pro is a model/access tier, not a synonym for the ChatGPT Pro subscription. Do not use “Astra Pro” as a generic label for GPT-6.3 Astra or assume access to GPT-6 Pro. The active picker is authoritative.
+- Higher reasoning can consume more of the included usage allowance. The protocol therefore reserves High/Extra High for work where the risk justifies it.
+
+Official reference: [Choosing a model in ChatGPT](https://help.openai.com/en/articles/20001354-choosing-a-model-in-chatgpt) (checked 19 December 2026).
+
+Before each substantial work unit, record the exact model and effort labels visible in the active picker. If the picker uses a single combined selector, record the resulting model/effort pair shown by ChatGPT rather than inferring it from a generic label.
 
 ### Selection sequence
 
@@ -181,6 +195,7 @@ Follow `docs/REPOSITORY_WORKFLOW.md`:
 - [ ] Owner confirms the task-tier definitions.
 - [ ] Owner confirms the escalation and quota-pause rules.
 - [ ] Active model/effort roster is populated from the actual model picker; no model availability is assumed.
+- [ ] GPT-6.2 Sol / GPT-6.3 Astra are distinguished from effort settings, and Pro access is not assumed.
 - [ ] Historical GPT-6.3 Astra / High use is correctly treated as historical evidence, not a blanket default.
 - [ ] The protocol does not alter any SYS-002 decision or CLF-016 approval boundary.
 - [ ] The protocol is reviewed in a dedicated PR before integration.
