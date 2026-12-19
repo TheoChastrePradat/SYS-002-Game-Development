@@ -1,18 +1,20 @@
 # SYS-002.D.13.7 — CLF-016
 ## Spécification des schémas de données — Recoverable Execution
 
-**Version du document :** draft 1.4\
-**Date :** 18 décembre 2026\
+**Version du document :** draft 1.5\
+**Date :** 19 décembre 2026\
 **Statut :** `draft_under_review`  
 **Structure contractuelle R01–R07 :** `approved`  
 **Schéma `CombatCheckpoint` :** `pending_coherence_review`  
-**Schéma `CombatAbortRecord` :** `coherence_review_passed`  
+**Schéma `CombatAbortRecord` :** `coherence_review_passed` (ABR draft 0.4) · extension IS-DEC-026 : liaisons et revue de cohérence à réaliser\
 **Schéma `TerminalStateSnapshot` :** `coherence_review_passed`  
 **Schéma `FinalizationCandidate` :** `owner_decisions_approved; strict_payload_integrated; result_version_semantics_integrated; canonical_integrity_integrated; atomic_candidate_commit_integrated; snapshot_hash_mapping_integrated; candidate_commit_identity_integrated; mode_payload_traceability_pending; coherence_review_pending`  
 **Schéma `CombatResult` :** `pending_audit`  
 **Contrat global CLF-016 :** `pending_validation`  
 **Implémentation :** `not_started`  
 **Tests :** `not_executed`
+
+> La révision 1.5 intègre [IS-DEC-026](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-026_CAPACITY_FAILURE_EVIDENCE_APPROVED.md) sous forme d'exigences logiques ciblées pour les incidents de capacité. La revue de cohérence du schéma ABR 0.4 reste acquise dans sa portée historique ; les liaisons de preuve de cette extension et leur revue restent à réaliser.
 
 > La révision 1.4 intègre [IS-DEC-010](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-010_SCHEDULER_PHASE_STATES_AND_GENESIS_CURSOR_APPROVED.md) dans `CombatCheckpoint` draft 0.3. Elle aligne les trois états de phase et précise les valeurs initiales du Scheduler à `GENESIS`. La revue de cohérence du schéma reste ouverte.
 
@@ -353,6 +355,7 @@ CombatAbortRecord
 - Dans `CommandStreamBoundary`, si aucune commande n'a été acceptée, ordinal, identifiant et hash sont tous absents ; sinon les trois sont présents et désignent le même enregistrement immuable du flux.
 - `RecoveryFailureCode` est obligatoire pour `AttemptStatus = FAILED` et absent pour `SUCCEEDED`. Il peut être présent pour `ABANDONED` s'il explique l'interruption.
 - Si des tentatives existent, `TerminalFailureAttemptId` désigne la dernière tentative `FAILED` qui établit l'absence de voie restante ; aucune tentative d'ordinal supérieur ne peut la suivre. Si aucune tentative ne peut être démarrée, cet identifiant est absent et `FailurePhase` / `AbortReasonCode` expliquent l'impossibilité préliminaire.
+- **IS-DEC-026.** Dans le cas IS-DEC-025 uniquement, une restauration vérifiée suivie d'une impossibilité démontrée de la transition obligatoire donne `AttemptStatus = FAILED` avec `RecoveryFailureCode = REQUIRED_TRANSITION_CAPACITY_BLOCKED`. Une évaluation de checkpoint réussie reste `ACCEPTED`. `LastVerifiedDurablePoint` conserve le véritable point vérifié, y compris si `SourceRecoveryAttemptId` désigne cette tentative échouée. Les exigences de `TerminalFailureAttemptId` demeurent inchangées.
 
 **Versionnement, intégrité et métadonnées**
 
@@ -404,6 +407,17 @@ Si le statut de l'instance et le registre d'abandon reposent sur des stockages p
 
 La séparation des dimensions est approuvée : `RootCauseCode` (cause racine établie, si connue), `AbortReasonCode` (motif terminal), `FailurePhase` (phase où l'irrécupérabilité est établie) et `RecoveryFailureCode` (échec propre à une tentative). Aucun code de mode (forfait, déconnexion, abandon volontaire, timeout) ne peut être inféré d'un incident technique.
 
+**Valeurs approuvées par [IS-DEC-026](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-026_CAPACITY_FAILURE_EVIDENCE_APPROVED.md) pour ce cas uniquement.**
+
+| Dimension | Valeur |
+|---|---|
+| `RootCauseCode` | `SEQUENCE_CAPACITY_INSUFFICIENT` |
+| `RecoveryFailureCode` | `REQUIRED_TRANSITION_CAPACITY_BLOCKED` |
+| `AbortReasonCode` | `NO_CAPACITY_FOR_REQUIRED_TRANSITION` |
+| `FailurePhase` | `CONTINUATION_VALIDATION` |
+
+Chaque tentative ainsi classée doit porter la preuve immuable du blocage définie dans la [matrice §7.7](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#approved-capacity-failure-evidence), couverte par `Integrity` et liée à la frontière vérifiée, au travail obligatoire, aux entrées et versions, aux clés des séquences et à leur demande exacte. Conserver les preuves d'inéligibilité ou d'équivalence des voies de récupération. Les diagnostics facultatifs ne remplacent pas cette preuve. La liaison concrète du payload et ses champs restent à spécifier avant la revue de cohérence de l'extension.
+
 Les valeurs exhaustives de ces taxonomies, l'algorithme cryptographique concret, la politique physique de stockage/coordination, la confidentialité et la rétention des diagnostics restent à spécifier. Leur ouverture ne remet pas en cause l'approbation des huit décisions de structure et de sémantique ci-dessus.
 
 ### 4.7 Statut du schéma
@@ -411,7 +425,7 @@ Les valeurs exhaustives de ces taxonomies, l'algorithme cryptographique concret,
 **Décisions ABR-DEC-01 à ABR-DEC-08 :** `approved`.  
 **Invariants ABR-INV-011 à ABR-INV-019 et ABR-INV-021 à ABR-INV-025 :** `approved`.  
 **ABR-INV-020 :** `inherited_approved_from_CP-INV-023`.  
-**Revue de cohérence post-intégration :** `passed` (16 décembre 2026).
+**Revue de cohérence post-intégration :** `passed` (16 décembre 2026). Portée historique ABR draft 0.4 ; revue de l’extension IS-DEC-026 non exécutée.
 
 ## 5. `TerminalStateSnapshot`
 

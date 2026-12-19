@@ -2,15 +2,15 @@
 ## Proposal — Immutable InputSet Schema and Mode-Specific Initialization Contract
 
 **Proposal ID:** CLF-016-IS-PROP-001  
-**Version:** 0.27\
-**Date:** 18 December 2026  
+**Version:** 0.28\
+**Date:** 19 December 2026\
 **Status:** proposed_for_owner_review  
-**Approval:** partial — CLF-016-IS-DEC-001 through IS-DEC-025 approved within their explicit scopes. Other contract decisions remain pending.\
+**Approval:** partial — CLF-016-IS-DEC-001 through IS-DEC-026 approved within their explicit scopes. Other contract decisions remain pending.\
 **Implementation:** not_started  
 **Tests:** not_executed  
-**Dependencies** include CLF-016 InputSet audit 0.27, CP-AUD-002, CP-AUD-005, SCHED-018 and FB-DEC-07.
+**Dependencies** include CLF-016 InputSet audit 0.28, CP-AUD-002, CP-AUD-005, SCHED-018 and FB-DEC-07.
 
-> This is a proposed logical data contract. It does not amend the canonical GDD v1.3.0, ratify CLF-016 globally, approve MOD-FB-005 or authorize implementation. All invariants and acceptance scenarios below remain proposals except the subsets explicitly approved in CLF-016-IS-DEC-001 through IS-DEC-025.
+> This is a proposed logical data contract. It does not amend the canonical GDD v1.3.0, ratify CLF-016 globally, approve MOD-FB-005 or authorize implementation. All invariants and acceptance scenarios below remain proposals except the subsets explicitly approved in CLF-016-IS-DEC-001 through IS-DEC-026.
 
 ## 1. Objective
 
@@ -419,7 +419,7 @@ The [queue comparison](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#72-bidire
 
 [IS-DEC-011](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-011_SCHEDULER_ORDER_KEY_SINGLE_SOURCE_APPROVED.md) approves [one declared source per ordering component](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#74-evidence-for-the-ordering-key) for each category of independent operation. Derive a component from immutable inputs and pinned rules when uniquely reproducible. Otherwise preserve the assigned value once with its logical owner and resolve it by scoped identity. Missing, ambiguous or conflicting evidence blocks verification of that restoration path. Never substitute another source on failure or infer the order from the queue being verified.
 
-The §3.1 record is unchanged. Carrier fields, additional ordinal scopes, incident evidence and remaining producer bindings require separate review.
+The §3.1 record is unchanged. Carrier fields, additional ordinal scopes, causal admission order and remaining producer bindings require separate review.
 
 #### 7.2.4 Approved logical sources of the five indirect values
 
@@ -479,9 +479,13 @@ The direct `ScheduledTimeUs` and final `OperationId` remain on the existing body
 
 [IS-DEC-025](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-025_CAPACITY_FAILURE_LIFECYCLE_APPROVED.md) approves [matrix §7.7](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#approved-lifecycle-response-to-capacity-failure) for mandatory capacity blocks after admission. Exhaustion alone leaves the lifecycle unchanged. A complete recovery requires both verifiable restoration and a lawful continuation in this case. Use AbortCommit only when the unavoidable block is established across all lawful paths, with no prior terminal state.
 
-#### 7.2.18 Proposed capacity failure evidence
+#### 7.2.18 Approved capacity failure evidence
 
-Review [incident evidence](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#proposed-capacity-failure-evidence): the proposed four classification values, attempt outcome with verified point, and required immutable proof. Owner review pending. No new evidence fields or taxonomy values are approved.
+[IS-DEC-026](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-026_CAPACITY_FAILURE_EVIDENCE_APPROVED.md) approves [the scoped classification and evidence](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#approved-capacity-failure-evidence): the four code values, failed continuation with a retained verified point, and required immutable proof. Concrete field bindings and the exhaustive taxonomy remain open.
+
+#### 7.2.19 Proposed causal admission and ordering
+
+Review [causal admission and ordering](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#proposed-causal-admission-and-ordering): a single admitted operation identity, chain-scoped admission rank and durable FIFO for immediate reactions. Same-event complete producer ordering, range, encoding, and later phase steps remain open. Owner review pending.
 
 ### 7.3 Lifecycle status at GENESIS
 
@@ -695,11 +699,15 @@ Section 7.2.15 covers the four initial values, increments and allocation rules o
 
 ### 9.17 Scope of IS-DEC-024
 
-Section 7.2.16 covers capacity, exhaustion and atomic checks only. IS-DEC-025 subsequently settles the scoped lifecycle response. The history adapter, incident code and physical representation remain open.
+Section 7.2.16 covers capacity, exhaustion and atomic checks only. IS-DEC-025 subsequently settles the scoped lifecycle response. The history adapter, evidence field bindings and physical representation remain open.
 
 ### 9.18 Scope of IS-DEC-025
 
-Section 7.2.17 approves the scoped lifecycle and recovery disposition. Incident codes, attempt evidence representation, optional work, pre-admission and physical adapters remain open.
+Section 7.2.17 approves the scoped lifecycle and recovery disposition. IS-DEC-026 subsequently approves the scoped codes and logical evidence. Evidence field bindings, optional work, pre-admission and physical adapters remain open.
+
+### 9.19 Scope of IS-DEC-026
+
+Section 7.2.18 approves four specific classifications, the failed continuation case and mandatory verifiable evidence only. Admission ordering and physical data binding remain open.
 
 ## 10. Proposed acceptance scenarios
 
@@ -744,7 +752,7 @@ The following items remain for explicit owner review:
 5. The lifecycle/recording behavior for invalid inputs before RUNNING.
 6. The complete canonicalization specification and global integrity contract; the logical hash boundaries approved in IS-DEC-002 do not select a cryptographic algorithm.
 7. The exact initial command cursor rule if a command can be accepted before GENESIS.
-8. Review per-category priorities and incident evidence separately. The initial values in §7.2.2 are settled. Later step numbering remains open.
+8. Review per-category priorities and causal admission ordering separately. The initial values in §7.2.2 are settled. Later step numbering remains open.
 9. The exact command-stream header and per-command payload envelope, including how their schema and canonicalization versions are published and retained.
 10. Physical payload representation, command-stream storage and operational retention calibration; the logical no-dangling-reference guarantee is approved by IS-DEC-008, but its durations, tiers, replication and availability SLAs remain open.
 
@@ -758,7 +766,7 @@ The empty GENESIS RNG-ledger prefix integrity representation and the policy for 
 - GDD D.13.3: scheduler input registries and CombatRandomContext.
 - CLF-016-R05: verified checkpoint restore or full replay from immutable inputs and exact command prefix.
 - CP-AUD-002: immutable genesis input reference.
-- CLF-016 data-schema draft 1.4, §§2–3, covers DeterministicInputReference, checkpoint state, cursors and version envelope.
+- CLF-016 data-schema draft 1.5, §§2–3, covers DeterministicInputReference, checkpoint state, cursors and version envelope.
 - FB-DEC-07: first-combat admission requires durable immutable InputSet, verified hash and usable GENESIS checkpoint before execution.
 - MOD-FB-004: authoritative Family Brawl daily scope and pinned ModePolicyId / ModePolicyVersion.
 - MOD-FB-005: proposed Family Brawl mode-initialization payload and participant/actor binding; remains unapproved.
@@ -790,6 +798,7 @@ The empty GENESIS RNG-ledger prefix integrity representation and the policy for 
 - [IS-DEC-023](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-023_NUMERIC_SEQUENCE_RULES_APPROVED.md) covers first value 1 and unit increments for the four specified combat sequences.
 - [IS-DEC-024](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-024_SEQUENCE_CAPACITY_APPROVED.md) covers capacity and atomic checks for four combat sequences.
 - [IS-DEC-025](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-025_CAPACITY_FAILURE_LIFECYCLE_APPROVED.md) covers lifecycle disposition for a proven unavoidable mandatory capacity block after admission.
+- [IS-DEC-026](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-026_CAPACITY_FAILURE_EVIDENCE_APPROVED.md) covers the four capacity incident classifications, scoped failed attempts and mandatory verifiable evidence.
 
 Each approval is limited to its decision record. The complete InputSet schema, MOD-FB-005, remaining mode-initialization rules and formal acceptance scenarios still require review.
 
@@ -815,6 +824,7 @@ Each approval is limited to its decision record. The complete InputSet schema, M
 - [IS-DEC-023](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-023_NUMERIC_SEQUENCE_RULES_APPROVED.md) covers first value 1 and unit increments for the four specified combat sequences.
 - [IS-DEC-024](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-024_SEQUENCE_CAPACITY_APPROVED.md) covers capacity and atomic checks for four combat sequences.
 - [IS-DEC-025](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-025_CAPACITY_FAILURE_LIFECYCLE_APPROVED.md) covers lifecycle disposition for a proven unavoidable mandatory capacity block after admission.
+- [IS-DEC-026](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-026_CAPACITY_FAILURE_EVIDENCE_APPROVED.md) covers the four capacity incident classifications, scoped failed attempts and mandatory verifiable evidence.
 - `decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-001_INPUTSET_IDENTITY_AND_VERSION_ENVELOPE_APPROVED.md`
 - `decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-002_CONFIGURATION_SNAPSHOT_REFERENCE_APPROVED.md`
 - `decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-003_COMBAT_RANDOM_CONTEXT_APPROVED.md`
@@ -822,7 +832,7 @@ Each approval is limited to its decision record. The complete InputSet schema, M
 - `decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-005_RNG_DECISION_KEY_IDENTITY_APPROVED.md`
 
 **Proposal status:** proposed_for_owner_review (partial owner approval)  
-**Approval:** partial — CLF-016-IS-DEC-001 through IS-DEC-025 approved within their explicit scopes. Other contract decisions remain pending.\
+**Approval:** partial — CLF-016-IS-DEC-001 through IS-DEC-026 approved within their explicit scopes. Other contract decisions remain pending.\
 **Implementation:** not_started  
 **Tests:** not_executed  
 **Canonical GDD v1.3.0:** unchanged

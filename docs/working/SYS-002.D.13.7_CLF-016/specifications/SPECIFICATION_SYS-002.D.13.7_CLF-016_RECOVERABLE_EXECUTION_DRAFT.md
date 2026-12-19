@@ -1,8 +1,8 @@
 # SYS-002.D.13.7 — CLF-016
 ## Recoverable Execution, cohérence transactionnelle et abandon technique
 
-**Version du document :** draft 0.7\
-**Date :** 18 décembre 2026\
+**Version du document :** draft 0.8\
+**Date :** 19 décembre 2026\
 **Référentiel de travail :** SYS-002 GDD v1.3.0 + décisions complémentaires de staging  
 **Statut :** `draft_under_review` · structure R01–R07 approuvée  
 **Contrat global CLF-016 :** `pending_validation`  
@@ -613,7 +613,7 @@ Les catégories suivantes sont candidates et nécessitent une ratification :
 
 Un événement de mode tel qu'un forfait, une déconnexion ou un timeout ne doit pas être inséré dans cette taxonomie sans décision explicite du mode.
 
-La classification et la preuve du blocage de capacité d'IS-DEC-025 font l'objet d'une [proposition spécifique](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#proposed-capacity-failure-evidence) en attente d'arbitrage. Aucune valeur de code ni modification de schéma n'est encore approuvée.
+La classification et la preuve du blocage de capacité d'IS-DEC-025 sont approuvées dans [IS-DEC-026](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-026_CAPACITY_FAILURE_EVIDENCE_APPROVED.md) et détaillées dans la [matrice §7.7](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#approved-capacity-failure-evidence). Les quatre valeurs sont intégrées à la section 4.6 du schéma de données draft 1.5. Une tentative bloquée malgré une restauration vérifiée est `FAILED` tout en préservant la validité du checkpoint et du point vérifié. Les champs de preuve, la taxonomie exhaustive et l'encodage physique restent ouverts.
 
 ## 12. Frontières avec les systèmes externes
 
