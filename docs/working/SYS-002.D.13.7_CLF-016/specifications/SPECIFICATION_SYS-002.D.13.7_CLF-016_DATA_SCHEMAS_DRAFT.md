@@ -1,7 +1,7 @@
 # SYS-002.D.13.7 — CLF-016
 ## Spécification des schémas de données — Recoverable Execution
 
-**Version du document :** draft 1.6\
+**Version du document :** draft 1.7\
 **Date :** 19 décembre 2026\
 **Statut :** `draft_under_review`  
 **Structure contractuelle R01–R07 :** `approved`  
@@ -13,6 +13,8 @@
 **Contrat global CLF-016 :** `pending_validation`  
 **Implémentation :** `not_started`  
 **Tests :** `not_executed`
+
+> La révision 1.7 intègre [IS-DEC-028](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-028_SAME_EVENT_ORDER_APPROVED.md) pour le contrôle de l’ordre des réactions à un même événement. Les liaisons physiques restent ouvertes.
 
 > La révision 1.6 intègre [IS-DEC-027](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-027_CAUSAL_ADMISSION_FIFO_APPROVED.md) dans les contraintes logiques de reprise du Scheduler. Les champs physiques et la revue de cohérence restent ouverts.
 
@@ -200,7 +202,7 @@ Le pointeur `NextOperationId` ne consomme aucune opération. Son absence est com
 
 **[IS-DEC-027](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-027_CAUSAL_ADMISSION_FIFO_APPROVED.md) — file causale après admission.** Chaque référence immédiate résout un seul corps par `OperationId` dans le combat. Vérifier la chaîne active, les liens causaux et le `CausalAdmissionOrdinal` de chaque opération admise à la même frontière. La file conserve les rangs croissants, sans copie concurrente dans la référence. L’admission durable et la résolution durable sont distinctes. Un descendant nouvellement admis se place après les opérations en attente.
 
-La clé logique du compteur est (`CombatId`, `CausalAdmissionOrdinal`, identité de chaîne). La première valeur est 1, le pas est 1. Appliquer IS-DEC-018 pour la prochaine valeur. La longueur de file ne suffit pas à la reconstruire. Préserver les rangs sans réaffectation. Une preuve incohérente invalide le candidat à la reprise. La règle de départage au sein d’un événement, la capacité et les adaptations physiques restent ouvertes.
+La clé logique du compteur est (`CombatId`, `CausalAdmissionOrdinal`, identité de chaîne). La première valeur est 1, le pas est 1. Appliquer IS-DEC-018 pour la prochaine valeur. La longueur de file ne suffit pas à la reconstruire. Préserver les rangs sans réaffectation. Une preuve incohérente invalide le candidat à la reprise. Pour un même événement, [IS-DEC-028](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-028_SAME_EVENT_ORDER_APPROVED.md) exige une clé complète avant allocation, ordonnée par rang de définition, rang d’occurrence du producteur puis position de sortie. Vérifier cet ordre à partir des faits initiaux et des règles figées. Une liaison manquante, un conflit de politiques ou une clé identique pour deux sorties distinctes invalide l’unité avant publication. La capacité et les adaptations physiques restent ouvertes.
 
 `VersionedTypedPayload` ne permet pas un bloc arbitraire non typé : il doit identifier un type de domaine, une version de schéma et un contenu validable. Une extension inconnue ou incompatible ne peut pas être ignorée silencieusement.
 
