@@ -2,15 +2,15 @@
 ## Proposal — Immutable InputSet Schema and Mode-Specific Initialization Contract
 
 **Proposal ID:** CLF-016-IS-PROP-001  
-**Version:** 0.31\
+**Version:** 0.32\
 **Date:** 19 December 2026\
 **Status:** proposed_for_owner_review  
-**Approval:** partial — CLF-016-IS-DEC-001 through IS-DEC-029 approved within their explicit scopes. Other contract decisions remain pending.\
+**Approval:** partial — CLF-016-IS-DEC-001 through IS-DEC-030 approved within their explicit scopes. Other contract decisions remain pending.\
 **Implementation:** not_started  
 **Tests:** not_executed  
-**Dependencies** include CLF-016 InputSet audit 0.31, CP-AUD-002, CP-AUD-005, SCHED-018 and FB-DEC-07.
+**Dependencies** include CLF-016 InputSet audit 0.32, CP-AUD-002, CP-AUD-005, SCHED-018 and FB-DEC-07.
 
-> This is a proposed logical data contract. It does not amend the canonical GDD v1.3.0, ratify CLF-016 globally, approve MOD-FB-005 or authorize implementation. All invariants and acceptance scenarios below remain proposals except the subsets explicitly approved in CLF-016-IS-DEC-001 through IS-DEC-029.
+> This is a proposed logical data contract. It does not amend the canonical GDD v1.3.0, ratify CLF-016 globally, approve MOD-FB-005 or authorize implementation. All invariants and acceptance scenarios below remain proposals except the subsets explicitly approved in CLF-016-IS-DEC-001 through IS-DEC-030.
 
 ## 1. Objective
 
@@ -495,9 +495,9 @@ The direct `ScheduledTimeUs` and final `OperationId` remain on the existing body
 
 [IS-DEC-029](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-029_PRODUCER_ORDER_EVIDENCE_APPROVED.md) approves [producer order evidence](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#approved-producer-order-evidence). Bind the triggering event and its original context to every definition, actual producer and output. Derive only uniquely reproducible positions from retained immutable facts. Otherwise preserve the required pre-allocation evidence in the same source commit. Verify the full ordered group, including resolved or invalidated operations, before relying on its pending projection. Apply existing fallback if unverifiable.
 
-#### 7.2.22 Proposed phase progress after GENESIS
+#### 7.2.22 Approved phase progress after GENESIS
 
-IS-DEC-030 proposes a [phase-local count of completed work](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#83-proposed-phase-progress-after-genesis). Count each separately committed phase operation once, including local reaction processing. Pure transitions and retries add no steps. Owner review pending.
+[IS-DEC-030](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-030_PHASE_PROGRESS_APPROVED.md) approves [phase progress after GENESIS](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#83-approved-phase-progress-after-genesis). Count each distinct separately committed phase operation once, including local reaction processing, and an AoE only once. Preserve the count across subphases and closure. Begin at zero for each new timestamp and phase pair. Pure transitions, admissions within the source operation, retries and uncommitted attempts add no steps. Exact subphase evidence and concrete phase 1 mappings remain open.
 
 ### 7.3 Lifecycle status at GENESIS
 
@@ -723,7 +723,7 @@ Section 7.2.18 approves four specific classifications, the failed continuation c
 
 ### 9.20 Scope of IS-DEC-027
 
-Section 7.2.19 covers one-to-one identity, chain-local ranks, FIFO and recovery. Capacity, physical binding and later phase steps remain open.
+Section 7.2.19 covers one-to-one identity, chain-local ranks, FIFO and recovery. Capacity, physical binding and concrete phase step mappings remain open.
 
 ### 9.21 Scope of IS-DEC-028
 
@@ -731,7 +731,11 @@ Section 7.2.20 covers the comparator and validation within one event. Concrete p
 
 ### 9.22 Scope of IS-DEC-029
 
-Section 7.2.21 covers logical order evidence and verification of the entire original admission group. Physical representation, retention duration and §7.2.22 remain open.
+Section 7.2.21 covers logical order evidence and verification of the entire original admission group. Physical representation and retention duration remain open.
+
+### 9.23 Scope of IS-DEC-030
+
+Section 7.2.22 approves the phase-local count only. Concrete readiness and selection mappings, subphase encoding, terminal finalization and other producer bindings remain open.
 
 ## 10. Proposed acceptance scenarios
 
@@ -776,7 +780,7 @@ The following items remain for explicit owner review:
 5. The lifecycle/recording behavior for invalid inputs before RUNNING.
 6. The complete canonicalization specification and global integrity contract; the logical hash boundaries approved in IS-DEC-002 do not select a cryptographic algorithm.
 7. The exact initial command cursor rule if a command can be accepted before GENESIS.
-8. Review per-category priorities and phase progress separately. The initial values in §7.2.2 are settled. Later step numbering remains open.
+8. Review concrete phase step mappings and subphase continuation separately from per-category priorities. The initial values in §7.2.2 and counting rule in §7.2.22 are settled.
 9. The exact command-stream header and per-command payload envelope, including how their schema and canonicalization versions are published and retained.
 10. Physical payload representation, command-stream storage and operational retention calibration; the logical no-dangling-reference guarantee is approved by IS-DEC-008, but its durations, tiers, replication and availability SLAs remain open.
 
@@ -790,7 +794,7 @@ The empty GENESIS RNG-ledger prefix integrity representation and the policy for 
 - GDD D.13.3: scheduler input registries and CombatRandomContext.
 - CLF-016-R05: verified checkpoint restore or full replay from immutable inputs and exact command prefix.
 - CP-AUD-002: immutable genesis input reference.
-- CLF-016 data-schema draft 1.8, §§2–3, covers DeterministicInputReference, checkpoint state, cursors and version envelope.
+- CLF-016 data-schema draft 1.9, §§2–3, covers DeterministicInputReference, checkpoint state, cursors and version envelope.
 - FB-DEC-07: first-combat admission requires durable immutable InputSet, verified hash and usable GENESIS checkpoint before execution.
 - MOD-FB-004: authoritative Family Brawl daily scope and pinned ModePolicyId / ModePolicyVersion.
 - MOD-FB-005: proposed Family Brawl mode-initialization payload and participant/actor binding; remains unapproved.
@@ -826,6 +830,7 @@ The empty GENESIS RNG-ledger prefix integrity representation and the policy for 
 - [IS-DEC-027](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-027_CAUSAL_ADMISSION_FIFO_APPROVED.md) covers immediate reaction identity, chain-local admission ranks, FIFO and recovery.
 - [IS-DEC-028](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-028_SAME_EVENT_ORDER_APPROVED.md) covers the three-part order within a triggering event and rejection of ambiguous groups before publication.
 - [IS-DEC-029](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-029_PRODUCER_ORDER_EVIDENCE_APPROVED.md) covers conditional retention of order evidence and verification of the full original admission group.
+- [IS-DEC-030](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-030_PHASE_PROGRESS_APPROVED.md) covers the phase-local count of completed durable work and its reset, closure and retry semantics.
 
 Each approval is limited to its decision record. The complete InputSet schema, MOD-FB-005, remaining mode-initialization rules and formal acceptance scenarios still require review.
 
@@ -855,6 +860,7 @@ Each approval is limited to its decision record. The complete InputSet schema, M
 - [IS-DEC-027](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-027_CAUSAL_ADMISSION_FIFO_APPROVED.md) covers immediate reaction identity, chain-local admission ranks, FIFO and recovery.
 - [IS-DEC-028](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-028_SAME_EVENT_ORDER_APPROVED.md) covers the three-part order within a triggering event and rejection of ambiguous groups before publication.
 - [IS-DEC-029](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-029_PRODUCER_ORDER_EVIDENCE_APPROVED.md) covers conditional retention of order evidence and verification of the full original admission group.
+- [IS-DEC-030](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-030_PHASE_PROGRESS_APPROVED.md) covers the phase-local count of completed durable work and its reset, closure and retry semantics.
 - `decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-001_INPUTSET_IDENTITY_AND_VERSION_ENVELOPE_APPROVED.md`
 - `decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-002_CONFIGURATION_SNAPSHOT_REFERENCE_APPROVED.md`
 - `decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-003_COMBAT_RANDOM_CONTEXT_APPROVED.md`
@@ -862,7 +868,7 @@ Each approval is limited to its decision record. The complete InputSet schema, M
 - `decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-005_RNG_DECISION_KEY_IDENTITY_APPROVED.md`
 
 **Proposal status:** proposed_for_owner_review (partial owner approval)  
-**Approval:** partial — CLF-016-IS-DEC-001 through IS-DEC-029 approved within their explicit scopes. Other contract decisions remain pending.\
+**Approval:** partial — CLF-016-IS-DEC-001 through IS-DEC-030 approved within their explicit scopes. Other contract decisions remain pending.\
 **Implementation:** not_started  
 **Tests:** not_executed  
 **Canonical GDD v1.3.0:** unchanged

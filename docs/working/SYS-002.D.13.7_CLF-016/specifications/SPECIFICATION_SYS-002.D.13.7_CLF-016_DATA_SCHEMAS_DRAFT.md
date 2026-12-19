@@ -1,7 +1,7 @@
 # SYS-002.D.13.7 — CLF-016
 ## Spécification des schémas de données — Recoverable Execution
 
-**Version du document :** draft 1.8\
+**Version du document :** draft 1.9\
 **Date :** 19 décembre 2026\
 **Statut :** `draft_under_review`  
 **Structure contractuelle R01–R07 :** `approved`  
@@ -13,6 +13,8 @@
 **Contrat global CLF-016 :** `pending_validation`  
 **Implémentation :** `not_started`  
 **Tests :** `not_executed`
+
+> La révision 1.9 intègre [IS-DEC-030](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-030_PHASE_PROGRESS_APPROVED.md) pour la progression logique du curseur après GENESIS. Les liaisons physiques et la revue restent ouvertes.
 
 > La révision 1.8 intègre [IS-DEC-029](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-029_PRODUCER_ORDER_EVIDENCE_APPROVED.md) pour la preuve de l’ordre et la vérification du groupe initial. Aucun champ physique supplémentaire n’est imposé.
 
@@ -201,6 +203,8 @@ Les statistiques effectives dérivées ne sont pas une source de vérité indép
 | `SchedulerSnapshot.PendingOperations` | Projection ordonnée complète des opérations ordinaires en attente, y compris les échéances ultérieures. |
 
 Le pointeur `NextOperationId` ne consomme aucune opération. Son absence est compatible avec une file ordinaire non vide. À `POST_COMMIT`, le curseur conserve la position exacte après le dernier travail durable, avec `PhaseStepOrdinal` monotone dans la phase. La chaîne courante et les réactions immédiates admises sont conservées et traitées avant l’opération indépendante suivante. La règle de vacuité initiale ne s’applique pas à cette reprise.
+
+Selon [IS-DEC-030](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-030_PHASE_PROGRESS_APPROVED.md), `PhaseStepOrdinal` compte les unités de travail distinctes durablement terminées dans le couple instant logique et phase, à partir de zéro. L’incrément de un intervient dans la même validation atomique que l’unité, y compris une réaction locale séparée. Une AoE compte une fois. Une opération avec son propre résultat durable `SKIPPED`, `CANCELLED` ou `STALE` compte une fois. Les admissions internes, transitions pures, checkpoints et rejeux ne comptent pas. Une transaction non validée n’avance pas le compteur. Conserver le compte dans les sous-phases et à la clôture. L’état explicite et les preuves de continuation restent nécessaires, indépendamment du compte. Les liaisons des sous-phases et des unités de disponibilité et de sélection restent à arbitrer.
 
 **[IS-DEC-027](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-027_CAUSAL_ADMISSION_FIFO_APPROVED.md) — file causale après admission.** Chaque référence immédiate résout un seul corps par `OperationId` dans le combat. Vérifier la chaîne active, les liens causaux et le `CausalAdmissionOrdinal` de chaque opération admise à la même frontière. La file conserve les rangs croissants, sans copie concurrente dans la référence. L’admission durable et la résolution durable sont distinctes. Un descendant nouvellement admis se place après les opérations en attente.
 

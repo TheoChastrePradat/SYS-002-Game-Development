@@ -1,7 +1,7 @@
 # SYS-002.D.13.7 — CLF-016
 ## Recoverable Execution, cohérence transactionnelle et abandon technique
 
-**Version du document :** draft 0.11\
+**Version du document :** draft 0.12\
 **Date :** 19 décembre 2026\
 **Référentiel de travail :** SYS-002 GDD v1.3.0 + décisions complémentaires de staging  
 **Statut :** `draft_under_review` · structure R01–R07 approuvée  
@@ -454,6 +454,8 @@ CombatCheckpoint
 `CombatId` est l'identifiant unique de l'instance runtime ; aucun champ `CombatInstanceId` ne lui fait doublon. `CommitSequence` est distinct de `CombatEvent.ExecutionOrdinal`. `GENESIS`/`POST_COMMIT` qualifie la frontière transactionnelle ; `EMPTY`/`EVENT_PREFIX` qualifie indépendamment la position du journal.
 
 [IS-DEC-010](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-010_SCHEDULER_PHASE_STATES_AND_GENESIS_CURSOR_APPROVED.md) fixe le point de départ du Scheduler à `GENESIS`. À l’origine logique du combat, la phase 0 `EXPIRE_EFFECTS` est `NOT_STARTED` avec `PhaseStepOrdinal = 0`. `CurrentReactionChainId` est absent et `PendingImmediateReactions` vaut explicitement `[]`. La file ordinaire conserve toutes les opérations en attente dans l’ordre canonique. `NextOperationId` désigne la première opération indépendante échue et admissible pour cette phase et cet instant, ou reste absent. À `POST_COMMIT`, la reprise conserve le curseur durable, la chaîne et les réactions admises conformément à CP-INV-019 et CP-INV-020. La décision laisse ouvert le statut de cycle de vie à GENESIS.
+
+**[IS-DEC-030](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-030_PHASE_PROGRESS_APPROVED.md) — progression par phase.** À chaque nouveau couple instant logique et phase du combat, initialiser `PhaseStepOrdinal` à zéro. Incrémenter atomiquement de un à la première validation durable de chaque unité de travail distincte de la phase, y compris une opération de réaction résolue séparément. Une AoE complète compte une fois. Les opérations `SKIPPED`, `CANCELLED` ou `STALE` avec leur propre résultat durable comptent une fois. L’admission au sein de l’opération source, les événements, les sous-impacts, les transitions seules, les checkpoints et les nouvelles tentatives n’ajoutent aucune étape. Conserver la valeur entre sous-phases et à la clôture, même à zéro pour une phase vide. Une tentative non committée préserve le point durable précédent. Ne jamais déduire le compteur de la file ou des ordinaux d’événement ou d’admission. Conserver l’état de phase et les preuves de la continuation exacte. Les liaisons précises des unités de disponibilité et de sélection ainsi que le codage des sous-phases restent ouverts.
 
 Le registre RNG durable contient les décisions committées et leur transaction consommatrice ; le checkpoint conserve un curseur d'intégrité, pas une copie historique complète. Le flux de commandes est durable et append-only ; son curseur distingue les commandes acceptées des commandes appliquées. Les snapshots offensifs déjà capturés restent immuables ; les statistiques dérivées sont reconstruites depuis les contributions versionnées.
 
