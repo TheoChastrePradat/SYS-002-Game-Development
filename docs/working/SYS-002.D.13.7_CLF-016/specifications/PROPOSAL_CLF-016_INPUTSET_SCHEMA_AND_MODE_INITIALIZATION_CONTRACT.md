@@ -2,13 +2,13 @@
 ## Proposal — Immutable InputSet Schema and Mode-Specific Initialization Contract
 
 **Proposal ID:** CLF-016-IS-PROP-001  
-**Version:** 0.42\
+**Version:** 0.43\
 **Date:** 21 December 2026\
 **Status:** proposed_for_owner_review  
 **Approval:** partial — CLF-016-IS-DEC-001 through IS-DEC-035 approved within their explicit scopes. Other contract decisions remain pending.\
 **Implementation:** not_started  
 **Tests:** not_executed  
-**Dependencies** include CLF-016 InputSet audit 0.42, CP-AUD-002, CP-AUD-005, SCHED-018 and FB-DEC-07.
+**Dependencies** include CLF-016 InputSet audit 0.43, CP-AUD-002, CP-AUD-005, SCHED-018 and FB-DEC-07.
 
 > This is a proposed logical data contract. It does not amend the canonical GDD v1.3.0, ratify CLF-016 globally, approve MOD-FB-005 or authorize implementation. All invariants and acceptance scenarios below remain proposals except the subsets explicitly approved in CLF-016-IS-DEC-001 through IS-DEC-035.
 
@@ -527,6 +527,10 @@ If several same-category requests are allowed, order them by unique producer pos
 
 [IS-DEC-035](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#88-approved-producer-bindings-before-allocation) is approved on 21 December 2026. Resolve the original class grant, equipped occurrence or group, character attack deadline or Pal schedule and local cycle as applicable. Verify each scheduling link by its declared role and generation scope. A distinct readiness operation requires evidence of its connection to the activation check. Resolve complete membership and deterministic creation order under pinned rules before allocating new identities and ordinals. Keep existing assignments intact. The decision leaves specific slot priorities, ambiguous producer policies and physical fields open. See [IS-DEC-035](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-035_PRODUCER_BINDINGS_APPROVED.md) for the exact approved scope.
 
+#### 7.2.28 Equipped skills ready together
+
+[IS-DEC-036](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#89-equipped-skills-ready-together) awaits owner arbitration. The proposed standard automatic character policy uses one independent 1B check per distinct equipped occurrence admitted for evaluation at that decision point, each yielding zero or one request for that occurrence. Readiness alone grants no admission. Preserve explicitly defined grouped or exclusive mechanics and existing scheduled work. Sections 7.2.26–27 still require verifiable positions or creation order as applicable. No slot priority is selected.
+
 ### 7.3 Lifecycle status at GENESIS
 
 The proposal recommends that the GENESIS checkpoint capture CombatLifecycleStatus = PREPARING, because it is durable before the first-combat admission boundary and before execution begins.
@@ -828,7 +832,7 @@ The following items remain for explicit owner review:
 5. The lifecycle/recording behavior for invalid inputs before RUNNING.
 6. The complete canonicalization specification and global integrity contract; the logical hash boundaries approved in IS-DEC-002 do not select a cryptographic algorithm.
 7. The exact initial command cursor rule if a command can be accepted before GENESIS.
-8. Audit the concrete same-actor equipped-skill producer policy when several equipped occurrences become ready at the same instant: determine whether the pinned mechanics specify independent checks or an existing grouped selection, and whether their original creation or output order is uniquely specified. Present only the missing choice for owner arbitration. Do not select slot precedence during the audit or resume other paused tasks. IS-DEC-035 is aligned in data schemas 1.15 and Recoverable Execution 0.17. SCHED-006 recovery evidence is approved. The initial values, phase count and logical phase 1 continuation are settled within their scopes.
+8. Under IS-AUD-020, arbitrate [IS-DEC-036](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#89-equipped-skills-ready-together) on the standard equipped-skill check model. Leave tie order open. IS-DEC-035 is aligned in data schemas 1.15 and Recoverable Execution 0.17. SCHED-006 recovery evidence is approved. The initial values, phase count and logical phase 1 continuation are settled within their scopes.
 9. The exact command-stream header and per-command payload envelope, including how their schema and canonicalization versions are published and retained.
 10. Physical payload representation, command-stream storage and operational retention calibration; the logical no-dangling-reference guarantee is approved by IS-DEC-008, but its durations, tiers, replication and availability SLAs remain open.
 

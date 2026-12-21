@@ -2,7 +2,7 @@
 ## Audit 05 — Immutable InputSet and Mode-Specific Initialization Payloads
 
 **Audit ID:** CLF-016-IS-AUD-001  
-**Audit version:** 0.42\
+**Audit version:** 0.43\
 **Reference date:** 21 December 2026\
 **Status:** under_audit  
 **Owner approval:** partial — CLF-016-IS-DEC-001 through IS-DEC-035 approved within their explicit scopes. The remaining InputSet decisions are pending.\
@@ -120,7 +120,7 @@ MOD-FB-005 proposes a typed ModeInitializationInputs wrapper inside the InputSet
 | IS-AUD-010 | Medium | The initial RNG seed and decision-ledger identity are not represented in a complete InputSet schema. | open |
 | IS-AUD-011 | Medium | The command-stream envelope, per-command payload schema and command-hash canonicalization versions are not explicitly pinned. | open |
 | IS-AUD-019 | High | Field-level GENESIS state adapters have unbound inputs and reference roles. See §4.19. | open |
-| IS-AUD-020 | High | IS-DEC-010 through IS-DEC-035 approved within their scopes. Producer bindings and adapters remain open. See §4.20. | partially resolved |
+| IS-AUD-020 | High | IS-DEC-010 through IS-DEC-035 approved within their scopes. IS-DEC-036 pending. Concrete emission policies and adapters remain open. See §4.20. | partially resolved |
 
 ### 4.1 IS-AUD-001 — Missing InputSet schema
 
@@ -426,6 +426,8 @@ The [Scheduler review](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#7-schedul
 
 **Producer bindings · 21 December 2026.** A shared cooldown can make several equipped skills ready without proving which checks were created. For two independent checks tied through actor rank, swapping the assigned ordinals can change the only successful commitment while preserving both queue validity and the next counter. A Pal's local cycle also survives a deadline replacement. [IS-DEC-035](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#88-approved-producer-bindings-before-allocation) approves four source mappings, verification by scheduling role and independent evidence of creation order before allocation. No skill or slot order is inferred.
 
+**Equipped skills ready together · 21 December 2026.** A Prophet cooldown reduction can make two skills ready together. Separate cooldown states, overlapping executions and a single successful ordinary commitment do not determine the number of selection checks. A group can emit the same requests as two independent checks while retaining different progress. A group limited to one output can also change the result if that request is rejected. [IS-DEC-036](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#89-equipped-skills-ready-together) proposes one independent check per admitted occurrence for the standard automatic character policy. The concrete order remains open.
+
 **Still open.** Concrete producer rules, including exclusive choices and output positions, and physical adapters still require review. The [GENESIS comparison](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#9-remaining-genesis-equality-checks) flags the wording of CP-INV-007 and R05 separately. Concrete cursor bindings, command admission, empty ledger proof and lifecycle status remain open. No runtime record pair was supplied for instance-level verification.
 
 ## 5. Recommended architecture
@@ -504,7 +506,7 @@ The following decisions remain pending before the complete proposed InputSet sch
 6. Approve or amend the common typed-payload body field naming.
 7. Approve the command-stream schema-version boundary: immutable stream-envelope version plus explicit per-command payload type/schema version.
 8. Approve the exact initial command cursor rule if a command can be accepted before GENESIS.
-9. Audit the concrete same-actor equipped-skill producer policy when several equipped occurrences become ready at the same instant: determine whether the pinned mechanics specify independent checks or an existing grouped selection, and whether their original creation or output order is uniquely specified. Present only the missing choice for owner arbitration. Do not select slot precedence during the audit or resume other paused tasks. IS-DEC-035 is aligned in data schemas 1.15 and Recoverable Execution 0.17.
+9. Under IS-AUD-020, arbitrate [IS-DEC-036](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#89-equipped-skills-ready-together) on the standard equipped-skill check model. Leave tie order open. IS-DEC-035 is aligned in data schemas 1.15 and Recoverable Execution 0.17.
 10. Approve the exact command-stream header and per-command payload envelope, including how schema and canonicalization versions are published and retained.
 
 The empty GENESIS RNG-ledger prefix integrity representation and the new CombatSeed generation policy remain explicit open sub-decisions under IS-DEC-003/004; they are not implicit defaults. Operational retention durations, archival tiers, replication, availability SLAs and recovery objectives also remain open and must not weaken IS-DEC-008.
