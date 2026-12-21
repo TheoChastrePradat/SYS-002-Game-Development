@@ -1,7 +1,7 @@
 # SYS-002.D.13.7 — CLF-016
 ## Recoverable Execution, cohérence transactionnelle et abandon technique
 
-**Version du document :** draft 0.14\
+**Version du document :** draft 0.15\
 **Date :** 19 décembre 2026\
 **Référentiel de travail :** SYS-002 GDD v1.3.0 + décisions complémentaires de staging  
 **Statut :** `draft_under_review` · structure R01–R07 approuvée  
@@ -228,6 +228,8 @@ Le commit comprend :
 **Crash après commit, accusé de réception perdu :** le système retrouve le même `CommitId`/`ActionId`, retourne le commit existant et ne consomme rien à nouveau.
 
 **[IS-DEC-032](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-032_SCHED_006_RECOVERY_APPROVED.md) — preuve de SCHED-006 à la reprise.** La limite d’une activation ordinaire par acteur et par instant logique est déjà approuvée. Identifier chaque succès par le combat, l’acteur exécutant, `CommittedAtUs`, `CommitId` et `ActionId`. Chaque Pal autonome est un acteur distinct. Vérifier la nature et l’origine de l’action selon sa définition figée. Une sélection, un rejet ou une tentative non validée ne consomme rien. Les combos enfants, réactions déclenchées et impacts n’utilisent pas cette autorisation. Reconnaître d’abord le rejeu vérifié et restituer le résultat existant. Pour un nouvel engagement, vérifier atomiquement l’éligibilité, la limite, le résultat et le curseur. Le second engagement ordinaire distinct au même instant ne peut aboutir et ne consomme ni coût, ni cooldown, ni ordinal d’engagement. Une annulation ultérieure ne supprime pas le succès initial. Préserver les preuves originales à la même frontière durable, avec couverture suffisante pour démontrer l’absence de succès. Si les enregistrements existants ne permettent pas cette preuve, conserver la preuve minimale atomiquement. Écarter un candidat invérifiable selon le repli existant. Aucun nouveau découpage transactionnel ou champ physique n’est imposé.
+
+**[IS-DEC-033](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-033_PHASE_1_CATEGORY_PRECEDENCE_APPROVED.md) — ordre relatif en phase 1.** En 1B, pour les vérifications indépendantes à échéance et sous-phase identiques, appliquer l’ordre des catégories automatiques approuvées : compétence de classe, compétence active équipée, attaque normale du personnage, attaque normale autonome du Pal. Utiliser la politique figée et la clé d’ordre existante. En 1C, traiter les demandes effectivement sélectionnées selon cet ordre relatif vérifié, conserver les résultats sans sélection ou rejet ainsi que le préfixe terminé, et contrôler l’éligibilité sur l’état courant à chaque engagement. La reprise conserve les décisions durables, traite la chaîne causale déjà admise avant la prochaine opération indépendante et respecte SCHED-006. Un rejeu vérifié retrouve le résultat original ; aucun substitut ni réouverture de 1B. Aucun découpage transactionnel, priorité des autres catégories, liaison des producteurs ou champ physique nouveau n’est approuvé.
 
 ### 5.2 Transaction `SchedulerOperation`
 
