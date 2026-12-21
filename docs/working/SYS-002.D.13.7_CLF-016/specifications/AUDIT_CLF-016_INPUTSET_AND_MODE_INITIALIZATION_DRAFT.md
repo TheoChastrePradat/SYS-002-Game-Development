@@ -2,10 +2,10 @@
 ## Audit 05 — Immutable InputSet and Mode-Specific Initialization Payloads
 
 **Audit ID:** CLF-016-IS-AUD-001  
-**Audit version:** 0.40\
+**Audit version:** 0.42\
 **Reference date:** 21 December 2026\
 **Status:** under_audit  
-**Owner approval:** partial — CLF-016-IS-DEC-001 through IS-DEC-034 approved within their explicit scopes. The remaining InputSet decisions are pending.\
+**Owner approval:** partial — CLF-016-IS-DEC-001 through IS-DEC-035 approved within their explicit scopes. The remaining InputSet decisions are pending.\
 **Implementation:** not_started  
 **Tests:** not_executed  
 **Working branch:** docs/clf-016-recovery-drafts-2026-12-16
@@ -120,7 +120,7 @@ MOD-FB-005 proposes a typed ModeInitializationInputs wrapper inside the InputSet
 | IS-AUD-010 | Medium | The initial RNG seed and decision-ledger identity are not represented in a complete InputSet schema. | open |
 | IS-AUD-011 | Medium | The command-stream envelope, per-command payload schema and command-hash canonicalization versions are not explicitly pinned. | open |
 | IS-AUD-019 | High | Field-level GENESIS state adapters have unbound inputs and reference roles. See §4.19. | open |
-| IS-AUD-020 | High | IS-DEC-010 through IS-DEC-034 approved within their scopes. Producer bindings and adapters remain open. See §4.20. | partially resolved |
+| IS-AUD-020 | High | IS-DEC-010 through IS-DEC-035 approved within their scopes. Producer bindings and adapters remain open. See §4.20. | partially resolved |
 
 ### 4.1 IS-AUD-001 — Missing InputSet schema
 
@@ -424,6 +424,8 @@ The [Scheduler review](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#7-schedul
 
 **Activation checks · 21 December 2026.** A class check and a basic check for one actor can fall on opposite sides of another actor's equipped check. A single rank for the whole block loses that distinction. Outputs of one check also share its operation key, and omitting a completed empty result can leave the pending requests unchanged. [IS-DEC-034](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#87-approved-activation-check-evidence) approves a binding before selection, conditional separation of mixed producers, unique output positions and complete recovery evidence. Concrete producer bindings remain open.
 
+**Producer bindings · 21 December 2026.** A shared cooldown can make several equipped skills ready without proving which checks were created. For two independent checks tied through actor rank, swapping the assigned ordinals can change the only successful commitment while preserving both queue validity and the next counter. A Pal's local cycle also survives a deadline replacement. [IS-DEC-035](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#88-approved-producer-bindings-before-allocation) approves four source mappings, verification by scheduling role and independent evidence of creation order before allocation. No skill or slot order is inferred.
+
 **Still open.** Concrete producer rules, including exclusive choices and output positions, and physical adapters still require review. The [GENESIS comparison](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#9-remaining-genesis-equality-checks) flags the wording of CP-INV-007 and R05 separately. Concrete cursor bindings, command admission, empty ledger proof and lifecycle status remain open. No runtime record pair was supplied for instance-level verification.
 
 ## 5. Recommended architecture
@@ -434,7 +436,7 @@ The recommended logical schema and cross-record invariants are recorded in:
 
 **PROPOSAL_CLF-016_INPUTSET_SCHEMA_AND_MODE_INITIALIZATION_CONTRACT.md**
 
-IS-DEC-001 through IS-DEC-034 approve only their explicit scopes. The remaining InputSet contract stays non-normative.
+IS-DEC-001 through IS-DEC-035 approve only their explicit scopes. The remaining InputSet contract stays non-normative.
 
 ## 6. Family Brawl integration boundary
 
@@ -490,6 +492,7 @@ The owner has approved the following decision records without reservation:
 - [IS-DEC-032](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-032_SCHED_006_RECOVERY_APPROVED.md) covers the logical recovery evidence for SCHED-006.
 - [IS-DEC-033](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-033_PHASE_1_CATEGORY_PRECEDENCE_APPROVED.md) covers the four-category relative order and its preservation for selected requests in 1C.
 - [IS-DEC-034](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-034_ACTIVATION_CHECK_EVIDENCE_APPROVED.md) covers the original check provenance, conditional separation of mixed producers, unique output positions and complete recovery evidence.
+- [IS-DEC-035](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-035_PRODUCER_BINDINGS_APPROVED.md) covers the four original producer sources, verification of scheduling links and deterministic creation order before allocation.
 
 The following decisions remain pending before the complete proposed InputSet schema can become normative:
 
@@ -501,7 +504,7 @@ The following decisions remain pending before the complete proposed InputSet sch
 6. Approve or amend the common typed-payload body field naming.
 7. Approve the command-stream schema-version boundary: immutable stream-envelope version plus explicit per-command payload type/schema version.
 8. Approve the exact initial command cursor rule if a command can be accepted before GENESIS.
-9. Under IS-AUD-020, review concrete pre-selection producer and occurrence bindings for the four approved categories, including generation/slot sources and deterministic creation order before allocation. Identify what is pinned and what requires owner arbitration. Do not assign new slot priorities or resume other paused tasks. IS-DEC-034 is aligned in data schemas 1.14 and Recoverable Execution 0.16.
+9. Audit the concrete same-actor equipped-skill producer policy when several equipped occurrences become ready at the same instant: determine whether the pinned mechanics specify independent checks or an existing grouped selection, and whether their original creation or output order is uniquely specified. Present only the missing choice for owner arbitration. Do not select slot precedence during the audit or resume other paused tasks. IS-DEC-035 is aligned in data schemas 1.15 and Recoverable Execution 0.17.
 10. Approve the exact command-stream header and per-command payload envelope, including how schema and canonicalization versions are published and retained.
 
 The empty GENESIS RNG-ledger prefix integrity representation and the new CombatSeed generation policy remain explicit open sub-decisions under IS-DEC-003/004; they are not implicit defaults. Operational retention durations, archival tiers, replication, availability SLAs and recovery objectives also remain open and must not weaken IS-DEC-008.
@@ -536,7 +539,7 @@ This audit does not:
 | ConfigurationSnapshotRef and RNG context/ledger/key subsets | approved by CLF-016-IS-DEC-002 to IS-DEC-005 |
 | ModePolicyArtifactRef, dependency manifest and no-dangling artifact retention | approved by CLF-016-IS-DEC-006 through IS-DEC-008 within their explicit scopes |
 | IS-AUD-019 | field matrix drafted, adapters open for owner review |
-| IS-AUD-020 | partially resolved by IS-DEC-010 to IS-DEC-034. Same-event producer bindings and remaining producer contracts remain open. |
+| IS-AUD-020 | partially resolved by IS-DEC-010 to IS-DEC-035. Same-event producer bindings and remaining producer contracts remain open. |
 | Remaining proposed InputSet contract | draft; owner review pending |
 | MOD-FB-005 | proposed; not approved |
 | Implementation | not_started |
@@ -545,9 +548,9 @@ This audit does not:
 | Branch main | unchanged |
 
 
-## 10. Owner decision integration — IS-DEC-006 to IS-DEC-034
+## 10. Owner decision integration — IS-DEC-006 to IS-DEC-035
 
-The owner approved IS-DEC-006 to IS-DEC-008 on 17 December 2026 and IS-DEC-009 to IS-DEC-026 on 18 December 2026. On 19 December the owner confirmed IS-DEC-026 and approved IS-DEC-027, IS-DEC-028, IS-DEC-029, IS-DEC-030, IS-DEC-031 and IS-DEC-032. On 21 December the owner approved IS-DEC-033 and IS-DEC-034. Each approval is limited to its record.
+The owner approved IS-DEC-006 to IS-DEC-008 on 17 December 2026 and IS-DEC-009 to IS-DEC-026 on 18 December 2026. On 19 December the owner confirmed IS-DEC-026 and approved IS-DEC-027, IS-DEC-028, IS-DEC-029, IS-DEC-030, IS-DEC-031 and IS-DEC-032. On 21 December the owner approved IS-DEC-033, IS-DEC-034 and IS-DEC-035. Each approval is limited to its record.
 
 - **IS-DEC-006 — ModePolicyArtifactRef:** mandatory independent immutable root; exact semantic policy pair resolved through Model A, an immutable version-locked catalog with one non-repointable artifact reference per exact pair. The InputSet captures the reference; recovery does not consult the current catalog. MOD-FB-004 is not amended.
 - **IS-DEC-007 — ImmutableDependencyManifest:** embedded ordered direct-dependency manifest; canonical ordering by DependencyKey; parent hash covers the manifest; recursive closure is acyclic and complete; missing, mutable, unsupported or mismatched dependencies fail closed. No physical encoding or cryptographic algorithm is selected.
@@ -578,6 +581,7 @@ The owner approved IS-DEC-006 to IS-DEC-008 on 17 December 2026 and IS-DEC-009 t
 - [IS-DEC-032](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-032_SCHED_006_RECOVERY_APPROVED.md) covers the logical recovery evidence for SCHED-006.
 - [IS-DEC-033](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-033_PHASE_1_CATEGORY_PRECEDENCE_APPROVED.md) covers the four-category relative order and its preservation for selected requests in 1C.
 - [IS-DEC-034](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-034_ACTIVATION_CHECK_EVIDENCE_APPROVED.md) covers the original check provenance, conditional separation of mixed producers, unique output positions and complete recovery evidence.
+- [IS-DEC-035](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-035_PRODUCER_BINDINGS_APPROVED.md) covers the four original producer sources, verification of scheduling links and deterministic creation order before allocation.
 
 These approvals close IS-AUD-015, IS-AUD-016, IS-AUD-017 and IS-AUD-018 within their explicit scopes. They do not ratify the complete InputSet schema, MOD-FB-005, the command-stream contract, the full CLF-016 clauses, implementation or tests.
 
@@ -612,6 +616,7 @@ Decision records:
 - [IS-DEC-032](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-032_SCHED_006_RECOVERY_APPROVED.md) covers the logical recovery evidence for SCHED-006.
 - [IS-DEC-033](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-033_PHASE_1_CATEGORY_PRECEDENCE_APPROVED.md) covers the four-category relative order and its preservation for selected requests in 1C.
 - [IS-DEC-034](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-034_ACTIVATION_CHECK_EVIDENCE_APPROVED.md) covers the original check provenance, conditional separation of mixed producers, unique output positions and complete recovery evidence.
+- [IS-DEC-035](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-035_PRODUCER_BINDINGS_APPROVED.md) covers the four original producer sources, verification of scheduling links and deterministic creation order before allocation.
 
 **Implementation:** not_started  
 **Tests:** not_executed  

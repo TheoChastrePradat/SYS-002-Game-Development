@@ -2,15 +2,15 @@
 ## Proposal — Immutable InputSet Schema and Mode-Specific Initialization Contract
 
 **Proposal ID:** CLF-016-IS-PROP-001  
-**Version:** 0.40\
+**Version:** 0.42\
 **Date:** 21 December 2026\
 **Status:** proposed_for_owner_review  
-**Approval:** partial — CLF-016-IS-DEC-001 through IS-DEC-034 approved within their explicit scopes. Other contract decisions remain pending.\
+**Approval:** partial — CLF-016-IS-DEC-001 through IS-DEC-035 approved within their explicit scopes. Other contract decisions remain pending.\
 **Implementation:** not_started  
 **Tests:** not_executed  
-**Dependencies** include CLF-016 InputSet audit 0.40, CP-AUD-002, CP-AUD-005, SCHED-018 and FB-DEC-07.
+**Dependencies** include CLF-016 InputSet audit 0.42, CP-AUD-002, CP-AUD-005, SCHED-018 and FB-DEC-07.
 
-> This is a proposed logical data contract. It does not amend the canonical GDD v1.3.0, ratify CLF-016 globally, approve MOD-FB-005 or authorize implementation. All invariants and acceptance scenarios below remain proposals except the subsets explicitly approved in CLF-016-IS-DEC-001 through IS-DEC-034.
+> This is a proposed logical data contract. It does not amend the canonical GDD v1.3.0, ratify CLF-016 globally, approve MOD-FB-005 or authorize implementation. All invariants and acceptance scenarios below remain proposals except the subsets explicitly approved in CLF-016-IS-DEC-001 through IS-DEC-035.
 
 ## 1. Objective
 
@@ -521,6 +521,12 @@ SCHED-005 already gives class skills precedence over new normal and Pal actions.
 
 If several same-category requests are allowed, order them by unique producer positions within their original check. Preserve verified check order across groups. At the durable boundary account for every outcome, including no selection, and verify completed work and the exact remaining requests before continuing 1C. No extra selection, slot priority or schema field follows from this decision. See the complete [IS-DEC-034](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-034_ACTIVATION_CHECK_EVIDENCE_APPROVED.md) decision for original producer context, stable identities, no-selection evidence and recovery exclusions.
 
+<a id="7227-proposed-producer-bindings-before-allocation"></a>
+
+#### 7.2.27 Approved producer bindings before allocation
+
+[IS-DEC-035](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#88-approved-producer-bindings-before-allocation) is approved on 21 December 2026. Resolve the original class grant, equipped occurrence or group, character attack deadline or Pal schedule and local cycle as applicable. Verify each scheduling link by its declared role and generation scope. A distinct readiness operation requires evidence of its connection to the activation check. Resolve complete membership and deterministic creation order under pinned rules before allocating new identities and ordinals. Keep existing assignments intact. The decision leaves specific slot priorities, ambiguous producer policies and physical fields open. See [IS-DEC-035](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-035_PRODUCER_BINDINGS_APPROVED.md) for the exact approved scope.
+
 ### 7.3 Lifecycle status at GENESIS
 
 The proposal recommends that the GENESIS checkpoint capture CombatLifecycleStatus = PREPARING, because it is durable before the first-combat admission boundary and before execution begins.
@@ -775,6 +781,10 @@ Section 7.2.25 approves the four-category relative order in 1B and the preservat
 
 Section 7.2.26 approves only the four provisions recorded in [IS-DEC-034](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-034_ACTIVATION_CHECK_EVIDENCE_APPROVED.md). Concrete producer and physical bindings remain open.
 
+### 9.28 Scope of IS-DEC-035
+
+Section 7.2.27 approves the three provisions recorded in [IS-DEC-035](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-035_PRODUCER_BINDINGS_APPROVED.md). Specific emission policies and physical bindings remain open.
+
 ## 10. Proposed acceptance scenarios
 
 | ID | Scenario | Expected result |
@@ -818,7 +828,7 @@ The following items remain for explicit owner review:
 5. The lifecycle/recording behavior for invalid inputs before RUNNING.
 6. The complete canonicalization specification and global integrity contract; the logical hash boundaries approved in IS-DEC-002 do not select a cryptographic algorithm.
 7. The exact initial command cursor rule if a command can be accepted before GENESIS.
-8. Review concrete pre-selection producer and occurrence bindings for the four approved categories, including generation/slot sources and deterministic creation order before allocation. Identify what is pinned and what requires owner arbitration. Do not assign new slot priorities or resume other paused tasks. IS-DEC-034 is aligned in data schemas 1.14 and Recoverable Execution 0.16. SCHED-006 recovery evidence is approved. The initial values, phase count and logical phase 1 continuation are settled within their scopes.
+8. Audit the concrete same-actor equipped-skill producer policy when several equipped occurrences become ready at the same instant: determine whether the pinned mechanics specify independent checks or an existing grouped selection, and whether their original creation or output order is uniquely specified. Present only the missing choice for owner arbitration. Do not select slot precedence during the audit or resume other paused tasks. IS-DEC-035 is aligned in data schemas 1.15 and Recoverable Execution 0.17. SCHED-006 recovery evidence is approved. The initial values, phase count and logical phase 1 continuation are settled within their scopes.
 9. The exact command-stream header and per-command payload envelope, including how their schema and canonicalization versions are published and retained.
 10. Physical payload representation, command-stream storage and operational retention calibration; the logical no-dangling-reference guarantee is approved by IS-DEC-008, but its durations, tiers, replication and availability SLAs remain open.
 
@@ -873,6 +883,7 @@ The empty GENESIS RNG-ledger prefix integrity representation and the policy for 
 - [IS-DEC-032](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-032_SCHED_006_RECOVERY_APPROVED.md) covers the logical recovery evidence for SCHED-006.
 - [IS-DEC-033](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-033_PHASE_1_CATEGORY_PRECEDENCE_APPROVED.md) covers the four-category relative order and its preservation for selected requests in 1C.
 - [IS-DEC-034](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-034_ACTIVATION_CHECK_EVIDENCE_APPROVED.md) covers the original check provenance, conditional separation of mixed producers, unique output positions and complete recovery evidence.
+- [IS-DEC-035](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-035_PRODUCER_BINDINGS_APPROVED.md) covers the four original producer sources, verification of scheduling links and deterministic creation order before allocation.
 
 Each approval is limited to its decision record. The complete InputSet schema, MOD-FB-005, remaining mode-initialization rules and formal acceptance scenarios still require review.
 
@@ -907,6 +918,7 @@ Each approval is limited to its decision record. The complete InputSet schema, M
 - [IS-DEC-032](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-032_SCHED_006_RECOVERY_APPROVED.md) covers the logical recovery evidence for SCHED-006.
 - [IS-DEC-033](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-033_PHASE_1_CATEGORY_PRECEDENCE_APPROVED.md) covers the four-category relative order and its preservation for selected requests in 1C.
 - [IS-DEC-034](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-034_ACTIVATION_CHECK_EVIDENCE_APPROVED.md) covers the original check provenance, conditional separation of mixed producers, unique output positions and complete recovery evidence.
+- [IS-DEC-035](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-035_PRODUCER_BINDINGS_APPROVED.md) covers the four original producer sources, verification of scheduling links and deterministic creation order before allocation.
 - `decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-001_INPUTSET_IDENTITY_AND_VERSION_ENVELOPE_APPROVED.md`
 - `decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-002_CONFIGURATION_SNAPSHOT_REFERENCE_APPROVED.md`
 - `decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-003_COMBAT_RANDOM_CONTEXT_APPROVED.md`
@@ -914,7 +926,7 @@ Each approval is limited to its decision record. The complete InputSet schema, M
 - `decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-005_RNG_DECISION_KEY_IDENTITY_APPROVED.md`
 
 **Proposal status:** proposed_for_owner_review (partial owner approval)  
-**Approval:** partial — CLF-016-IS-DEC-001 through IS-DEC-034 approved within their explicit scopes. Other contract decisions remain pending.\
+**Approval:** partial — CLF-016-IS-DEC-001 through IS-DEC-035 approved within their explicit scopes. Other contract decisions remain pending.\
 **Implementation:** not_started  
 **Tests:** not_executed  
 **Canonical GDD v1.3.0:** unchanged
