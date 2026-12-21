@@ -2,7 +2,7 @@
 ## Audit 05 — Immutable InputSet and Mode-Specific Initialization Payloads
 
 **Audit ID:** CLF-016-IS-AUD-001  
-**Audit version:** 0.38\
+**Audit version:** 0.39\
 **Reference date:** 21 December 2026\
 **Status:** under_audit  
 **Owner approval:** partial — CLF-016-IS-DEC-001 through IS-DEC-033 approved within their explicit scopes. The remaining InputSet decisions are pending.\
@@ -120,7 +120,7 @@ MOD-FB-005 proposes a typed ModeInitializationInputs wrapper inside the InputSet
 | IS-AUD-010 | Medium | The initial RNG seed and decision-ledger identity are not represented in a complete InputSet schema. | open |
 | IS-AUD-011 | Medium | The command-stream envelope, per-command payload schema and command-hash canonicalization versions are not explicitly pinned. | open |
 | IS-AUD-019 | High | Field-level GENESIS state adapters have unbound inputs and reference roles. See §4.19. | open |
-| IS-AUD-020 | High | IS-DEC-010 through IS-DEC-033 approved within their scopes. Producer bindings and adapters remain open. See §4.20. | partially resolved |
+| IS-AUD-020 | High | IS-DEC-010 through IS-DEC-033 approved within their scopes. IS-DEC-034 pending. Producer bindings and adapters remain open. See §4.20. | partially resolved |
 
 ### 4.1 IS-AUD-001 — Missing InputSet schema
 
@@ -422,7 +422,9 @@ The [Scheduler review](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#7-schedul
 
 **Phase 1 category review · 21 December 2026.** SCHED-005 fixes class precedence over new normal and Pal actions. SCHED-010 requires stable ordering. [D.13.3 §4.3](https://github.com/TheoChastrePradat/SYS-002-Game-Development/blob/78bed437f2bdc93d15964b318388b3a8b1fa5916/docs/GDD/SYS-002_REFERENTIEL_V1.3.0/annexes/SPECIFICATIONS_DETAILLEES_D13.1_A_D13.6.md#L1924-L1970) proposes additional comparisons in 1B. Two stable policies can satisfy both contracts and still disagree on whether an equipped skill or a character basic attack gets the actor's single successful ordinary commitment. [IS-DEC-033](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#86-approved-phase-1-category-precedence) approves the relative category order and its preservation for selected requests in 1C.
 
-**Still open.** A generic activation check can precede action creation. Verify its category independently of the selection result. Mixed checks, multiple outputs, other producers and physical adapters still need separate bindings. The [GENESIS comparison](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#9-remaining-genesis-equality-checks) flags the wording of CP-INV-007 and R05 separately. Concrete cursor bindings, command admission, empty ledger proof and lifecycle status remain open. No runtime record pair was supplied for instance-level verification.
+**Activation checks · 21 December 2026.** A class check and a basic check for one actor can fall on opposite sides of another actor's equipped check. A single rank for the whole block loses that distinction. Outputs of one check also share its operation key, and omitting a completed empty result can leave the pending requests unchanged. [IS-DEC-034](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#87-proposed-activation-check-evidence) proposes a binding before selection, conditional separation of mixed producers, unique output positions and complete recovery evidence. These four provisions await owner arbitration.
+
+**Still open.** Concrete producer rules, including exclusive choices and output positions, and physical adapters still require review. The [GENESIS comparison](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#9-remaining-genesis-equality-checks) flags the wording of CP-INV-007 and R05 separately. Concrete cursor bindings, command admission, empty ledger proof and lifecycle status remain open. No runtime record pair was supplied for instance-level verification.
 
 ## 5. Recommended architecture
 
@@ -498,7 +500,7 @@ The following decisions remain pending before the complete proposed InputSet sch
 6. Approve or amend the common typed-payload body field naming.
 7. Approve the command-stream schema-version boundary: immutable stream-envelope version plus explicit per-command payload type/schema version.
 8. Approve the exact initial command cursor rule if a command can be accepted before GENESIS.
-9. Under IS-AUD-020, align the recovery drafts with approved [IS-DEC-033](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#86-approved-phase-1-category-precedence) on the relative order of four automatic categories in 1B and the order of their selected requests in 1C.
+9. Under IS-AUD-020, arbitrate [IS-DEC-034](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#87-proposed-activation-check-evidence) on activation check evidence. IS-DEC-033 is aligned in data schemas 1.13 and Recoverable Execution 0.15.
 10. Approve the exact command-stream header and per-command payload envelope, including how schema and canonicalization versions are published and retained.
 
 The empty GENESIS RNG-ledger prefix integrity representation and the new CombatSeed generation policy remain explicit open sub-decisions under IS-DEC-003/004; they are not implicit defaults. Operational retention durations, archival tiers, replication, availability SLAs and recovery objectives also remain open and must not weaken IS-DEC-008.

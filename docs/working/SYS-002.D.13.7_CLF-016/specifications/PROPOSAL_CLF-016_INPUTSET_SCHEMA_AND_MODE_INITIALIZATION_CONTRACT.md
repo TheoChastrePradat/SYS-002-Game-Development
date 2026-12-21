@@ -2,13 +2,13 @@
 ## Proposal — Immutable InputSet Schema and Mode-Specific Initialization Contract
 
 **Proposal ID:** CLF-016-IS-PROP-001  
-**Version:** 0.38\
+**Version:** 0.39\
 **Date:** 21 December 2026\
 **Status:** proposed_for_owner_review  
 **Approval:** partial — CLF-016-IS-DEC-001 through IS-DEC-033 approved within their explicit scopes. Other contract decisions remain pending.\
 **Implementation:** not_started  
 **Tests:** not_executed  
-**Dependencies** include CLF-016 InputSet audit 0.38, CP-AUD-002, CP-AUD-005, SCHED-018 and FB-DEC-07.
+**Dependencies** include CLF-016 InputSet audit 0.39, CP-AUD-002, CP-AUD-005, SCHED-018 and FB-DEC-07.
 
 > This is a proposed logical data contract. It does not amend the canonical GDD v1.3.0, ratify CLF-016 globally, approve MOD-FB-005 or authorize implementation. All invariants and acceptance scenarios below remain proposals except the subsets explicitly approved in CLF-016-IS-DEC-001 through IS-DEC-033.
 
@@ -513,6 +513,12 @@ The direct `ScheduledTimeUs` and final `OperationId` remain on the existing body
 
 SCHED-005 already gives class skills precedence over new normal and Pal actions. SCHED-010 requires stability. The additional comparisons and their carry-over are the approved scope. No implicit category for `PAL_SKILL`, mixed checks or unclassified work. Producer bindings remain open.
 
+#### 7.2.26 Proposed activation check evidence
+
+[IS-DEC-034](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#87-proposed-activation-check-evidence) awaits owner arbitration. Bind each independent 1B activation check to one executor and one approved category before sorting. Admit separate checks from a mixed producer only when a pinned rule preserves the intended choices and determines membership and creation order. Leave incompatible producers unresolved.
+
+If several same-category requests are allowed, order them by unique producer positions within their original check. Preserve verified check order across groups. At the durable boundary account for every outcome, including no selection, and verify completed work and the exact remaining requests before continuing 1C. No extra selection, slot priority or schema field follows from this proposal.
+
 ### 7.3 Lifecycle status at GENESIS
 
 The proposal recommends that the GENESIS checkpoint capture CombatLifecycleStatus = PREPARING, because it is durable before the first-combat admission boundary and before execution begins.
@@ -806,7 +812,7 @@ The following items remain for explicit owner review:
 5. The lifecycle/recording behavior for invalid inputs before RUNNING.
 6. The complete canonicalization specification and global integrity contract; the logical hash boundaries approved in IS-DEC-002 do not select a cryptographic algorithm.
 7. The exact initial command cursor rule if a command can be accepted before GENESIS.
-8. Align the recovery drafts with approved IS-DEC-033 in §7.2.25. Review remaining producer bindings separately. SCHED-006 recovery evidence is approved. The initial values, phase count and logical phase 1 continuation are settled within their scopes.
+8. Arbitrate IS-DEC-034 in §7.2.26. IS-DEC-033 is aligned in data schemas 1.13 and Recoverable Execution 0.15. SCHED-006 recovery evidence is approved. The initial values, phase count and logical phase 1 continuation are settled within their scopes.
 9. The exact command-stream header and per-command payload envelope, including how their schema and canonicalization versions are published and retained.
 10. Physical payload representation, command-stream storage and operational retention calibration; the logical no-dangling-reference guarantee is approved by IS-DEC-008, but its durations, tiers, replication and availability SLAs remain open.
 
