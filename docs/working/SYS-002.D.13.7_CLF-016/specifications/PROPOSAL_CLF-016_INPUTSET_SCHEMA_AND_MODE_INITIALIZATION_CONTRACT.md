@@ -5,7 +5,7 @@
 **Version:** 0.43\
 **Date:** 21 December 2026\
 **Status:** proposed_for_owner_review  
-**Approval:** partial — CLF-016-IS-DEC-001 through IS-DEC-035 approved within their explicit scopes. Other contract decisions remain pending.\
+**Approval:** partial — CLF-016-IS-DEC-001 through IS-DEC-036 approved within their explicit scopes. Other contract decisions remain pending.\
 **Implementation:** not_started  
 **Tests:** not_executed  
 **Dependencies** include CLF-016 InputSet audit 0.43, CP-AUD-002, CP-AUD-005, SCHED-018 and FB-DEC-07.
@@ -529,7 +529,7 @@ If several same-category requests are allowed, order them by unique producer pos
 
 #### 7.2.28 Equipped skills ready together
 
-[IS-DEC-036](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#89-equipped-skills-ready-together) awaits owner arbitration. The proposed standard automatic character policy uses one independent 1B check per distinct equipped occurrence admitted for evaluation at that decision point, each yielding zero or one request for that occurrence. Readiness alone grants no admission. Preserve explicitly defined grouped or exclusive mechanics and existing scheduled work. Sections 7.2.26–27 still require verifiable positions or creation order as applicable. No slot priority is selected.
+[IS-DEC-036](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-036_EQUIPPED_SKILL_CHECKS_APPROVED.md) is approved. The standard automatic character policy uses one independent 1B check per distinct equipped occurrence admitted for evaluation at that decision point, each yielding zero or one request for that occurrence. Readiness alone grants no admission. Preserve explicitly defined grouped or exclusive mechanics and existing scheduled work. Sections 7.2.26–27 still require verifiable positions or creation order as applicable. No slot priority or tie order is selected.
 
 ### 7.3 Lifecycle status at GENESIS
 
@@ -832,7 +832,7 @@ The following items remain for explicit owner review:
 5. The lifecycle/recording behavior for invalid inputs before RUNNING.
 6. The complete canonicalization specification and global integrity contract; the logical hash boundaries approved in IS-DEC-002 do not select a cryptographic algorithm.
 7. The exact initial command cursor rule if a command can be accepted before GENESIS.
-8. Under IS-AUD-020, arbitrate [IS-DEC-036](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#89-equipped-skills-ready-together) on the standard equipped-skill check model. Leave tie order open. IS-DEC-035 is aligned in data schemas 1.15 and Recoverable Execution 0.17. SCHED-006 recovery evidence is approved. The initial values, phase count and logical phase 1 continuation are settled within their scopes.
+8. IS-DEC-036 is approved for standard equipped-skill check cardinality. Slot/tie priority remains open. IS-DEC-035 is aligned in data schemas 1.15 and Recoverable Execution 0.17. SCHED-006 recovery evidence is approved. The initial values, phase count and logical phase 1 continuation are settled within their scopes.
 9. The exact command-stream header and per-command payload envelope, including how their schema and canonicalization versions are published and retained.
 10. Physical payload representation, command-stream storage and operational retention calibration; the logical no-dangling-reference guarantee is approved by IS-DEC-008, but its durations, tiers, replication and availability SLAs remain open.
 
