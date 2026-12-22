@@ -1,8 +1,8 @@
 # SYS-002.D.13.7 — CLF-016
 ## Spécification des schémas de données — Recoverable Execution
 
-**Version du document :** draft 1.15\
-**Date :** 19 décembre 2026\
+**Version du document :** draft 1.16\
+**Date :** 22 décembre 2026\
 **Statut :** `draft_under_review`  
 **Structure contractuelle R01–R07 :** `approved`  
 **Schéma `CombatCheckpoint` :** `pending_coherence_review`  
@@ -196,6 +196,10 @@ CommittedRandomDecisionRecord
 `EffectTickScheduleSnapshot` préserve, pour chaque effet périodique actif, la version de sa politique de tick, sa génération, le dernier ordinal de tick committé et sa prochaine échéance logique. Il ne remplace pas les `ScheduledOperation` correspondantes : le snapshot de l'effet et la file Scheduler doivent référencer la même échéance sans duplication d'exécution.
 
 `PalAttackScheduleSnapshot` reprend le contrat `PalAttackScheduleState` de `SYS-002.D.13.6.3` : `PalActorId`, `AttackCycleId`, `LastProgressUpdateUs`, `AccumulatedAttackProgress`, `EffectiveAttackRate`, `NextReadyAtUs`, `ScheduledOperationId`, `ScheduleGeneration`, `ActionLockUntilUs`, `ControlPauseState`, `SchedulingState` et `ConfigurationVersion`.
+
+**[IS-DEC-037](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-037_PAL_BASIC_ATTACK_SCHEDULING_APPROVED.md) — programmation de l'attaque normale Pal (approuvée).** Pour la politique standard automatique `PAL_BASIC_ATTACK`, lorsqu'une échéance d'attaque est programmée, `PalAttackScheduleState.ScheduledOperationId` référence directement son unique `ACTION_ACTIVATION_CHECK` indépendant en 1B. La vérification de disponibilité en 1A est dérivée et ne crée ni opération indépendante ni pas durable supplémentaire. Résoudre la vérification d'origine dans le combat par l'acteur Pal déployé, son cycle local, son canal de programmation, l'échéance applicable et la génération active, en conservant séparément le lien du propriétaire. Une modification d'APS conserve la progression acquise et l'identité du cycle, puis invalide l'échéance remplacée selon IS-DEC-017/020. En reprise et rejeu, conserver l'opération et ses résultats déjà établis, y compris l'absence de sélection, et vérifier le travail restant et la continuation originale selon IS-DEC-031/032/034/035. Une échéance prouvée obsolète ne peut s'exécuter. Les mécaniques spécifiques explicitement configurées et leurs contrats de planification restent préservés. Aucun nouveau champ, phase, ordre de slot, contrat `PAL_SKILL`, cadence, ciblage ou combo n'est décidé.
+
+**[IS-DEC-036](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-036_EQUIPPED_SKILL_CHECKS_APPROVED.md) — cardinalité standard des vérifications équipées (approuvée).** Une vérification indépendante en 1B par occurrence équipée distincte admise à l'évaluation, avec zéro ou une demande pour cette occurrence. Préserver les mécaniques groupées ou exclusives explicites et le travail déjà programmé. Aucun ordre de slot ni priorité de départage n'est approuvé.
 
 Les statistiques effectives dérivées ne sont pas une source de vérité indépendante : elles sont reconstruites à partir des états de base et des contributions versionnées. Les `OffensiveSnapshots` déjà capturés restent au contraire immuables et doivent être disponibles tant qu'une action peut encore les consommer.
 
