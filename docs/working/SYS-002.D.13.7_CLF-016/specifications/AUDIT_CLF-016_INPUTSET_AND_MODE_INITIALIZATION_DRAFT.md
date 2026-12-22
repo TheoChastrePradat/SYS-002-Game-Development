@@ -2,10 +2,10 @@
 ## Audit 05 — Immutable InputSet and Mode-Specific Initialization Payloads
 
 **Audit ID:** CLF-016-IS-AUD-001  
-**Audit version:** 0.44\
+**Audit version:** 0.45\
 **Reference date:** 22 December 2026\
 **Status:** under_audit  
-**Owner approval:** partial — CLF-016-IS-DEC-001 through IS-DEC-037 approved within their explicit scopes. The remaining InputSet decisions are pending.\
+**Owner approval:** partial — CLF-016-IS-DEC-001 through IS-DEC-038 approved within their explicit scopes. The remaining InputSet decisions are pending.\
 **Implementation:** not_started  
 **Tests:** not_executed  
 **Working branch:** docs/clf-016-recovery-drafts-2026-12-16
@@ -120,7 +120,7 @@ MOD-FB-005 proposes a typed ModeInitializationInputs wrapper inside the InputSet
 | IS-AUD-010 | Medium | The initial RNG seed and decision-ledger identity are not represented in a complete InputSet schema. | open |
 | IS-AUD-011 | Medium | The command-stream envelope, per-command payload schema and command-hash canonicalization versions are not explicitly pinned. | open |
 | IS-AUD-019 | High | Field-level GENESIS state adapters have unbound inputs and reference roles. See §4.19. | open |
-| IS-AUD-020 | High | IS-DEC-010 through IS-DEC-037 approved within their scopes. Standard equipped-skill check cardinality and standard Pal basic attack scheduling resolved; slot/tie priority, other emission policies and adapters remain open. See §§4.21–4.22. | partially resolved |
+| IS-AUD-020 | High | IS-DEC-010 through IS-DEC-038 approved within their scopes. Standard equipped-skill check cardinality and standard Pal and character basic attack scheduling resolved; slot/tie priority, other emission policies and adapters remain open. See §§4.21–4.23. | partially resolved |
 
 ### 4.1 IS-AUD-001 — Missing InputSet schema
 
@@ -506,7 +506,7 @@ The following decisions remain pending before the complete proposed InputSet sch
 6. Approve or amend the common typed-payload body field naming.
 7. Approve the command-stream schema-version boundary: immutable stream-envelope version plus explicit per-command payload type/schema version.
 8. Approve the exact initial command cursor rule if a command can be accepted before GENESIS.
-9. IS-DEC-036 is approved for standard equipped-skill check cardinality; slot/tie priority remains open. IS-DEC-035 through IS-DEC-037 are aligned as logical constraints in data schemas 1.16 and Recoverable Execution 0.18.
+9. IS-DEC-036 is approved for standard equipped-skill check cardinality; slot/tie priority remains open. IS-DEC-035 through IS-DEC-038 are aligned as logical constraints in data schemas 1.17 and Recoverable Execution 0.19.
 10. Approve the exact command-stream header and per-command payload envelope, including how schema and canonicalization versions are published and retained.
 
 The empty GENESIS RNG-ledger prefix integrity representation and the new CombatSeed generation policy remain explicit open sub-decisions under IS-DEC-003/004; they are not implicit defaults. Operational retention durations, archival tiers, replication, availability SLAs and recovery objectives also remain open and must not weaken IS-DEC-008.
@@ -541,7 +541,7 @@ This audit does not:
 | ConfigurationSnapshotRef and RNG context/ledger/key subsets | approved by CLF-016-IS-DEC-002 to IS-DEC-005 |
 | ModePolicyArtifactRef, dependency manifest and no-dangling artifact retention | approved by CLF-016-IS-DEC-006 through IS-DEC-008 within their explicit scopes |
 | IS-AUD-019 | field matrix drafted, adapters open for owner review |
-| IS-AUD-020 | partially resolved by IS-DEC-010 to IS-DEC-037. Standard equipped-skill check cardinality and standard Pal basic attack scheduling are approved; same-event producer bindings, slot/tie priority and remaining producer contracts remain open. |
+| IS-AUD-020 | partially resolved by IS-DEC-010 to IS-DEC-038. Standard equipped-skill check cardinality and standard Pal and character basic attack scheduling are approved; same-event producer bindings, slot/tie priority and remaining producer contracts remain open. |
 | Remaining proposed InputSet contract | draft; owner review pending |
 | MOD-FB-005 | proposed; not approved |
 | Implementation | not_started |
@@ -633,3 +633,7 @@ Decision records:
 ### 4.22 IS-DEC-037 — standard Pal basic attack scheduling
 
 **Approved by the owner on 22 December 2026.** For the standard automatic `PAL_BASIC_ATTACK` policy, when an attack deadline is scheduled, `PalAttackScheduleState.ScheduledOperationId` directly references its single independent 1B `ACTION_ACTIVATION_CHECK`. The phase-1A availability verification is derived work and adds no independent readiness operation or durable step. Resolve the original check by combat, deployed Pal actor, local attack cycle, scheduling channel, applicable deadline and active generation, retaining the separate owner relation. Recompute availability from preserved progress under pinned rules; an APS change retains progress and cycle identity and invalidates the replaced deadline under IS-DEC-017/020. Preserve the existing operation and completed results on restore or retry, including no selection; verify pending work and the original request continuation under IS-DEC-031/032/034/035. A proven superseded deadline cannot execute. Keep explicitly configured special mechanics and their original scheduling contracts intact. This decision adds no scheduler phase, field, slot priority, PAL_SKILL policy, cadence, target or combo mechanic. See [IS-DEC-037](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-037_PAL_BASIC_ATTACK_SCHEDULING_APPROVED.md) and [matrix §8.10](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#810-standard-pal-basic-attack-scheduling). Implementation remains `not_started`; tests remain `not_executed`.
+
+### 4.23 IS-DEC-038 — standard character basic attack scheduling
+
+**Approved by the owner on 22 December 2026.** For standard automatic character `BASIC_ATTACK`, each scheduled attack deadline directly references one independent 1B `ACTION_ACTIVATION_CHECK`. Phase-1A availability verification is derived work and adds no independent operation or durable step. The schedule belongs to the executing character's individual attack state, with verifiable original producer identity and active deadline generation in the combat and scheduling channel (IS-DEC-017/035). Preserve accrued progress on APS changes, immediate first attack when the existing combat conditions are met, and suspension at zero APS (D.5.1–2). Under SCHED-006 and SCHED-011/012, a refused engagement does not consume acquired availability; re-evaluation follows the next admissible logical decision point with current eligibility checked, without reopening a closed phase or repeating an ordinary commitment at the same timestamp. Restore the original programmed operations, established outcomes and progress, including the information required for the fractional-interval accumulator, under IS-DEC-031/032/034/035. A proven superseded deadline cannot execute; missing evidence follows existing fallback. The physical shape of the character schedule, the cycle identifier mechanism, exact re-evaluation delay and storage are open. IS-DEC-037 remains scoped to standard Pal attacks and its opening policy is unchanged. See [IS-DEC-038](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-038_CHARACTER_BASIC_ATTACK_SCHEDULING_APPROVED.md) and [matrix §8.11](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#811-standard-character-basic-attack-scheduling). Implementation remains `not_started`; tests remain `not_executed`.
