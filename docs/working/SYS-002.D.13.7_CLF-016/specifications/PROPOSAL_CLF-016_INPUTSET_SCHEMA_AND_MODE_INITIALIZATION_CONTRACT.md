@@ -2,15 +2,15 @@
 ## Proposal — Immutable InputSet Schema and Mode-Specific Initialization Contract
 
 **Proposal ID:** CLF-016-IS-PROP-001  
-**Version:** 0.45\
+**Version:** 0.46\
 **Date:** 22 December 2026\
 **Status:** proposed_for_owner_review  
-**Approval:** partial — CLF-016-IS-DEC-001 through IS-DEC-038 approved within their explicit scopes. Other contract decisions remain pending.\
+**Approval:** partial — CLF-016-IS-DEC-001 through IS-DEC-039 approved within their explicit scopes. Other contract decisions remain pending.\
 **Implementation:** not_started  
 **Tests:** not_executed  
-**Dependencies** include CLF-016 InputSet audit 0.45, CP-AUD-002, CP-AUD-005, SCHED-018 and FB-DEC-07.
+**Dependencies** include CLF-016 InputSet audit 0.46, CP-AUD-002, CP-AUD-005, SCHED-018 and FB-DEC-07.
 
-> This is a proposed logical data contract. It does not amend the canonical GDD v1.3.0, ratify CLF-016 globally, approve MOD-FB-005 or authorize implementation. All invariants and acceptance scenarios below remain proposals except the subsets explicitly approved in CLF-016-IS-DEC-001 through IS-DEC-038.
+> This is a proposed logical data contract. It does not amend the canonical GDD v1.3.0, ratify CLF-016 globally, approve MOD-FB-005 or authorize implementation. All invariants and acceptance scenarios below remain proposals except the subsets explicitly approved in CLF-016-IS-DEC-001 through IS-DEC-039.
 
 ## 1. Objective
 
@@ -539,6 +539,10 @@ If several same-category requests are allowed, order them by unique producer pos
 
 [IS-DEC-038](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-038_CHARACTER_BASIC_ATTACK_SCHEDULING_APPROVED.md) is approved on 22 December 2026. For standard automatic character `BASIC_ATTACK`, each scheduled attack deadline directly references one independent 1B `ACTION_ACTIVATION_CHECK`. Phase-1A availability verification is derived work and adds no independent operation or durable step. The schedule belongs to the executing character's individual attack state, with verifiable original producer identity and active deadline generation in the combat and scheduling channel (IS-DEC-017/035). Preserve accrued progress on APS changes, immediate first attack when the existing combat conditions are met, and suspension at zero APS (D.5.1–2). Under SCHED-006 and SCHED-011/012, a refused engagement does not consume acquired availability; re-evaluation follows the next admissible logical decision point with current eligibility checked, without reopening a closed phase or repeating an ordinary commitment at the same timestamp. Restore the original programmed operations, established outcomes and progress, including the information required for the fractional-interval accumulator, under IS-DEC-031/032/034/035. A proven superseded deadline cannot execute; missing evidence follows existing fallback. The physical shape of the character schedule, the cycle identifier mechanism, exact re-evaluation delay and storage are open. IS-DEC-037 remains scoped to standard Pal attacks and its opening policy is unchanged. At strict GENESIS, retain the original initial schedule and pending work where applicable, with no completed activation outcome. See [matrix §8.11](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#811-standard-character-basic-attack-scheduling).
 
+#### 7.2.31 Standard class skill checks
+
+[IS-DEC-039](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-039_CLASS_SKILL_CHECKS_APPROVED.md) is approved on 22 December 2026. Under the standard automatic `CLASS_SKILL` policy, perform one independent 1B `ACTION_ACTIVATION_CHECK` per distinct effective class-skill grant admitted for evaluation at that decision point. Each check selects zero or one activation request for its grant. Readiness alone grants no admission. Bind the executing actor, effective grant, applicable definition, versioned profile and original scheduling occurrence under the pinned combat configuration and IS-DEC-035. An evolution that replaces an earlier definition, awakening extensions, multiple impacts and associated effects do not independently create additional activation checks merely by existing. Preserve expressly grouped, exclusive or special mechanics and their actual scheduled work. No new priority or tie order among class skills is selected. Preserve original scheduled checks, established outcomes (including no selection), selected requests and verified order at restoration under IS-DEC-031/032/034/035, without renewed selection or duplication. New programming must follow the existing deterministic creation-order rules and SCHED-006. No extra class grant is authorized, and physical fields and special producer policies remain open. At strict GENESIS, retain the original initial pending work and its producer bindings, with no completed activation outcome. See [matrix §8.12](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#812-standard-class-skill-checks).
+
 ### 7.3 Lifecycle status at GENESIS
 
 The proposal recommends that the GENESIS checkpoint capture CombatLifecycleStatus = PREPARING, because it is durable before the first-combat admission boundary and before execution begins.
@@ -840,7 +844,7 @@ The following items remain for explicit owner review:
 5. The lifecycle/recording behavior for invalid inputs before RUNNING.
 6. The complete canonicalization specification and global integrity contract; the logical hash boundaries approved in IS-DEC-002 do not select a cryptographic algorithm.
 7. The exact initial command cursor rule if a command can be accepted before GENESIS.
-8. IS-DEC-036 is approved for standard equipped-skill check cardinality. Slot/tie priority remains open. IS-DEC-037 and IS-DEC-038 are approved for standard Pal and character basic attack scheduling respectively; other producer policies and physical adapters remain open. IS-DEC-035 through IS-DEC-038 are aligned as logical constraints in data schemas 1.17 and Recoverable Execution 0.19. SCHED-006 recovery evidence is approved. The initial values, phase count and logical phase 1 continuation are settled within their scopes.
+8. IS-DEC-036 is approved for standard equipped-skill check cardinality. Slot/tie priority remains open. IS-DEC-037 and IS-DEC-038 are approved for standard Pal and character basic attack scheduling respectively; other producer policies and physical adapters remain open. IS-DEC-039 is approved for standard class skill check cardinality and binding. IS-DEC-035 through IS-DEC-039 are aligned as logical constraints in data schemas 1.18 and Recoverable Execution 0.20. SCHED-006 recovery evidence is approved. The initial values, phase count and logical phase 1 continuation are settled within their scopes.
 9. The exact command-stream header and per-command payload envelope, including how their schema and canonicalization versions are published and retained.
 10. Physical payload representation, command-stream storage and operational retention calibration; the logical no-dangling-reference guarantee is approved by IS-DEC-008, but its durations, tiers, replication and availability SLAs remain open.
 
