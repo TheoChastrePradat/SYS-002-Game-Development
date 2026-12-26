@@ -1,6 +1,6 @@
 # CLF-016 · IS-AUD-020 · ACTION_IMPACT creation review
 
-26 December 2026 · Reviewed checkpoint `558f9b73e65677f9c984405819b6e8db7c89a5af` · IS-DEC-047 A–G pending owner arbitration
+26 December 2026 · Reviewed checkpoint `558f9b73e65677f9c984405819b6e8db7c89a5af` · IS-DEC-047 A–G approved on 26 December 2026
 
 ## Finding
 
@@ -17,7 +17,9 @@ IS-DEC-042 places an independent action impact before an effect tick for a resid
 | Partial resolution | [Archer cancellation](https://github.com/TheoChastrePradat/SYS-002-Game-Development/blob/558f9b73e65677f9c984405819b6e8db7c89a5af/docs/GDD/SYS-002_REFERENTIEL_V1.3.0/annexes/SPECIFICATIONS_DETAILLEES_D13.1_A_D13.6.md#L1362-L1395) preserves earlier consequences. [Vital Shot](https://github.com/TheoChastrePradat/SYS-002-Game-Development/blob/558f9b73e65677f9c984405819b6e8db7c89a5af/docs/GDD/SYS-002_REFERENTIEL_V1.3.0/annexes/SPECIFICATIONS_DETAILLEES_D13.1_A_D13.6.md#L3274-L3282) illustrates why the first eligible projectile matters. Creation rank alone cannot determine a hit or award a proc. |
 | Recovery | [GENESIS and continuation](https://github.com/TheoChastrePradat/SYS-002-Game-Development/blob/558f9b73e65677f9c984405819b6e8db7c89a5af/docs/working/SYS-002.D.13.7_CLF-016/specifications/AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#82-strict-pre-execution-genesis) preserve independent work and causal continuation at valid cuts. No partial AoE checkpoint. |
 
-## IS-DEC-047 proposed provisions
+## IS-DEC-047 provisions as originally proposed
+
+Historical proposal retained below. A–G approved by the owner on 26 December 2026. See [IS-DEC-047](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-047_ACTION_IMPACT_CREATION_ORDER_APPROVED.md). No implementation authorized.
 
 1. **A — Scope.** Cover actual new independent `ACTION_IMPACT` occurrences from one scheduling event, including preparation where applicable. Preserve distinct event history, existing assignments, special contracts and mandatory producer precedence. Apply IS-DEC-042/043 before resolving residual same-deadline, same-phase and same-subphase impact ties.
 2. **B — Membership.** Establish the complete original group. Bind each independent impact to its original action, actual root, executor, occurrence, deadline and applicable emission, channel or projectile evidence. Respect existing identity allocation boundaries. Count references to the same body once. Keep independent projectiles distinct. Preserve atomic target batches and components. References, verified retries and immediate causal reactions add no independent impact allocation.
@@ -38,4 +40,4 @@ IS-DEC-042 places an independent action impact before an effect tick for a resid
 
 [IS-DEC-012](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-012_SCHEDULER_ORDER_KEY_SOURCES_APPROVED.md) · [IS-DEC-014](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-014_OPERATION_ORDERING_ROLES_APPROVED.md) · [IS-DEC-016](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-016_OPERATION_REFERENCES_APPROVED.md) · [IS-DEC-020](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-020_RUNTIME_IDENTITIES_AND_LOCAL_CYCLES_APPROVED.md) · [IS-DEC-022](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-022_ACTION_COMMIT_ORDINAL_APPROVED.md) · [IS-DEC-027](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-027_CAUSAL_ADMISSION_FIFO_APPROVED.md) · [IS-DEC-028](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-028_SAME_EVENT_ORDER_APPROVED.md) · [IS-DEC-030](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-030_PHASE_PROGRESS_APPROVED.md) · [IS-DEC-042](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-042_MIXED_OPERATION_CREATION_ORDER_APPROVED.md) · [IS-DEC-043](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-043_WITHIN_KIND_CREATION_ORDER_APPROVED.md) · [Within-kind matrix](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#816-within-kind-operation-creation-order)
 
-IS-DEC-046 remains the latest approved decision. IS-AUD-019 open, IS-AUD-020 partially resolved, CLF-016 `pending_validation`. Implementation `not_started`. Engine tests `not_executed`. No new acceptance scenario ratified.
+IS-DEC-047 is the latest approved decision. IS-AUD-019 open, IS-AUD-020 partially resolved, CLF-016 `pending_validation`. Implementation `not_started`. Engine tests `not_executed`. No new acceptance scenario ratified.
