@@ -1,6 +1,6 @@
 # CLF-016 · IS-AUD-020 · COMBAT_LIFECYCLE_CHECK creation review
 
-26 December 2026 · Reviewed checkpoint `6ba667d20fa2314d03529e1df847c1a078be522e` · IS-DEC-049 A–G pending owner arbitration
+26 December 2026 · Reviewed checkpoint `6ba667d20fa2314d03529e1df847c1a078be522e` · IS-DEC-049 A–G approved by owner on 26 December 2026
 
 ## Finding
 
@@ -19,7 +19,9 @@ Creation order can determine the last tie in the execution key. Earlier executio
 | Finalization | [CLF-006](https://github.com/TheoChastrePradat/SYS-002-Game-Development/blob/6ba667d20fa2314d03529e1df847c1a078be522e/docs/GDD/SYS-002_REFERENTIEL_V1.3.0/decisions/DECISION_SYS-002.D.13.7_CLF-001-015_APPROVED.md#L66-L83) and [Recoverable Execution §5.6](https://github.com/TheoChastrePradat/SYS-002-Game-Development/blob/6ba667d20fa2314d03529e1df847c1a078be522e/docs/working/SYS-002.D.13.7_CLF-016/specifications/SPECIFICATION_SYS-002.D.13.7_CLF-016_RECOVERABLE_EXECUTION_DRAFT.md#L336-L349) require causal closure, pending death finalization, immutable snapshot, result from that snapshot, cancellation of unstarted independent work, logical cleanup and final commit with journal closure. Preserve the last durable step on retry. |
 | Progress | IS-DEC-030 counts first durable completion of a distinct phase work unit once. Internal tests, nested changes and acknowledgement retries do not independently advance that count. |
 
-## IS-DEC-049 proposed provisions
+## IS-DEC-049 provisions as originally proposed
+
+All provisions below were approved without amendment in [IS-DEC-049](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-049_COMBAT_LIFECYCLE_CHECK_CREATION_ORDER_APPROVED.md).
 
 1. **A — Scope.** Cover actual new independent `COMBAT_LIFECYCLE_CHECK` occurrences from one scheduling event, including preparation where applicable. Preserve distinct history, prior assignments, special contracts and mandatory producer precedence. Apply IS-DEC-042/043 before resolving residual equal-deadline, equal-phase and equal-subphase lifecycle ties.
 2. **B — Membership.** Establish the complete original group. Bind each check to its combat, original producer, policy version, purpose, occurrence, deadline, individual subject and applicable incarnation or explicit global scope, and supported root role. Keep distinct checks separate. Count references to the same body once. Preserve atomic batches. Derived predicates, internal transitions, causal admission, finalization steps and verified retries create no implicit independent check.
@@ -40,4 +42,4 @@ Creation order can determine the last tie in the execution key. Earlier executio
 
 [IS-DEC-012](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-012_SCHEDULER_ORDER_KEY_SOURCES_APPROVED.md) · [IS-DEC-013](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-013_ABSENT_RANK_ORDER_APPROVED.md) · [IS-DEC-014](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-014_OPERATION_ORDERING_ROLES_APPROVED.md) · [IS-DEC-016](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-016_OPERATION_REFERENCES_APPROVED.md) · [IS-DEC-027](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-027_CAUSAL_ADMISSION_FIFO_APPROVED.md) · [IS-DEC-030](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-030_PHASE_PROGRESS_APPROVED.md) · [IS-DEC-042](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-042_MIXED_OPERATION_CREATION_ORDER_APPROVED.md) · [IS-DEC-043](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-043_WITHIN_KIND_CREATION_ORDER_APPROVED.md) · [Within-kind matrix](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#816-within-kind-operation-creation-order)
 
-IS-DEC-048 remains the latest approved decision. IS-AUD-019 open, IS-AUD-020 partially resolved, CLF-016 `pending_validation`. Implementation `not_started`. Engine tests `not_executed`. No new acceptance scenario ratified.
+IS-DEC-049 is the latest approved decision. Owner response: “Validation et autorisation”. IS-AUD-019 open, IS-AUD-020 partially resolved, CLF-016 `pending_validation`. Implementation `not_started`. Engine tests `not_executed`. No new acceptance scenario ratified.
