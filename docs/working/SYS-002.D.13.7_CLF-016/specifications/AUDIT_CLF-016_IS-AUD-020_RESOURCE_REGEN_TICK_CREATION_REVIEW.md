@@ -1,6 +1,6 @@
 # CLF-016 · IS-AUD-020 · RESOURCE_REGEN_TICK creation review
 
-26 December 2026 · Reviewed checkpoint `f6294b681193b9a2030d6d8879d76f0b130c7002` · IS-DEC-046 A–G pending owner arbitration
+26 December 2026 · Reviewed checkpoint `f6294b681193b9a2030d6d8879d76f0b130c7002` · IS-DEC-046 A–G approved on 26 December 2026
 
 ## Finding
 
@@ -17,7 +17,9 @@ IS-DEC-042 places cooldown checks before regeneration for residual cross-kind ti
 | Progress | IS-DEC-031 counts each separately completed tick once with its outcome. A derived readiness or lock check adds zero. A zero gain alone proves neither completion nor absence of work. |
 | Recovery | [Matrix §3.3](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#33-resourcestatesnapshot-and-cooldownstatesnapshot) proposes logical evidence including balance, phase, fractional remainder, next eligibility and operation reference where applicable. Physical adapters remain open. |
 
-## IS-DEC-046 proposed provisions
+## IS-DEC-046 provisions as originally proposed
+
+Historical proposal retained below. A–G approved by the owner on 26 December 2026. See [IS-DEC-046](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-046_RESOURCE_REGEN_TICK_CREATION_ORDER_APPROVED.md). No implementation authorized.
 
 1. **A — Scope.** Cover actual new independent `RESOURCE_REGEN_TICK` occurrences from one scheduling event, including preparation where applicable. Preserve distinct history, prior assignments, special contracts and mandatory producer precedence. Apply IS-DEC-042/043 before resolving residual equal-deadline 1A ties.
 2. **B — Membership.** Establish the complete original group. Bind each due occurrence to its holder, pool definition, exact slot where applicable, scheduling channel, producer, deadline and applicable generation. Count multiple references to one scheduled operation once. Keep independent emissions distinct even for one balance. Preserve atomic grouped work. Derived checks and verified retries consume no new allocation.
@@ -38,4 +40,4 @@ IS-DEC-042 places cooldown checks before regeneration for residual cross-kind ti
 
 [IS-DEC-014](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-014_OPERATION_ORDERING_ROLES_APPROVED.md) · [IS-DEC-016](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-016_OPERATION_REFERENCES_APPROVED.md) · [IS-DEC-017](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-017_GENERATION_SCOPES_APPROVED.md) · [IS-DEC-031](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-031_PHASE_1_CONTINUATION_APPROVED.md) · [IS-DEC-042](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-042_MIXED_OPERATION_CREATION_ORDER_APPROVED.md) · [IS-DEC-043](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-043_WITHIN_KIND_CREATION_ORDER_APPROVED.md) · [Within-kind matrix](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#816-within-kind-operation-creation-order)
 
-IS-DEC-045 remains the latest approved decision. IS-AUD-019 open, IS-AUD-020 partially resolved, CLF-016 `pending_validation`. Implementation `not_started`. Engine tests `not_executed`. No new acceptance scenario ratified.
+IS-DEC-046 is the latest approved decision. IS-AUD-019 open, IS-AUD-020 partially resolved, CLF-016 `pending_validation`. Implementation `not_started`. Engine tests `not_executed`. No new acceptance scenario ratified.
