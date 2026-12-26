@@ -2,10 +2,10 @@
 ## Audit 05 — Immutable InputSet and Mode-Specific Initialization Payloads
 
 **Audit ID:** CLF-016-IS-AUD-001  
-**Audit version:** 0.46\
-**Reference date:** 22 December 2026\
+**Audit version:** 0.47\
+**Reference date:** 26 December 2026\
 **Status:** under_audit  
-**Owner approval:** partial — CLF-016-IS-DEC-001 through IS-DEC-039 approved within their explicit scopes. The remaining InputSet decisions are pending.\
+**Owner approval:** partial — CLF-016-IS-DEC-001 through IS-DEC-040 approved within their explicit scopes. The remaining InputSet decisions are pending.\
 **Implementation:** not_started  
 **Tests:** not_executed  
 **Working branch:** docs/clf-016-recovery-drafts-2026-12-16
@@ -120,7 +120,7 @@ MOD-FB-005 proposes a typed ModeInitializationInputs wrapper inside the InputSet
 | IS-AUD-010 | Medium | The initial RNG seed and decision-ledger identity are not represented in a complete InputSet schema. | open |
 | IS-AUD-011 | Medium | The command-stream envelope, per-command payload schema and command-hash canonicalization versions are not explicitly pinned. | open |
 | IS-AUD-019 | High | Field-level GENESIS state adapters have unbound inputs and reference roles. See §4.19. | open |
-| IS-AUD-020 | High | IS-DEC-010 through IS-DEC-039 approved within their scopes. Standard class and equipped-skill check cardinality and standard Pal and character basic attack scheduling resolved; slot/tie priority, other emission policies and adapters remain open. See §§4.21–4.24. | partially resolved |
+| IS-AUD-020 | High | IS-DEC-010 through IS-DEC-040 approved within their scopes. Standard class and equipped-skill check cardinality and standard Pal and character basic attack scheduling resolved; scoped same-event equipped-slot creation order approved. Remaining tie cases, other emission policies and adapters remain open. See §§4.21–4.25. | partially resolved |
 
 ### 4.1 IS-AUD-001 — Missing InputSet schema
 
@@ -426,7 +426,7 @@ The [Scheduler review](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#7-schedul
 
 **Producer bindings · 21 December 2026.** A shared cooldown can make several equipped skills ready without proving which checks were created. For two independent checks tied through actor rank, swapping the assigned ordinals can change the only successful commitment while preserving both queue validity and the next counter. A Pal's local cycle also survives a deadline replacement. [IS-DEC-035](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#88-approved-producer-bindings-before-allocation) approves four source mappings, verification by scheduling role and independent evidence of creation order before allocation. No skill or slot order is inferred.
 
-**Equipped skills ready together · 21 December 2026.** A Prophet cooldown reduction can make two skills ready together. Separate cooldown states, overlapping executions and a single successful ordinary commitment do not determine the number of selection checks. A group can emit the same requests as two independent checks while retaining different progress. A group limited to one output can also change the result if that request is rejected. [IS-DEC-036](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-036_EQUIPPED_SKILL_CHECKS_APPROVED.md) is approved: one independent check per admitted equipped occurrence under the standard automatic character policy. The concrete slot/tie order remains open.
+**Equipped skills ready together · 21 December 2026.** A Prophet cooldown reduction can make two skills ready together. Separate cooldown states, overlapping executions and a single successful ordinary commitment do not determine the number of selection checks. A group can emit the same requests as two independent checks while retaining different progress. A group limited to one output can also change the result if that request is rejected. [IS-DEC-036](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-036_EQUIPPED_SKILL_CHECKS_APPROVED.md) is approved: one independent check per admitted equipped occurrence under the standard automatic character policy. IS-DEC-040 now supplies the scoped same-event equipped-slot creation rule. Other tied cases remain open.
 
 **Still open.** Concrete producer rules, including exclusive choices and output positions, and physical adapters still require review. The [GENESIS comparison](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#9-remaining-genesis-equality-checks) flags the wording of CP-INV-007 and R05 separately. Concrete cursor bindings, command admission, empty ledger proof and lifecycle status remain open. No runtime record pair was supplied for instance-level verification.
 
@@ -506,7 +506,7 @@ The following decisions remain pending before the complete proposed InputSet sch
 6. Approve or amend the common typed-payload body field naming.
 7. Approve the command-stream schema-version boundary: immutable stream-envelope version plus explicit per-command payload type/schema version.
 8. Approve the exact initial command cursor rule if a command can be accepted before GENESIS.
-9. IS-DEC-036 is approved for standard equipped-skill check cardinality; slot/tie priority remains open. IS-DEC-035 through IS-DEC-039 are aligned as logical constraints in data schemas 1.18 and Recoverable Execution 0.20.
+9. IS-DEC-036 is approved for standard equipped-skill check cardinality; IS-DEC-040 resolves the scoped same-event equipped-slot creation order. IS-DEC-035 through IS-DEC-040 are aligned as logical constraints in data schemas 1.19 and Recoverable Execution 0.21.
 10. Approve the exact command-stream header and per-command payload envelope, including how schema and canonicalization versions are published and retained.
 
 The empty GENESIS RNG-ledger prefix integrity representation and the new CombatSeed generation policy remain explicit open sub-decisions under IS-DEC-003/004; they are not implicit defaults. Operational retention durations, archival tiers, replication, availability SLAs and recovery objectives also remain open and must not weaken IS-DEC-008.
@@ -541,7 +541,7 @@ This audit does not:
 | ConfigurationSnapshotRef and RNG context/ledger/key subsets | approved by CLF-016-IS-DEC-002 to IS-DEC-005 |
 | ModePolicyArtifactRef, dependency manifest and no-dangling artifact retention | approved by CLF-016-IS-DEC-006 through IS-DEC-008 within their explicit scopes |
 | IS-AUD-019 | field matrix drafted, adapters open for owner review |
-| IS-AUD-020 | partially resolved by IS-DEC-010 to IS-DEC-039. Standard class and equipped-skill check cardinality and standard Pal and character basic attack scheduling are approved; same-event producer bindings, slot/tie priority and remaining producer contracts remain open. |
+| IS-AUD-020 | partially resolved by IS-DEC-010 to IS-DEC-040. Standard class and equipped-skill check cardinality and standard Pal and character basic attack scheduling are approved; the scoped same-event equipped creation order is approved. Other same-event producer bindings, tie cases and remaining producer contracts remain open. |
 | Remaining proposed InputSet contract | draft; owner review pending |
 | MOD-FB-005 | proposed; not approved |
 | Implementation | not_started |
@@ -628,7 +628,7 @@ Decision records:
 
 ### 4.21 IS-DEC-036 — equipped skills ready together
 
-**Approved by the owner on 21 December 2026.** Under the standard automatic character policy, perform one independent `ACTION_ACTIVATION_CHECK` per distinct equipped occurrence admitted for evaluation at that decision point; each check yields zero or one activation request. Readiness alone grants no admission. Explicitly grouped or exclusive mechanics retain their pinned rules. Existing scheduled work is preserved. The decision settles check cardinality only. Slot priority and tie order remain open. See the [dedicated decision record](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-036_EQUIPPED_SKILL_CHECKS_APPROVED.md). Implementation remains `not_started`; tests remain `not_executed`.
+**Approved by the owner on 21 December 2026.** Under the standard automatic character policy, perform one independent `ACTION_ACTIVATION_CHECK` per distinct equipped occurrence admitted for evaluation at that decision point; each check yields zero or one activation request. Readiness alone grants no admission. Explicitly grouped or exclusive mechanics retain their pinned rules. Existing scheduled work is preserved. The decision settles check cardinality only. IS-DEC-040 resolves the scoped same-event equipped creation order separately. See the [dedicated decision record](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-036_EQUIPPED_SKILL_CHECKS_APPROVED.md). Implementation remains `not_started`; tests remain `not_executed`.
 
 ### 4.22 IS-DEC-037 — standard Pal basic attack scheduling
 
@@ -641,3 +641,7 @@ Decision records:
 ### 4.24 IS-DEC-039 — standard class skill checks
 
 **Approved by the owner on 22 December 2026.** Under the standard automatic `CLASS_SKILL` policy, perform one independent 1B `ACTION_ACTIVATION_CHECK` per distinct effective class-skill grant admitted for evaluation at that decision point. Each check selects zero or one activation request for its grant. Readiness alone grants no admission. Bind the executing actor, effective grant, applicable definition, versioned profile and original scheduling occurrence under the pinned combat configuration and IS-DEC-035. An evolution that replaces an earlier definition, awakening extensions, multiple impacts and associated effects do not independently create additional activation checks merely by existing. Preserve expressly grouped, exclusive or special mechanics and their actual scheduled work. No new priority or tie order among class skills is selected. Preserve original scheduled checks, established outcomes (including no selection), selected requests and verified order at restoration under IS-DEC-031/032/034/035, without renewed selection or duplication. New programming must follow the existing deterministic creation-order rules and SCHED-006. No extra class grant is authorized, and physical fields and special producer policies remain open. See [IS-DEC-039](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-039_CLASS_SKILL_CHECKS_APPROVED.md) and [matrix §8.12](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#812-standard-class-skill-checks). Implementation remains `not_started`; tests remain `not_executed`.
+
+### 4.25 IS-DEC-040 — standard equipped skill creation order
+
+**Approved by the owner on 26 December 2026.** For standard automatic `EQUIPPED_SKILL` checks of the same executing character admitted under IS-DEC-036 and created by the same scheduling event for the same deadline, use ascending original equipment-slot order as the explicit business rule for their relative creation order. Establish the original occurrences, membership and slot order under the pinned policy before assigning new `OperationId` and `OperationOrdinal` under IS-DEC-035. Preserve the established order of distinct scheduling events and all original ordinals. Keep the existing seven-component Scheduler order key and category precedence. The slot rule establishes relative creation order only within its scope and does not determine interleaving with unrelated allocations. Under SCHED-006 and IS-DEC-032, at most one ordinary commitment per executing actor and logical timestamp succeeds. Remaining requests follow existing revalidation and re-evaluation rules. Restore the original occurrence and slot evidence, original assignments and established outcomes and verified continuation without retrospective reordering. Preserve expressly grouped, exclusive and special mechanics and their pinned rules. Ambiguity outside the approved rule, including unresolved cross-producer interleaving, remains subject to specific arbitration under IS-DEC-035. No general slot-first execution priority, new ordering field, allocation sequence or eligibility is approved. See [IS-DEC-040](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-040_EQUIPPED_SKILL_CREATION_ORDER_APPROVED.md) and [matrix §8.13](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#813-standard-equipped-skill-creation-order). Implementation remains `not_started`. Tests remain `not_executed`.
