@@ -79,10 +79,11 @@ This directory contains **working drafts and audit records** for the Recoverable
 | [IS-DEC-044](decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-044_EFFECT_EXPIRATION_CREATION_ORDER_APPROVED.md) · IS-AUD-020 | Approved on 26 December 2026. Scoped same-event expiry ties use stable recipient rank then pinned source emission order. Preserve ownership, generation validity, mandatory precedence and original allocations. Other unresolved emissions require arbitration. |
 | [IS-AUD-020 cooldown readiness review](specifications/AUDIT_CLF-016_IS-AUD-020_COOLDOWN_READY_CHECK_CREATION_REVIEW.md) | IS-DEC-045 A–G approved on 26 December 2026. Review retained as decision provenance. |
 | [IS-DEC-045](decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-045_COOLDOWN_READY_CHECK_CREATION_ORDER_APPROVED.md) · IS-AUD-020 | Approved on 26 December 2026. IS-DEC-045 establishes scoped same-event cooldown readiness creation order by holder rank, original slots for entirely standard individual equipped cohorts, and pinned emission order otherwise. Preserve complete original cohort, precedence, assignments and exact recovery. |
+| [IS-AUD-020 resource regeneration review](specifications/AUDIT_CLF-016_IS-AUD-020_RESOURCE_REGEN_TICK_CREATION_REVIEW.md) | IS-DEC-046 A–G proposed for owner review. IS-DEC-045 remains the latest approved decision. |
 | CombatResult | pending_audit |
 | CLF-016 overall | pending_validation |
 
-[PASSATION_SYS-002_2026-12-26_CLF016_COOLDOWN_READY_CHECK_CREATION_ORDER_APPROVED.md](PASSATION_SYS-002_2026-12-26_CLF016_COOLDOWN_READY_CHECK_CREATION_ORDER_APPROVED.md) is the latest continuation point. Historical passations remain available for provenance.
+[PASSATION_SYS-002_2026-12-26_CLF016_RESOURCE_REGEN_TICK_CREATION_REVIEW.md](PASSATION_SYS-002_2026-12-26_CLF016_RESOURCE_REGEN_TICK_CREATION_REVIEW.md) is the latest continuation point. Historical passations remain available for provenance.
 
 **Owner instruction · 19 December 2026.** Before each task, state the recommended M0–M3 tier, model and reasoning effort under the [Mush model protocol](https://github.com/TheoChastrePradat/SYS-002-Game-Development/blob/78bed437f2bdc93d15964b318388b3a8b1fa5916/docs/working/MODEL_SELECTION_PROTOCOL_DRAFT.md). Distinguish the recommendation from the reported active setting. Obtain prior explicit owner authorization for Astra Très élevé or Maximum.
 
