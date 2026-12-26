@@ -1,6 +1,6 @@
 # CLF-016 · IS-AUD-020 · EFFECT_EXPIRATION creation review
 
-26 December 2026 · Reviewed checkpoint `d6875e784d50446929d2e34ce3294efec4f41f9f` · IS-DEC-044 A–F pending owner arbitration
+26 December 2026 · Reviewed checkpoint `d6875e784d50446929d2e34ce3294efec4f41f9f` · Historical review · IS-DEC-044 A–F approved on 26 December 2026. See [IS-DEC-044](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-044_EFFECT_EXPIRATION_CREATION_ORDER_APPROVED.md)
 
 ## Finding
 
@@ -22,7 +22,7 @@ The seven-component execution key uses an assigned OperationOrdinal. For two pha
 
 ## IS-DEC-044 proposed provisions
 
-These are proposed Mush design choices. No approval or implementation is recorded here.
+These are the original proposed Mush design choices, subsequently approved as recorded in [IS-DEC-044](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-044_EFFECT_EXPIRATION_CREATION_ORDER_APPROVED.md). No implementation is recorded here.
 
 1. **A — Scope.** Cover actual new independent `EFFECT_EXPIRATION` occurrences from one scheduling event, including preparation where applicable. Preserve distinct event history, prior assignments, special contracts and mandatory producer precedence. Apply IS-DEC-042/043 before resolving a residual equal-deadline phase-0 tie.
 2. **B — Membership.** Identify each logical expiry once by its original responsible occurrence, scheduling scope and deadline. Verify effect-owned versus independent shield ownership under IS-DEC-017. Establish the complete original group and bind the recipient before allocation. Do not duplicate shared deadlines or collapse distinct owners by timestamp.
@@ -44,4 +44,4 @@ These are proposed Mush design choices. No approval or implementation is recorde
 
 [IS-DEC-014](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-014_OPERATION_ORDERING_ROLES_APPROVED.md) · [IS-DEC-016](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-016_OPERATION_REFERENCES_APPROVED.md) · [IS-DEC-017](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-017_GENERATION_SCOPES_APPROVED.md) · [IS-DEC-019](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-019_COMBAT_SEQUENCES_APPROVED.md) · [IS-DEC-020](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-020_RUNTIME_IDENTITIES_AND_LOCAL_CYCLES_APPROVED.md) · [IS-DEC-024](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-024_SEQUENCE_CAPACITY_APPROVED.md) · [IS-DEC-035](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-035_PRODUCER_BINDINGS_APPROVED.md) · [IS-DEC-042](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-042_MIXED_OPERATION_CREATION_ORDER_APPROVED.md) · [IS-DEC-043](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-043_WITHIN_KIND_CREATION_ORDER_APPROVED.md)
 
-IS-DEC-043 remains the latest approved InputSet decision. IS-AUD-019 open, IS-AUD-020 partially resolved, CLF-016 `pending_validation`. Implementation `not_started`. Engine tests `not_executed`. No new acceptance scenario ratified.
+IS-DEC-044 is approved within its explicit scope. IS-AUD-019 open, IS-AUD-020 partially resolved, CLF-016 `pending_validation`. Implementation `not_started`. Engine tests `not_executed`. No new acceptance scenario ratified.
