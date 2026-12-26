@@ -75,10 +75,11 @@ This directory contains **working drafts and audit records** for the Recoverable
 | [IS-DEC-042](decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-042_MIXED_OPERATION_CREATION_ORDER_APPROVED.md) · IS-AUD-020 | Approved on 26 December 2026. Preserve mandatory precedence; order available independent occurrences by deadline, phase and subphase, then scoped cross-kind ties. Shared identity allocation preserves causal admission and the existing atomic boundary. Residual ambiguity requires arbitration. |
 | [IS-AUD-020 within-kind creation review](specifications/AUDIT_CLF-016_IS-AUD-020_WITHIN_KIND_CREATION_REVIEW.md) | IS-DEC-043 A–F approved on 26 December 2026. Review retained as decision provenance. |
 | [IS-DEC-043](decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-043_WITHIN_KIND_CREATION_ORDER_APPROVED.md) · IS-AUD-020 | Approved on 26 December 2026. Residual same-kind ties require pinned relative emission order or unique reproducible order from original source facts. No implicit priority, and concrete unresolved orders require arbitration. |
+| [IS-AUD-020 effect expiration review](specifications/AUDIT_CLF-016_IS-AUD-020_EFFECT_EXPIRATION_CREATION_REVIEW.md) | IS-DEC-044 A–F proposed for owner review. IS-DEC-043 remains the latest approved decision. |
 | CombatResult | pending_audit |
 | CLF-016 overall | pending_validation |
 
-[PASSATION_SYS-002_2026-12-26_CLF016_WITHIN_KIND_CREATION_ORDER_APPROVED.md](PASSATION_SYS-002_2026-12-26_CLF016_WITHIN_KIND_CREATION_ORDER_APPROVED.md) is the latest continuation point. Historical passations remain available for provenance.
+[PASSATION_SYS-002_2026-12-26_CLF016_EFFECT_EXPIRATION_CREATION_REVIEW.md](PASSATION_SYS-002_2026-12-26_CLF016_EFFECT_EXPIRATION_CREATION_REVIEW.md) is the latest continuation point. Historical passations remain available for provenance.
 
 **Owner instruction · 19 December 2026.** Before each task, state the recommended M0–M3 tier, model and reasoning effort under the [Mush model protocol](https://github.com/TheoChastrePradat/SYS-002-Game-Development/blob/78bed437f2bdc93d15964b318388b3a8b1fa5916/docs/working/MODEL_SELECTION_PROTOCOL_DRAFT.md). Distinguish the recommendation from the reported active setting. Obtain prior explicit owner authorization for Astra Très élevé or Maximum.
 
