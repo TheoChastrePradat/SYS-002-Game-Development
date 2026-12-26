@@ -71,10 +71,11 @@ This directory contains **working drafts and audit records** for the Recoverable
 | [IS-DEC-039](decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-039_CLASS_SKILL_CHECKS_APPROVED.md) · IS-AUD-020 | Approved on 22 December 2026: one independent 1B check per admitted distinct effective class-skill grant and zero or one request. Preserve the original grant, definition and versioned profile, special mechanics and exact recovery evidence. No new grant or tie priority. |
 | [IS-DEC-040](decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-040_EQUIPPED_SKILL_CREATION_ORDER_APPROVED.md) · IS-AUD-020 | Approved on 26 December 2026. Ascending original slot order for standard equipped checks of one actor created by one scheduling event for one deadline, before allocation. Preserve original ordinals and the Scheduler key. No absolute slot priority or other tie rule. |
 | [IS-DEC-041](decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-041_STANDARD_ACTIVATION_CREATION_ORDER_APPROVED.md) · IS-AUD-020 | Approved on 26 December 2026: same-event standard activation creation order by logical deadline, approved category, stable executor rank and pinned producer-specific order before allocation. Preserve original assignments, execution key and special rules. Other-operation interleaving and residual ties remain open. |
+| [IS-AUD-020 mixed operation creation review](specifications/AUDIT_CLF-016_IS-AUD-020_MIXED_OPERATION_CREATION_REVIEW.md) | IS-DEC-042 A–G proposed, pending owner arbitration. IS-DEC-041 remains the latest approved decision. |
 | CombatResult | pending_audit |
 | CLF-016 overall | pending_validation |
 
-[PASSATION_SYS-002_2026-12-26_CLF016_STANDARD_ACTIVATION_CREATION_ORDER_APPROVED.md](PASSATION_SYS-002_2026-12-26_CLF016_STANDARD_ACTIVATION_CREATION_ORDER_APPROVED.md) is the latest continuation point. Historical passations remain available for provenance.
+[PASSATION_SYS-002_2026-12-26_CLF016_MIXED_OPERATION_CREATION_REVIEW.md](PASSATION_SYS-002_2026-12-26_CLF016_MIXED_OPERATION_CREATION_REVIEW.md) is the latest continuation point. Historical passations remain available for provenance.
 
 **Owner instruction · 19 December 2026.** Before each task, state the recommended M0–M3 tier, model and reasoning effort under the [Mush model protocol](https://github.com/TheoChastrePradat/SYS-002-Game-Development/blob/78bed437f2bdc93d15964b318388b3a8b1fa5916/docs/working/MODEL_SELECTION_PROTOCOL_DRAFT.md). Distinguish the recommendation from the reported active setting. Obtain prior explicit owner authorization for Astra Très élevé or Maximum.
 
