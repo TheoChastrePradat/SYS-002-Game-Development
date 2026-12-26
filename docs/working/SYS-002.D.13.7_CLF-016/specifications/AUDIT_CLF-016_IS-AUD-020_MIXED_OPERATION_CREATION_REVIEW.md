@@ -1,8 +1,8 @@
 # CLF-016 · IS-AUD-020 · Mixed operation creation review
 
 - 26 December 2026 · Reviewed checkpoint `f9b2e79b140d8c665e0cb10056725ff249fa812f`
-- Finding under review · IS-DEC-042 proposed for owner arbitration only
-- IS-DEC-041 remains the latest approved InputSet decision. CLF-016 remains `pending_validation`.
+- Historical review · IS-DEC-042 A–G approved by the owner on 26 December 2026. See [IS-DEC-042](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-042_MIXED_OPERATION_CREATION_ORDER_APPROVED.md).
+- The original proposal below is retained for provenance. CLF-016 remains `pending_validation`.
 
 ## Finding
 
@@ -30,7 +30,7 @@ IS-DEC-019 assigns one OperationId per new Scheduler operation. IS-DEC-023 assig
 
 ## IS-DEC-042 proposed provisions
 
-The following is a Mush design proposal. No provision has been approved or applied.
+The following is the original Mush design proposal, subsequently approved as recorded in [IS-DEC-042](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-042_MIXED_OPERATION_CREATION_ORDER_APPROVED.md). No implementation or tests have been performed.
 
 1. **A — Scope.** Cover new independent operations of the seven reviewed kinds from one scheduling event, including preparation where applicable. Keep distinct event history, prior assignments and pinned special contracts.
 2. **B — Existing constraints.** Establish complete membership and all required precedence constraints before allocation. Preserve original producer order, including the IS-DEC-041 activation subsequence. Require a unique pinned order within each kind where needed.
