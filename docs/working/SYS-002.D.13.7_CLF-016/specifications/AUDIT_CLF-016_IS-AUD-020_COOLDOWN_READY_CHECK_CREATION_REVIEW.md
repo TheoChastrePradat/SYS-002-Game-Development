@@ -1,6 +1,6 @@
 # CLF-016 · IS-AUD-020 · COOLDOWN_READY_CHECK creation review
 
-26 December 2026 · Reviewed checkpoint `45f171c4774db1de0d8b59f4cecf1b51024d963d` · IS-DEC-045 A–G pending owner arbitration
+26 December 2026 · Reviewed checkpoint `45f171c4774db1de0d8b59f4cecf1b51024d963d` · IS-DEC-045 A–G approved on 26 December 2026
 
 ## Finding
 
@@ -19,9 +19,9 @@ Prophet P5 illustrates the distinction. Three eligible newly stunned targets can
 | Replacement | Compare captured generation in its exact combat, producer and channel scope. A proven superseded deadline cannot execute. Missing evidence invalidates the verification path. A match permits remaining eligibility checks. A 1B check shares a generation only when its scheduling contract says so. |
 | Late readiness | A reduction to zero after phase 1 closes cannot reopen it or trigger immediate ordinary commitment. Respect SCHED-006/011/012 and remaining locks. No universal delay or retroactive 1A operation follows. |
 
-## IS-DEC-045 proposed provisions
+## IS-DEC-045 provisions as originally proposed
 
-These are proposed Mush design choices. No approval or implementation is recorded here.
+Historical proposal retained verbatim below. A–G approved by the owner on 26 December 2026; see [IS-DEC-045](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-045_COOLDOWN_READY_CHECK_CREATION_ORDER_APPROVED.md). No implementation authorized.
 
 1. **A — Scope.** Cover actual new independent `COOLDOWN_READY_CHECK` operations from one scheduling event, including preparation where applicable. Preserve distinct event history, original assignments, special contracts and mandatory precedence. Apply IS-DEC-042/043 before resolving residual equal-deadline 1A ties.
 2. **B — Membership.** Establish the complete original group and bind each scheduled occurrence to the holder and exact timer scope under IS-DEC-014/016/017. Count shared references once per actual operation. Retain independently scheduled charges and channels. Derived checks, references and verified retries produce no new allocation. This decision does not require independent scheduling for every timer.
@@ -44,4 +44,4 @@ These are proposed Mush design choices. No approval or implementation is recorde
 
 [IS-DEC-014](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-014_OPERATION_ORDERING_ROLES_APPROVED.md) · [IS-DEC-016](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-016_OPERATION_REFERENCES_APPROVED.md) · [IS-DEC-017](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-017_GENERATION_SCOPES_APPROVED.md) · [IS-DEC-019](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-019_COMBAT_SEQUENCES_APPROVED.md) · [IS-DEC-024](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-024_SEQUENCE_CAPACITY_APPROVED.md) · [IS-DEC-031](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-031_PHASE_1_CONTINUATION_APPROVED.md) · [IS-DEC-035](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-035_PRODUCER_BINDINGS_APPROVED.md) · [IS-DEC-040](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-040_EQUIPPED_SKILL_CREATION_ORDER_APPROVED.md) · [IS-DEC-042](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-042_MIXED_OPERATION_CREATION_ORDER_APPROVED.md) · [IS-DEC-043](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-043_WITHIN_KIND_CREATION_ORDER_APPROVED.md) · [IS-DEC-044](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-044_EFFECT_EXPIRATION_CREATION_ORDER_APPROVED.md)
 
-IS-DEC-044 remains the latest approved InputSet decision. IS-AUD-019 open, IS-AUD-020 partially resolved, CLF-016 `pending_validation`. Implementation `not_started`. Engine tests `not_executed`. No new acceptance scenario ratified.
+IS-DEC-045 is the latest approved InputSet decision. IS-AUD-019 open, IS-AUD-020 partially resolved, CLF-016 `pending_validation`. Implementation `not_started`. Engine tests `not_executed`. No new acceptance scenario ratified.
