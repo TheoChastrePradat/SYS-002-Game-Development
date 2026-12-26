@@ -1,6 +1,6 @@
 # CLF-016 · IS-AUD-020 · Within-kind operation creation review
 
-26 December 2026 · Reviewed checkpoint `5b67859b1cd69fc7e3e98792924a810f134944df` · IS-DEC-043 proposed for owner review
+26 December 2026 · Reviewed checkpoint `5b67859b1cd69fc7e3e98792924a810f134944df` · Historical review · IS-DEC-043 A–F approved on 26 December 2026. See [IS-DEC-043](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-043_WITHIN_KIND_CREATION_ORDER_APPROVED.md)
 
 ## Finding
 
@@ -29,7 +29,7 @@ If a pinned profile requires Q before P, retain Q=41 and P=42 for either travers
 
 ## IS-DEC-043 proposed provisions
 
-This proposal clarifies the evidence accepted for residual within-kind order. It awaits owner approval. It assigns no default gameplay priority to any producer.
+This original proposal clarifies the evidence accepted for residual within-kind order. The owner subsequently approved it as recorded in [IS-DEC-043](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-043_WITHIN_KIND_CREATION_ORDER_APPROVED.md). It assigns no default gameplay priority to any producer.
 
 1. **A — Scope.** Cover actual new independent occurrences of the six listed kinds from one scheduling event, including preparation where applicable. Preserve all mandatory producer constraints, special mechanics, IS-DEC-041/042, original assignments and distinct event history.
 2. **B — Source binding.** Verify complete original membership and distinguish the producer occurrence, applicable scope, channel or slot and individual emission using the relevant evidence above. A reference, a verified retry and a derived check add no new body. Do not split atomic work.
@@ -44,4 +44,4 @@ This proposal clarifies the evidence accepted for residual within-kind order. It
 
 [IS-DEC-012](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-012_SCHEDULER_ORDER_KEY_SOURCES_APPROVED.md) · [IS-DEC-013](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-013_ABSENT_RANK_ORDER_APPROVED.md) · [IS-DEC-014](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-014_OPERATION_ORDERING_ROLES_APPROVED.md) · [IS-DEC-016](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-016_OPERATION_REFERENCES_APPROVED.md) · [IS-DEC-017](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-017_GENERATION_SCOPES_APPROVED.md) · [IS-DEC-019](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-019_COMBAT_SEQUENCES_APPROVED.md) · [IS-DEC-020](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-020_RUNTIME_IDENTITIES_AND_LOCAL_CYCLES_APPROVED.md) · [IS-DEC-027](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-027_CAUSAL_ADMISSION_FIFO_APPROVED.md) · [IS-DEC-028](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-028_SAME_EVENT_ORDER_APPROVED.md) · [IS-DEC-029](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-029_PRODUCER_ORDER_EVIDENCE_APPROVED.md) · [IS-DEC-031](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-031_PHASE_1_CONTINUATION_APPROVED.md) · [IS-DEC-035](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-035_PRODUCER_BINDINGS_APPROVED.md) · [IS-DEC-041](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-041_STANDARD_ACTIVATION_CREATION_ORDER_APPROVED.md) · [IS-DEC-042](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-042_MIXED_OPERATION_CREATION_ORDER_APPROVED.md)
 
-IS-DEC-042 remains the latest approved InputSet decision. IS-AUD-019 remains open and IS-AUD-020 partially resolved. CLF-016 remains `pending_validation`. Documentary reasoning only. Implementation `not_started`. Tests `not_executed`.
+IS-DEC-043 is approved within its explicit scope. IS-AUD-019 remains open and IS-AUD-020 partially resolved. CLF-016 remains `pending_validation`. Documentary reasoning only. Implementation `not_started`. Tests `not_executed`.
