@@ -1,6 +1,6 @@
 # CLF-016 · IS-AUD-020 · EFFECT_TICK creation review
 
-26 December 2026 · Reviewed checkpoint `4bfb9218904a9000bb5fd50524448c6cfa7ef207` · IS-DEC-048 A–G pending owner arbitration
+26 December 2026 · Reviewed checkpoint `4bfb9218904a9000bb5fd50524448c6cfa7ef207` · IS-DEC-048 A–G approved on 26 December 2026
 
 ## Finding
 
@@ -17,7 +17,9 @@ IS-DEC-042 places an independent action impact before a periodic tick for residu
 | Progress | IS-DEC-020 advances the committed tick ordinal only on commitment within the combat, effect instance and channel. Scheduling, refreshing and retrying an already committed tick add no such progress. [Tick evidence](https://github.com/TheoChastrePradat/SYS-002-Game-Development/blob/4bfb9218904a9000bb5fd50524448c6cfa7ef207/docs/working/SYS-002.D.13.7_CLF-016/specifications/AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#L134-L140) distinguishes no prior tick and no further eligible tick from missing evidence. |
 | Resolution | [Scheduler clauses](https://github.com/TheoChastrePradat/SYS-002-Game-Development/blob/4bfb9218904a9000bb5fd50524448c6cfa7ef207/docs/GDD/SYS-002_REFERENTIEL_V1.3.0/chapitres/13_shared_combat_engine_contrats_transversaux.md#L75-L89) preserve atomic area impacts, immediate reaction closure, phase boundaries and deterministic decisions. A reaction triggered by a tick follows causal admission rules. |
 
-## IS-DEC-048 proposed provisions
+## IS-DEC-048 provisions as originally proposed
+
+Historical proposal retained below. A–G approved by the owner on 26 December 2026. See [IS-DEC-048](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-048_EFFECT_TICK_CREATION_ORDER_APPROVED.md). No implementation authorized.
 
 1. **A — Scope.** Cover actual new independent `EFFECT_TICK` occurrences from one scheduling event, including preparation where applicable. Preserve distinct history, prior assignments, special contracts and mandatory producer precedence. Apply IS-DEC-042/043 before resolving residual same-deadline, same-phase and same-subphase tick ties.
 2. **B — Membership.** Establish the complete original group. Bind each due occurrence to the combat, effect instance, tick channel, source actor, applicable root or proven autonomy, deadline, generation and original emission. Keep independent instances and channels distinct. Count references to one scheduled body once. Preserve atomic batches. Existing schedules, verified retries and immediate causal work add no independent tick allocation.
@@ -38,4 +40,4 @@ IS-DEC-042 places an independent action impact before a periodic tick for residu
 
 [IS-DEC-012](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-012_SCHEDULER_ORDER_KEY_SOURCES_APPROVED.md) · [IS-DEC-013](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-013_ABSENT_RANK_ORDER_APPROVED.md) · [IS-DEC-014](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-014_OPERATION_ORDERING_ROLES_APPROVED.md) · [IS-DEC-016](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-016_OPERATION_REFERENCES_APPROVED.md) · [IS-DEC-017](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-017_GENERATION_SCOPES_APPROVED.md) · [IS-DEC-020](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-020_RUNTIME_IDENTITIES_AND_LOCAL_CYCLES_APPROVED.md) · [IS-DEC-027](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-027_CAUSAL_ADMISSION_FIFO_APPROVED.md) · [IS-DEC-030](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-030_PHASE_PROGRESS_APPROVED.md) · [IS-DEC-042](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-042_MIXED_OPERATION_CREATION_ORDER_APPROVED.md) · [IS-DEC-043](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-043_WITHIN_KIND_CREATION_ORDER_APPROVED.md) · [IS-DEC-044](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-044_EFFECT_EXPIRATION_CREATION_ORDER_APPROVED.md) · [IS-DEC-046](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-046_RESOURCE_REGEN_TICK_CREATION_ORDER_APPROVED.md) · [IS-DEC-047](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-047_ACTION_IMPACT_CREATION_ORDER_APPROVED.md) · [Within-kind matrix](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#816-within-kind-operation-creation-order)
 
-IS-DEC-047 remains the latest approved decision. IS-AUD-019 open, IS-AUD-020 partially resolved, CLF-016 `pending_validation`. Implementation `not_started`. Engine tests `not_executed`. No new acceptance scenario ratified.
+IS-DEC-048 is the latest approved decision. IS-AUD-019 open, IS-AUD-020 partially resolved, CLF-016 `pending_validation`. Implementation `not_started`. Engine tests `not_executed`. No new acceptance scenario ratified.
