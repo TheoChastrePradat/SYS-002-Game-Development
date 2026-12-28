@@ -64,3 +64,7 @@ No new priority, grant, eligibility, counter, phase, field or acceptance scenari
 ## Update after IS-DEC-051 approval — 28 December 2026
 
 The owner approved IS-DEC-051 A–G. PAL_SKILL now has a scoped logical contract for producer identity, trigger evidence, operation routing/cardinality, simultaneity subject to SCHED-006, mixed-order evidence, lifecycle preservation and exact recovery. This closes the owner-arbitration gap for those general constraints only. It does **not** close concrete producer mapping, skill-specific priority, cross-producer residual emission, physical recovery adapters or IS-AUD-019. IS-AUD-020 therefore remains partially resolved and CLF-016 remains `pending_validation`. Implementation remains `not_started`; engine tests remain `not_executed`.
+
+## Concrete PAL_SKILL traceability — 28 December 2026
+
+The [candidate inventory](AUDIT_CLF-016_IS-AUD-020_PAL_SKILL_TRACEABILITY.md) found partial trigger and effect descriptions but no complete pinned producer or demonstrated collision. Cactus Bébé is the first trace to pursue. Pieuvre de Pirate requires source-event clarification. IS-DEC-051 remains unchanged and IS-AUD-020 remains partially resolved.
