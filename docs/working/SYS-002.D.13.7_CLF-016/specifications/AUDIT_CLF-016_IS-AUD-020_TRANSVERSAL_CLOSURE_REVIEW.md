@@ -72,3 +72,10 @@ The [candidate inventory](AUDIT_CLF-016_IS-AUD-020_PAL_SKILL_TRACEABILITY.md) fo
 ## Cactus Bébé qualification — 28 December 2026
 
 [The Cactus review](AUDIT_CLF-016_IS-AUD-020_CACTUS_BABY_REVIEW.md) distinguishes the T040 family rule from the incomplete variant profile. Counting commitments or first eligible hits can select different parents. Neither the counting event nor an independent Scheduler body is established. No owner decision added.
+
+
+## Cactus Bébé owner decision — IS-DEC-052 approved — 28 December 2026
+
+The owner validated and authorized dispositions A–E. [IS-DEC-052](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-052_CACTUS_BABY_BONUS_COUNTING_AND_RESOLUTION_APPROVED.md) fixes the functional interpretation for CACTUS_BABY: instance-local normal-attack counting; one credit on the first eligible successful hit; no credit for a fully evaded attack; at most one credit per multi-projectile parent; no extra credit for combo children; bonus damage attached as a dependent component to the third qualifying impact; exactly-once consumption and recoverable outcome. No independent Scheduler body is introduced.
+
+This owner decision closes the prior arbitration gap for these five functional points. It does not establish a concrete versioned ability profile or physical persistence adapter. Bonus magnitude/type/formula, detailed hit eligibility, target selection, stacking/reapplication and lifecycle across despawn/redeployment remain open. Other Cactus variants and Pieuvre de Pirate are out of scope. IS-AUD-020 remains partially resolved; IS-AUD-019 remains open. Implementation remains not_started; engine tests remain not_executed.

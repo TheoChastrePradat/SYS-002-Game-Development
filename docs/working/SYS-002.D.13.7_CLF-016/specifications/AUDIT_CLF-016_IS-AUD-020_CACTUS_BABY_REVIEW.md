@@ -48,10 +48,18 @@ These are logical distinctions at existing durable cuts. They create no new pers
 
 At strict GENESIS no combat event is pre-consumed. Missing required proof retains the existing fallback. IS-AUD-019 physical bindings remain open.
 
-## 5. Recommendation for owner review
+## 5. Owner decision — IS-DEC-052 approved
 
-First confirm the source and counting event. In the absence of a pinned source, the suggested design is to count the deployed Cactus's own normal actions once each on their first eligible successful hit. Attach the bonus to that third qualifying impact, consume three credits once and exclude combo children. This keeps the bonus on a real hit without introducing another activation. It intentionally makes evasion delay the bonus and can change which action receives it. This is a proposal only.
+The owner explicitly validated and authorized the proposed dispositions A–E on 28 December 2026. They are no longer recommendations. The approved scope is CACTUS_BABY only.
 
-Obtain the original ability description or a versioned profile before treating this interpretation as observed. If the owner selects a design directly, record that choice separately. Still resolve damage parameters, eligibility under immunity or shields, target scope, stacking, reapplication and any limits before execution. No new decision number reserved.
+- **A — Instance-local source:** only normal attacks by the deployed Cactus Bébé advance its own counter.
+- **B — Successful-hit boundary:** count once on the first eligible successful hit; a fully evaded attack does not count.
+- **C — Parent-action cardinality:** multi-projectile normal attacks count at most once; combo children do not count.
+- **D — Dependent output:** attach the bonus to the third qualifying attack's impact as a dependent damage component. No independent activation or Scheduler body.
+- **E — Exactly-once consumption/recovery:** consume the three credits once on durable resolution and preserve the parent, qualifying hit, counter and output outcome across recovery; no replay or duplicate credit.
+
+The complete approved record is [IS-DEC-052](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-052_CACTUS_BABY_BONUS_COUNTING_AND_RESOLUTION_APPROVED.md).
+
+**Still open:** bonus magnitude and damage formula/type; eligibility details (including immunity, shields and zero effective HP damage); target selection; stacking/reapplication; concrete versioned profile and physical recovery adapters. No independent PAL_SKILL, EFFECT_TICK or timer is created by this decision. Other Cactus variants and Pieuvre de Pirate are excluded.
 
 [Prior inventory](AUDIT_CLF-016_IS-AUD-020_PAL_SKILL_TRACEABILITY.md) · IS-AUD-020 partially resolved · CLF-016 pending_validation · implementation not_started · engine tests not_executed.
