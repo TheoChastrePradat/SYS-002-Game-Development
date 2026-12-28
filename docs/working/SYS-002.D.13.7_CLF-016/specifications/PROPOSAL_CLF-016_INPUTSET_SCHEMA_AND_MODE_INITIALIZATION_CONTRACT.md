@@ -2,15 +2,15 @@
 ## Proposal — Immutable InputSet Schema and Mode-Specific Initialization Contract
 
 **Proposal ID:** CLF-016-IS-PROP-001  
-**Version:** 0.57\
+**Version:** 0.58\
 **Date:** 28 December 2026\
 **Status:** proposed_for_owner_review  
-**Approval:** partial — CLF-016-IS-DEC-001 through IS-DEC-050 approved within their explicit scopes. Other contract decisions remain pending.\
+**Approval:** partial — CLF-016-IS-DEC-001 through IS-DEC-051 approved within their explicit scopes. Other contract decisions remain pending.\
 **Implementation:** not_started  
 **Tests:** not_executed  
-**Dependencies** include CLF-016 InputSet audit 0.57, CP-AUD-002, CP-AUD-005, SCHED-018 and FB-DEC-07.
+**Dependencies** include CLF-016 InputSet audit 0.58, CP-AUD-002, CP-AUD-005, SCHED-018 and FB-DEC-07.
 
-> This is a proposed logical data contract. It does not amend the canonical GDD v1.3.0, ratify CLF-016 globally, approve MOD-FB-005 or authorize implementation. All invariants and acceptance scenarios below remain proposals except the subsets explicitly approved in CLF-016-IS-DEC-001 through IS-DEC-050.
+> This is a proposed logical data contract. It does not amend the canonical GDD v1.3.0, ratify CLF-016 globally, approve MOD-FB-005 or authorize implementation. All invariants and acceptance scenarios below remain proposals except the subsets explicitly approved in CLF-016-IS-DEC-001 through IS-DEC-051.
 
 ## 1. Objective
 
