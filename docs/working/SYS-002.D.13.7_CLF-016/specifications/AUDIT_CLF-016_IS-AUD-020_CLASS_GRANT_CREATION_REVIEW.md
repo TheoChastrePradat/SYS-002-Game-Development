@@ -1,6 +1,6 @@
 # CLF-016 · IS-AUD-020 · Multiple class-grant creation review
 
-28 December 2026 · Reviewed checkpoint `eefd6b5508d47548d5d188b7016e5abccf4354e2` · IS-DEC-050 A–F proposed for owner review
+28 December 2026 · Reviewed checkpoint `eefd6b5508d47548d5d188b7016e5abccf4354e2` · IS-DEC-050 A–F approved by owner on 28 December 2026
 
 ## Finding and scope
 
@@ -21,7 +21,9 @@ The standard four-family contracts reviewed below describe one effective active 
 
 A blanket one-grant limit would unnecessarily restrict the explicit extensibility of IS-DEC-039. Sorting identifiers or using declaration order without a normative policy conflates identity with priority. An explicit relative grant priority in the pinned producer policy gives a deterministic rule for genuine admitted ties while remaining inert for singleton checks. Existing approved mandatory mechanics retain precedence. Concrete multi-grant profiles will need their own validated order and eligibility; no actual new entitlement is proposed.
 
-## IS-DEC-050 proposed provisions
+## IS-DEC-050 provisions as originally proposed
+
+All provisions below approved without amendment in [IS-DEC-050](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-050_CLASS_GRANT_CREATION_ORDER_APPROVED.md).
 
 1. **A — Scope and original membership.** Apply only to actual new standard automatic independent CLASS_SKILL checks of one scheduling event, for the same executor, deadline and applicable 1B context, when IS-DEC-041/042 and mandatory producer precedence leave a residual choice. Establish the complete original admitted cohort and bind each distinct effective grant to its original source occurrence, definition and versioned profile. Preserve prior assignments, distinct event history and IS-DEC-039 cardinality. A repeated reference is one check. No implicit grant arises from an ancestor, replaced version, awakening, passive, multiple impacts, target count or Pal-owned skill. Preserve an explicitly grouped or exclusive mechanic.
 2. **B — Relative priority.** Require the pinned effective producer policy to declare a unique strict relative creation priority for competing grant occurrences across all their sources. A policy may derive it from a validated ordered grant sequence or an explicit rank with lower values first, provided the ordering semantics and scope are declared and all competing positions are unique. Preserve earlier IS-DEC-041 comparisons and mandatory predecessors. Reconsider eligible choices after each logical placement. A unique choice needs no additional rank; local list positions cannot compare distinct sources unless a common normative ordering is established. Select no concrete grant ranking, new priority value or persistent field.
@@ -43,4 +45,4 @@ Synthetic comparator fixture only: one event and deadline; executor A precedes B
 
 [IS-DEC-033](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-033_PHASE_1_CATEGORY_PRECEDENCE_APPROVED.md) · [IS-DEC-034](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-034_ACTIVATION_CHECK_EVIDENCE_APPROVED.md) · [IS-DEC-035](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-035_PRODUCER_BINDINGS_APPROVED.md) · [IS-DEC-039](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-039_CLASS_SKILL_CHECKS_APPROVED.md) · [IS-DEC-041](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-041_STANDARD_ACTIVATION_CREATION_ORDER_APPROVED.md) · [IS-DEC-042](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-042_MIXED_OPERATION_CREATION_ORDER_APPROVED.md). See [transversal review](AUDIT_CLF-016_IS-AUD-020_TRANSVERSAL_CLOSURE_REVIEW.md) and [GENESIS matrix §8.12](AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#812-standard-class-skill-checks).
 
-IS-DEC-049 remains the latest approved decision. IS-DEC-050 A–F awaits explicit owner arbitration. IS-AUD-019 open, IS-AUD-020 partially resolved, CLF-016 pending_validation. Implementation not_started; engine tests not_executed. No new acceptance scenario ratified.
+IS-DEC-050 is the latest approved decision; owner approval and publication authorization recorded in the decision. IS-AUD-019 open, IS-AUD-020 partially resolved, CLF-016 pending_validation. Implementation not_started; engine tests not_executed. No new acceptance scenario ratified.
