@@ -68,3 +68,7 @@ The owner approved IS-DEC-051 A–G. PAL_SKILL now has a scoped logical contract
 ## Concrete PAL_SKILL traceability — 28 December 2026
 
 The [candidate inventory](AUDIT_CLF-016_IS-AUD-020_PAL_SKILL_TRACEABILITY.md) found partial trigger and effect descriptions but no complete pinned producer or demonstrated collision. Cactus Bébé is the first trace to pursue. Pieuvre de Pirate requires source-event clarification. IS-DEC-051 remains unchanged and IS-AUD-020 remains partially resolved.
+
+## Cactus Bébé qualification — 28 December 2026
+
+[The Cactus review](AUDIT_CLF-016_IS-AUD-020_CACTUS_BABY_REVIEW.md) distinguishes the T040 family rule from the incomplete variant profile. Counting commitments or first eligible hits can select different parents. Neither the counting event nor an independent Scheduler body is established. No owner decision added.

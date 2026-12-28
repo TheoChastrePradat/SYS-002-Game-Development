@@ -92,10 +92,11 @@ This directory contains **working drafts and audit records** for the Recoverable
 | [IS-DEC-050](decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-050_CLASS_GRANT_CREATION_ORDER_APPROVED.md) · IS-AUD-020 | Approved on 28 December 2026. IS-DEC-050 establishes a scoped pinned relative creation priority for residual same-event same-executor standard class-grant ties, preserving original membership, execution dependencies and exact recovery. No new grant or concrete ranking. |
 | [IS-AUD-020 PAL_SKILL review](specifications/AUDIT_CLF-016_IS-AUD-020_PAL_SKILL_REVIEW.md) | IS-DEC-051 A–G approved on 28 December 2026. PAL skill producer identity, trigger evidence, route/cardinality, SCHED-006 simultaneity, mixed ordering, lifecycle and exact recovery integrated within scope. Concrete skill priorities, producer mappings and IS-AUD-019 adapters remain open. |
 | [IS-AUD-020 concrete PAL_SKILL traceability](specifications/AUDIT_CLF-016_IS-AUD-020_PAL_SKILL_TRACEABILITY.md) | [IS-DEC-051](decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-051_PAL_SKILL_PRODUCER_ADMISSION_SCHEDULING_RECOVERY_APPROVED.md) applied. Candidate effects identified. No complete pinned producer or actual collision established. |
+| [IS-AUD-020 Cactus Bébé](specifications/AUDIT_CLF-016_IS-AUD-020_CACTUS_BABY_REVIEW.md) | T040 confirms the three-normal-attack threshold. Source, counting event and output route await evidence or owner choice. |
 | CombatResult | pending_audit |
 | CLF-016 overall | pending_validation |
 
-[PASSATION_SYS-002_2026-12-28_CLF016_PAL_SKILL_TRACEABILITY.md](PASSATION_SYS-002_2026-12-28_CLF016_PAL_SKILL_TRACEABILITY.md) is the latest continuation point. Historical passations remain available for provenance.
+[PASSATION_SYS-002_2026-12-28_CLF016_CACTUS_BABY_REVIEW.md](PASSATION_SYS-002_2026-12-28_CLF016_CACTUS_BABY_REVIEW.md) is the latest continuation point. Historical passations remain available for provenance.
 
 **Owner instruction · 19 December 2026.** Before each task, state the recommended M0–M3 tier, model and reasoning effort under the [Mush model protocol](https://github.com/TheoChastrePradat/SYS-002-Game-Development/blob/78bed437f2bdc93d15964b318388b3a8b1fa5916/docs/working/MODEL_SELECTION_PROTOCOL_DRAFT.md). Distinguish the recommendation from the reported active setting. Obtain prior explicit owner authorization for Astra Très élevé or Maximum.
 
