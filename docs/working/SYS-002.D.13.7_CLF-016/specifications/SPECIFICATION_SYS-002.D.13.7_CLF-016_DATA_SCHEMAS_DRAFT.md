@@ -1,7 +1,7 @@
 # SYS-002.D.13.7 — CLF-016
 ## Spécification des schémas de données — Recoverable Execution
 
-**Version du document :** draft 1.30\
+**Version du document :** draft 1.31\
 **Date :** 28 décembre 2026\
 **Statut :** `draft_under_review`  
 **Structure contractuelle R01–R07 :** `approved`  
@@ -874,3 +874,7 @@ Ce brouillon ne décide pas :
 The logical payload/recovery contract must be able to verify, from original pinned source evidence, the deployed Pal actor, immutable owner, Pal instance and definition, profile version, effective skill occurrence, trigger kind and occurrence identity, timer anchor or threshold progress/consumption or owner-event identity, cooldown state, producer route, original emissions, applicable generation, target policy, root lineage, selected request, outcome, ordinary commitment and continuation. This is a logical evidence requirement, not authorization to add physical fields before IS-AUD-019 adapter review.
 
 Do not infer fields or values for timer cadence, threshold, reset/carry, skill priority, exemption, new Scheduler rank or key. A verified retry reuses established identities and outcomes. Incomplete evidence blocks verified recovery under the existing fallback.
+
+## CACTUS_BABY — [IS-DEC-052](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-052_CACTUS_BABY_BONUS_COUNTING_AND_RESOLUTION_APPROVED.md)
+
+Distinguer le combat, l’instance déployée, son propriétaire, la configuration versionnée, l’attaque normale parente et sa première touche réussie éligible. Relier cette touche à l’impact et, au troisième crédit, à la composante dépendante. Conserver la progression, les parents déjà crédités encore pertinents, la consommation de trois unités au déclenchement et le résultat acquis. Un compteur à zéro ne prouve pas qu’un projectile ultérieur peut compter. Aucun champ physique ajouté. Voir la [traçabilité](AUDIT_CLF-016_IS-AUD-020_CACTUS_BABY_REVIEW.md#6-technical-trace).

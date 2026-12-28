@@ -2,13 +2,13 @@
 ## Proposal — Immutable InputSet Schema and Mode-Specific Initialization Contract
 
 **Proposal ID:** CLF-016-IS-PROP-001  
-**Version:** 0.58\
+**Version:** 0.59\
 **Date:** 28 December 2026\
 **Status:** proposed_for_owner_review  
-**Approval:** partial — CLF-016-IS-DEC-001 through IS-DEC-051 approved within their explicit scopes. Other contract decisions remain pending.\
+**Approval:** partial — CLF-016-IS-DEC-001 through IS-DEC-052 approved within their explicit scopes. Other contract decisions remain pending.\
 **Implementation:** not_started  
 **Tests:** not_executed  
-**Dependencies** include CLF-016 InputSet audit 0.58, CP-AUD-002, CP-AUD-005, SCHED-018 and FB-DEC-07.
+**Dependencies** include CLF-016 InputSet audit 0.59, CP-AUD-002, CP-AUD-005, SCHED-018 and FB-DEC-07.
 
 > This is a proposed logical data contract. It does not amend the canonical GDD v1.3.0, ratify CLF-016 globally, approve MOD-FB-005 or authorize implementation. All invariants and acceptance scenarios below remain proposals except the subsets explicitly approved in CLF-016-IS-DEC-001 through IS-DEC-051.
 
@@ -897,7 +897,7 @@ The following items remain for explicit owner review:
 5. The lifecycle/recording behavior for invalid inputs before RUNNING.
 6. The complete canonicalization specification and global integrity contract; the logical hash boundaries approved in IS-DEC-002 do not select a cryptographic algorithm.
 7. The exact initial command cursor rule if a command can be accepted before GENESIS.
-8. IS-DEC-036 is approved for standard equipped-skill check cardinality. IS-DEC-040 resolves the scoped same-event equipped-slot creation order. IS-DEC-041 settles same-event relative creation order for the four standard categories across executors. IS-DEC-042 settles scoped mixed creation order and shared identity interleaving. IS-DEC-043 establishes the scoped evidence requirements for within-kind creation order. IS-DEC-044 establishes scoped same-event effect expiration creation order by recipient rank and pinned source emissions. IS-DEC-045 establishes scoped same-event cooldown readiness creation order by holder rank, original slots for entirely standard individual equipped cohorts, and pinned emission order otherwise. IS-DEC-046 establishes scoped same-event resource regeneration creation order by stable holder rank and pinned emission order within one holder, independent of later gain. IS-DEC-047 establishes scoped same-event independent impact creation order by action priority, actual root sequence and executor rank, then pinned emission order for residual ties. IS-DEC-048 establishes scoped same-event periodic tick creation order by action priority, actual root with proven absence handling and source actor rank, then pinned emission order for residual ties. IS-DEC-049 establishes scoped same-event lifecycle check creation order by action priority, applicable root and subject ranks with proven absence handling, then pinned emission order, preserving actual execution dependencies. IS-DEC-050 establishes a scoped pinned relative creation priority for residual same-event same-executor standard class-grant ties, preserving original membership, execution dependencies and exact recovery. Concrete unresolved emissions, other producer orders, unresolved or special-case interleaving, special producer rules and physical bindings remain open. IS-DEC-037 and IS-DEC-038 are approved for standard Pal and character basic attack scheduling respectively; other producer policies and physical adapters remain open. IS-DEC-039 is approved for standard class skill check cardinality and binding. IS-DEC-035 through IS-DEC-050 are aligned as logical constraints in data schemas 1.29 and Recoverable Execution 0.31. SCHED-006 recovery evidence is approved. The initial values, phase count and logical phase 1 continuation are settled within their scopes.
+8. IS-DEC-036 is approved for standard equipped-skill check cardinality. IS-DEC-040 resolves the scoped same-event equipped-slot creation order. IS-DEC-041 settles same-event relative creation order for the four standard categories across executors. IS-DEC-042 settles scoped mixed creation order and shared identity interleaving. IS-DEC-043 establishes the scoped evidence requirements for within-kind creation order. IS-DEC-044 establishes scoped same-event effect expiration creation order by recipient rank and pinned source emissions. IS-DEC-045 establishes scoped same-event cooldown readiness creation order by holder rank, original slots for entirely standard individual equipped cohorts, and pinned emission order otherwise. IS-DEC-046 establishes scoped same-event resource regeneration creation order by stable holder rank and pinned emission order within one holder, independent of later gain. IS-DEC-047 establishes scoped same-event independent impact creation order by action priority, actual root sequence and executor rank, then pinned emission order for residual ties. IS-DEC-048 establishes scoped same-event periodic tick creation order by action priority, actual root with proven absence handling and source actor rank, then pinned emission order for residual ties. IS-DEC-049 establishes scoped same-event lifecycle check creation order by action priority, applicable root and subject ranks with proven absence handling, then pinned emission order, preserving actual execution dependencies. IS-DEC-050 establishes a scoped pinned relative creation priority for residual same-event same-executor standard class-grant ties, preserving original membership, execution dependencies and exact recovery. Concrete unresolved emissions, other producer orders, unresolved or special-case interleaving, special producer rules and physical bindings remain open. IS-DEC-037 and IS-DEC-038 are approved for standard Pal and character basic attack scheduling respectively; other producer policies and physical adapters remain open. IS-DEC-039 is approved for standard class skill check cardinality and binding. IS-DEC-035 through IS-DEC-052 are aligned as logical constraints in data schemas 1.31 and Recoverable Execution 0.33. SCHED-006 recovery evidence is approved. The initial values, phase count and logical phase 1 continuation are settled within their scopes.
 9. The exact command-stream header and per-command payload envelope, including how their schema and canonicalization versions are published and retained.
 10. Physical payload representation, command-stream storage and operational retention calibration; the logical no-dangling-reference guarantee is approved by IS-DEC-008, but its durations, tiers, replication and availability SLAs remain open.
 
@@ -995,7 +995,7 @@ Each approval is limited to its decision record. The complete InputSet schema, M
 - `decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-005_RNG_DECISION_KEY_IDENTITY_APPROVED.md`
 
 **Proposal status:** proposed_for_owner_review (partial owner approval)  
-**Approval:** partial — CLF-016-IS-DEC-001 through IS-DEC-035 approved within their explicit scopes. Other contract decisions remain pending.\
+**Approval:** partial — CLF-016-IS-DEC-001 through IS-DEC-052 approved within their explicit scopes. Other contract decisions remain pending.\
 **Implementation:** not_started  
 **Tests:** not_executed  
 **Canonical GDD v1.3.0:** unchanged
@@ -1011,3 +1011,7 @@ The approved scope requires: (A) complete Pal/owner/instance/definition/profile 
 No concrete skill priority, new skill, quota exemption, timing value, Scheduler rank/key change, physical field, transaction boundary or global CLF-016 ratification is approved. IS-AUD-019 adapters and concrete producer policies remain open.
 
 The proposal does not supply concrete per-skill priority values or physical bindings. Producer-specific configuration and IS-AUD-019 adapters remain prerequisites for executable, recoverable mappings.
+
+## CACTUS_BABY — [IS-DEC-052](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-052_CACTUS_BABY_BONUS_COUNTING_AND_RESOLUTION_APPROVED.md)
+
+Only the deployed instance's own normal attacks contribute, once per parent on the first eligible successful hit. Fully evaded parents and combo children add nothing. The third credit consumes three at the trigger and attaches dependent damage to that impact. Preserve the resolved outcome without replay. No separate activation or Scheduler body. The [technical trace](AUDIT_CLF-016_IS-AUD-020_CACTUS_BABY_REVIEW.md#6-technical-trace) identifies outstanding eligibility, profile, damage and adapter evidence.

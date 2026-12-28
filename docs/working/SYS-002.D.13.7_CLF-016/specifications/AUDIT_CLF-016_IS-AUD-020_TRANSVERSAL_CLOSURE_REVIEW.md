@@ -4,7 +4,7 @@
 
 ## Disposition
 
-Keep **IS-AUD-020 partially resolved**. All seven independent kinds have scoped creation rules. The rules identify when to stop an ambiguous allocation. They do not prove that every supported producer supplies a unique original order or that a durable cut can recover all required evidence. IS-AUD-019 remains open for field adapters. IS-DEC-051 is now the latest approved decision.
+Keep **IS-AUD-020 partially resolved**. All seven independent kinds have scoped creation rules. The rules identify when to stop an ambiguous allocation. They do not prove that every supported producer supplies a unique original order or that a durable cut can recover all required evidence. IS-AUD-019 remains open for field adapters. IS-DEC-052 is now the latest approved decision.
 
 The [audit §4.20](https://github.com/TheoChastrePradat/SYS-002-Game-Development/blob/ec76e92374a8982b1ba08240e73c119daea7ffa1/docs/working/SYS-002.D.13.7_CLF-016/specifications/AUDIT_CLF-016_INPUTSET_AND_MODE_INITIALIZATION_DRAFT.md#L373-L378) requires independent verification of order and initial phase evidence. The review compares [matrix §§7–8](https://github.com/TheoChastrePradat/SYS-002-Game-Development/blob/ec76e92374a8982b1ba08240e73c119daea7ffa1/docs/working/SYS-002.D.13.7_CLF-016/specifications/AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#L200-L1054), proposal §§7.2.33–41, [schemas](https://github.com/TheoChastrePradat/SYS-002-Game-Development/blob/ec76e92374a8982b1ba08240e73c119daea7ffa1/docs/working/SYS-002.D.13.7_CLF-016/specifications/SPECIFICATION_SYS-002.D.13.7_CLF-016_DATA_SCHEMAS_DRAFT.md#L208-L249) and [recoverable execution](https://github.com/TheoChastrePradat/SYS-002-Game-Development/blob/ec76e92374a8982b1ba08240e73c119daea7ffa1/docs/working/SYS-002.D.13.7_CLF-016/specifications/SPECIFICATION_SYS-002.D.13.7_CLF-016_RECOVERABLE_EXECUTION_DRAFT.md#L256-L274) with the decisions below. The two French drafts carry the same scoped creation rules. Their presence does not establish a physical representation.
 
@@ -55,7 +55,7 @@ Under [IS-DEC-027](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-027_CAUSA
 - [Phase continuation](https://github.com/TheoChastrePradat/SYS-002-Game-Development/blob/ec76e92374a8982b1ba08240e73c119daea7ffa1/docs/working/SYS-002.D.13.7_CLF-016/specifications/AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#L647-L699) preserves the completed prefix, selections, no-selection outcomes, prior commitments and pending requests. Resume 1C without reopening 1B. A lost acknowledgement after a successful ordinary commitment cannot free the same actor's allowance at that instant. Never reconstruct the original cohort from survivors. Apply the existing recovery fallback when a cut cannot be verified.
 - [IS-AUD-019 dependencies](https://github.com/TheoChastrePradat/SYS-002-Game-Development/blob/ec76e92374a8982b1ba08240e73c119daea7ffa1/docs/working/SYS-002.D.13.7_CLF-016/specifications/AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#L79-L125) include character attack progress, action accounting, resource commit evidence and cooldown/resource adapters. [System-origin evidence](https://github.com/TheoChastrePradat/SYS-002-Game-Development/blob/ec76e92374a8982b1ba08240e73c119daea7ffa1/docs/working/SYS-002.D.13.7_CLF-016/specifications/AUDIT_CLF-016_INPUTSET_GENESIS_MAPPING_DRAFT.md#L166-L198) cannot be inferred from two absent origin IDs. A proven logical rule can stand while its storage binding remains open. Missing evidence for a particular schedule still prevents verified recovery.
 
-## Recommended continuation
+## Initial continuation plan before IS-DEC-050–052
 
 Start with the same-event class-grant tie under IS-DEC-039/041. Inventory supported grant sources and distinguish a unique existing order, an explicitly exclusive case and an actual unresolved tie. If a new rule is needed, submit it for owner arbitration. Then review special producer paths including PAL_SKILL, cross-producer emissions and partial mixed precedence. Trace each supported case to its durable source or a reproducible derivation, with IS-AUD-019 dependencies identified separately. Reassess closure against those results.
 
@@ -67,11 +67,11 @@ The owner approved IS-DEC-051 A–G. PAL_SKILL now has a scoped logical contract
 
 ## Concrete PAL_SKILL traceability — 28 December 2026
 
-The [candidate inventory](AUDIT_CLF-016_IS-AUD-020_PAL_SKILL_TRACEABILITY.md) found partial trigger and effect descriptions but no complete pinned producer or demonstrated collision. Cactus Bébé is the first trace to pursue. Pieuvre de Pirate requires source-event clarification. IS-DEC-051 remains unchanged and IS-AUD-020 remains partially resolved.
+The [candidate inventory](AUDIT_CLF-016_IS-AUD-020_PAL_SKILL_TRACEABILITY.md) found no complete pinned producer or demonstrated collision. Pieuvre de Pirate requires separate source-event clarification.
 
 ## Cactus Bébé qualification — 28 December 2026
 
-[The Cactus review](AUDIT_CLF-016_IS-AUD-020_CACTUS_BABY_REVIEW.md) distinguishes the T040 family rule from the incomplete variant profile. Counting commitments or first eligible hits can select different parents. Neither the counting event nor an independent Scheduler body is established. No owner decision added.
+The [technical trace](AUDIT_CLF-016_IS-AUD-020_CACTUS_BABY_REVIEW.md#6-technical-trace) shows why counting commitments and counting first eligible hits can select different parents. IS-DEC-052 selects the latter. No extra scheduling rank is needed.
 
 
 ## Cactus Bébé owner decision — IS-DEC-052 approved — 28 December 2026
@@ -79,3 +79,5 @@ The [candidate inventory](AUDIT_CLF-016_IS-AUD-020_PAL_SKILL_TRACEABILITY.md) fo
 The owner validated and authorized dispositions A–E. [IS-DEC-052](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-052_CACTUS_BABY_BONUS_COUNTING_AND_RESOLUTION_APPROVED.md) fixes the functional interpretation for CACTUS_BABY: instance-local normal-attack counting; one credit on the first eligible successful hit; no credit for a fully evaded attack; at most one credit per multi-projectile parent; no extra credit for combo children; bonus damage attached as a dependent component to the third qualifying impact; exactly-once consumption and recoverable outcome. No independent Scheduler body is introduced.
 
 This owner decision closes the prior arbitration gap for these five functional points. It does not establish a concrete versioned ability profile or physical persistence adapter. Bonus magnitude/type/formula, detailed hit eligibility, target selection, stacking/reapplication and lifecycle across despawn/redeployment remain open. Other Cactus variants and Pieuvre de Pirate are out of scope. IS-AUD-020 remains partially resolved; IS-AUD-019 remains open. Implementation remains not_started; engine tests remain not_executed.
+
+**Current continuation.** Resolve eligibility for confirmed hits with zero effective HP loss. Verify the pinned profile, event-to-impact binding and recovery adapter. Cross-producer emissions and residual mixed orders remain under review.

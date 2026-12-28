@@ -16,7 +16,7 @@ Sources distinguish [D.9 trigger observations](https://github.com/TheoChastrePra
 
 | Candidate | Evidence | First unresolved distinction |
 |---|---|---|
-| Cactus Bébé | Example variant `CACTUS_BABY`, lineage `PERIODIC_NORMAL_ATTACK_DAMAGE`, trigger `EVERY_N_NORMAL_ATTACKS`, threshold 3. Damage type, value and stacking unresolved. | Identify whose normal attacks qualify and at which boundary. Distinguish extra damage in the existing impact from an extra attack or a separate activation. No timer follows from the lineage name. |
+| Cactus Bébé | [IS-DEC-052](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-052_CACTUS_BABY_BONUS_COUNTING_AND_RESOLUTION_APPROVED.md) confirms one credit per deployed instance's normal parent at its first eligible successful hit. | Third credit consumes three and adds one dependent component to that impact. Zero extra Scheduler bodies. See the [technical trace](AUDIT_CLF-016_IS-AUD-020_CACTUS_BABY_REVIEW.md#6-technical-trace) for missing binding, eligibility details and damage policies. |
 | Cactus Dynamique / Cactus de Bête | Three normals in family description. Only Dynamique also appears beside Bébé in the catalogue table. | Neither inherits the example binding. Verify each variant and its output separately. |
 | Pieuvre de Pirate | [Deployment bonus](https://github.com/TheoChastrePradat/SYS-002-Game-Development/blob/8976fcfc4dbed85f0562e7a5e4a5e3e0468c4e4f/docs/GDD/SYS-002_REFERENTIEL_V1.3.0/chapitres/09_acolytes_modele_et_combat.md#L355-L364) of +60% combo damage. D.9 cites normal attacks with variable threshold. D.10 describes an extra attack every three combos. | Establish whether the descriptions concern the same ability and version. Identify the event source and counter. Never combine both streams or infer a second ability. |
 | Chaton, Chat Noir, Chat Magicien | D.9 names Chaton as a threshold example. D.10 mentions control, counter damage and possible explosions across cats. | Resolve the variant, actual effect and trigger. No common threshold or explosion is established. |
@@ -42,6 +42,6 @@ At GENESIS verify opening assignments without pre-executing work. At recovery di
 
 ## Next evidence
 
-Start with Cactus Bébé because it has the most precise registry example. Obtain the versioned variant-to-ability binding, eligible source and counting boundary, full effect and route, then reconstruct one original occurrence with any competing work and its recovery cut. Resolve the Pieuvre event discrepancy separately. Until such evidence exists, keep concrete mappings and residual order open. No new owner decision proposed.
+The [technical trace](AUDIT_CLF-016_IS-AUD-020_CACTUS_BABY_REVIEW.md#6-technical-trace) distinguishes confirmed hits from HP loss. Resolve the residual eligibility predicate, obtain the pinned ability and verify an original occurrence against its impact and durable continuation. Investigate Pieuvre separately. Other producer orders remain open.
 
 IS-AUD-020 partially resolved · IS-AUD-019 open · CLF-016 pending_validation · implementation not_started · engine tests not_executed.

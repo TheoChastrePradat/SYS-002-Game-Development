@@ -1,7 +1,7 @@
 # SYS-002.D.13.7 — CLF-016
 ## Recoverable Execution, cohérence transactionnelle et abandon technique
 
-**Version du document :** draft 0.32\
+**Version du document :** draft 0.33\
 **Date :** 28 décembre 2026\
 **Référentiel de travail :** SYS-002 GDD v1.3.0 + décisions complémentaires de staging  
 **Statut :** `draft_under_review` · structure R01–R07 approuvée  
@@ -849,3 +849,7 @@ Aucune ratification globale de `CLF-001` à `CLF-020` n'est effectuée par ce br
 ## IS-DEC-051 — PAL_SKILL recovery integration
 
 Recovery preserves the complete original PAL_SKILL producer cohort and its pinned profile bindings, trigger occurrence and progress, consumed threshold events, timer anchor, cooldown state, owner event, original emissions, route/cardinality, generation, causal/root lineage, target policy, selections, outcomes, ordinary commitment evidence and exact phase/causal continuation. Restore the original order and completed prefix; do not recount, replay, rerank survivors, reopen phase 1, allocate duplicate identities, charge twice or replay an owner event. Strict GENESIS contains no pre-executed PAL_SKILL work or immediate queue entries. A retry reuses the established result. If the required producer or adapter evidence cannot be verified, apply the existing recovery fallback; do not invent a default mapping or exemption.
+
+## CACTUS_BABY — [IS-DEC-052](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-052_CACTUS_BABY_BONUS_COUNTING_AND_RESOLUTION_APPROVED.md)
+
+À la reprise, seul le premier succès éligible de chaque attaque normale de cette instance donne un crédit. Ni une attaque entièrement esquivée, ni les enfants combo, ni les projectiles suivants du parent crédité ne font progresser le compteur. Le troisième crédit déclenche la consommation de trois unités et la composante dépendante du même impact. Respecter l’atomicité existante et réutiliser le résultat acquis, sans rejouer les dégâts ni créer d’opération Scheduler. Si la preuve manque, appliquer le traitement de repli existant. Voir la [traçabilité](AUDIT_CLF-016_IS-AUD-020_CACTUS_BABY_REVIEW.md#6-technical-trace).
