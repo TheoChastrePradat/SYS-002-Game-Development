@@ -999,3 +999,15 @@ Each approval is limited to its decision record. The complete InputSet schema, M
 **Implementation:** not_started  
 **Tests:** not_executed  
 **Canonical GDD v1.3.0:** unchanged
+
+## Approved PAL_SKILL producer contract — IS-DEC-051
+
+## Approved owner decision — IS-DEC-051 (28 December 2026)
+
+The owner approved dispositions A–G. The decision record is [IS-DEC-051](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-051_PAL_SKILL_PRODUCER_ADMISSION_SCHEDULING_RECOVERY_APPROVED.md).
+
+The approved scope requires: (A) complete Pal/owner/instance/definition/profile identity and immutable producer bindings; (B) verifiable original timer, threshold or owner-event trigger evidence without invented defaults; (C) explicit route and operation-body cardinality; (D) preservation of D.9.6 simultaneity subject to SCHED-006 per-executor ordinary commitment limits; (E) explicit mixed-order and allocation evidence without a default fifth rank; (F) preservation of source, lineage, target, snapshots, generations, RNG, atomicity and lifecycle boundaries; and (G) exact recovery of trigger progress, consumed events, cooldowns, emissions, assignments, selections, outcomes, commitments and continuation.
+
+No concrete skill priority, new skill, quota exemption, timing value, Scheduler rank/key change, physical field, transaction boundary or global CLF-016 ratification is approved. IS-AUD-019 adapters and concrete producer policies remain open.
+
+The proposal does not supply concrete per-skill priority values or physical bindings. Producer-specific configuration and IS-AUD-019 adapters remain prerequisites for executable, recoverable mappings.

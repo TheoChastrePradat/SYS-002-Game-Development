@@ -1,7 +1,7 @@
 # SYS-002.D.13.7 — CLF-016
 ## Spécification des schémas de données — Recoverable Execution
 
-**Version du document :** draft 1.29\
+**Version du document :** draft 1.30\
 **Date :** 28 décembre 2026\
 **Statut :** `draft_under_review`  
 **Structure contractuelle R01–R07 :** `approved`  
@@ -868,3 +868,9 @@ Ce brouillon ne décide pas :
 | Implémentation | `not_started` |
 | Tests | `not_executed` |
 | Publication GitHub | Branche de travail dédiée ; `main` et v1.3.0 inchangées |
+
+## IS-DEC-051 — PAL_SKILL logical evidence requirements
+
+The logical payload/recovery contract must be able to verify, from original pinned source evidence, the deployed Pal actor, immutable owner, Pal instance and definition, profile version, effective skill occurrence, trigger kind and occurrence identity, timer anchor or threshold progress/consumption or owner-event identity, cooldown state, producer route, original emissions, applicable generation, target policy, root lineage, selected request, outcome, ordinary commitment and continuation. This is a logical evidence requirement, not authorization to add physical fields before IS-AUD-019 adapter review.
+
+Do not infer fields or values for timer cadence, threshold, reset/carry, skill priority, exemption, new Scheduler rank or key. A verified retry reuses established identities and outcomes. Incomplete evidence blocks verified recovery under the existing fallback.

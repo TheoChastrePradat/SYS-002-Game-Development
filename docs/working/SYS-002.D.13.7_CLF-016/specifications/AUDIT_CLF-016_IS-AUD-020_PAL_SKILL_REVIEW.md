@@ -1,6 +1,6 @@
 # CLF-016 · IS-AUD-020 · PAL_SKILL producer review
 
-28 December 2026 · Reviewed checkpoint `b2ba4961adaf6d0ec8280e521597957d719964fb` · IS-DEC-051 A–G proposed for owner review
+28 December 2026 · Reviewed checkpoint `b2ba4961adaf6d0ec8280e521597957d719964fb` · IS-DEC-051 A–G approved by the owner on 28 December 2026
 
 ## Finding
 
@@ -44,6 +44,14 @@ These are reasoning cases only. No engine tests or new acceptance scenarios were
 
 ## Disposition
 
-IS-DEC-050 remains the latest approval. IS-DEC-051 requires owner arbitration. IS-AUD-020 remains partially resolved, IS-AUD-019 open, CLF-016 pending_validation. Implementation not_started and engine tests not_executed. Next, trace concrete producer mappings and cross-source order where available. Submit any required new priority or disposition separately.
+IS-DEC-051 is approved by the owner on 28 December 2026 and integrated within its stated scope. IS-AUD-020 remains partially resolved, IS-AUD-019 open, CLF-016 pending_validation. Implementation not_started and engine tests not_executed. Next, trace concrete producer mappings and cross-source order where available. Submit any required new priority or disposition separately.
 
 See [IS-DEC-027](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-027_CAUSAL_ADMISSION_FIFO_APPROVED.md), [IS-DEC-028](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-028_SAME_EVENT_ORDER_APPROVED.md), [IS-DEC-029](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-029_PRODUCER_ORDER_EVIDENCE_APPROVED.md), [IS-DEC-042](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-042_MIXED_OPERATION_CREATION_ORDER_APPROVED.md), [IS-DEC-047](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-047_ACTION_IMPACT_CREATION_ORDER_APPROVED.md), [IS-DEC-048](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-048_EFFECT_TICK_CREATION_ORDER_APPROVED.md) and the [transversal review](AUDIT_CLF-016_IS-AUD-020_TRANSVERSAL_CLOSURE_REVIEW.md).
+
+## Approved owner decision — IS-DEC-051 (28 December 2026)
+
+The owner approved dispositions A–G. The decision record is [IS-DEC-051](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-051_PAL_SKILL_PRODUCER_ADMISSION_SCHEDULING_RECOVERY_APPROVED.md).
+
+The approved scope requires: (A) complete Pal/owner/instance/definition/profile identity and immutable producer bindings; (B) verifiable original timer, threshold or owner-event trigger evidence without invented defaults; (C) explicit route and operation-body cardinality; (D) preservation of D.9.6 simultaneity subject to SCHED-006 per-executor ordinary commitment limits; (E) explicit mixed-order and allocation evidence without a default fifth rank; (F) preservation of source, lineage, target, snapshots, generations, RNG, atomicity and lifecycle boundaries; and (G) exact recovery of trigger progress, consumed events, cooldowns, emissions, assignments, selections, outcomes, commitments and continuation.
+
+No concrete skill priority, new skill, quota exemption, timing value, Scheduler rank/key change, physical field, transaction boundary or global CLF-016 ratification is approved. IS-AUD-019 adapters and concrete producer policies remain open.
