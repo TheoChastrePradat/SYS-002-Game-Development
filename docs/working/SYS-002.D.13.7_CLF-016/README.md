@@ -90,10 +90,11 @@ This directory contains **working drafts and audit records** for the Recoverable
 | [IS-AUD-020 transversal closure review](specifications/AUDIT_CLF-016_IS-AUD-020_TRANSVERSAL_CLOSURE_REVIEW.md) | 28 December 2026. Partially resolved. Seven scoped rules reviewed. Same-event class-grant ties addressed logically by IS-DEC-050; concrete producer evidence, special paths, residual emission and mixed orders, and recovery evidence remain under review. |
 | [IS-AUD-020 class grant creation review](specifications/AUDIT_CLF-016_IS-AUD-020_CLASS_GRANT_CREATION_REVIEW.md) | 28 December 2026. IS-DEC-050 A–F approved on 28 December 2026. Review retained as decision provenance. |
 | [IS-DEC-050](decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-050_CLASS_GRANT_CREATION_ORDER_APPROVED.md) · IS-AUD-020 | Approved on 28 December 2026. IS-DEC-050 establishes a scoped pinned relative creation priority for residual same-event same-executor standard class-grant ties, preserving original membership, execution dependencies and exact recovery. No new grant or concrete ranking. |
+| [IS-AUD-020 PAL_SKILL review](specifications/AUDIT_CLF-016_IS-AUD-020_PAL_SKILL_REVIEW.md) | 28 December 2026. IS-DEC-051 A–G proposed for owner review. IS-DEC-050 remains the latest approved decision. |
 | CombatResult | pending_audit |
 | CLF-016 overall | pending_validation |
 
-[PASSATION_SYS-002_2026-12-28_CLF016_CLASS_GRANT_CREATION_ORDER_APPROVED.md](PASSATION_SYS-002_2026-12-28_CLF016_CLASS_GRANT_CREATION_ORDER_APPROVED.md) is the latest continuation point. Historical passations remain available for provenance.
+[PASSATION_SYS-002_2026-12-28_CLF016_PAL_SKILL_REVIEW.md](PASSATION_SYS-002_2026-12-28_CLF016_PAL_SKILL_REVIEW.md) is the latest continuation point. Historical passations remain available for provenance.
 
 **Owner instruction · 19 December 2026.** Before each task, state the recommended M0–M3 tier, model and reasoning effort under the [Mush model protocol](https://github.com/TheoChastrePradat/SYS-002-Game-Development/blob/78bed437f2bdc93d15964b318388b3a8b1fa5916/docs/working/MODEL_SELECTION_PROTOCOL_DRAFT.md). Distinguish the recommendation from the reported active setting. Obtain prior explicit owner authorization for Astra Très élevé or Maximum.
 
