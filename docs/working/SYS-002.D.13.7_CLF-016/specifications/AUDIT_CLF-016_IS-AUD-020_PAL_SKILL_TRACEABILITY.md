@@ -16,7 +16,7 @@ Sources distinguish [D.9 trigger observations](https://github.com/TheoChastrePra
 
 | Candidate | Evidence | First unresolved distinction |
 |---|---|---|
-| Cactus Bébé | [IS-DEC-052](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-052_CACTUS_BABY_BONUS_COUNTING_AND_RESOLUTION_APPROVED.md) confirms one credit per deployed instance's normal parent at its first eligible successful hit. | Third credit consumes three and adds one dependent component to that impact. Zero extra Scheduler bodies. See the [technical trace](AUDIT_CLF-016_IS-AUD-020_CACTUS_BABY_REVIEW.md#6-technical-trace) for missing binding, eligibility details and damage policies. |
+| Cactus Bébé | [IS-DEC-052](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-052_CACTUS_BABY_BONUS_COUNTING_AND_RESOLUTION_APPROVED.md) confirms one credit per deployed instance's normal parent at its first eligible successful hit. | Third credit consumes three and adds one dependent component to that impact. Zero extra Scheduler bodies. See the [technical trace](AUDIT_CLF-016_IS-AUD-020_CACTUS_BABY_REVIEW.md#6-technical-trace) for missing binding and damage policies. [IS-DEC-053](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-053_CACTUS_BABY_HIT_ELIGIBILITY_APPROVED.md) settles the listed eligibility cases. |
 | Cactus Dynamique / Cactus de Bête | Three normals in family description. Only Dynamique also appears beside Bébé in the catalogue table. | Neither inherits the example binding. Verify each variant and its output separately. |
 | Pieuvre de Pirate | [Deployment bonus](https://github.com/TheoChastrePradat/SYS-002-Game-Development/blob/8976fcfc4dbed85f0562e7a5e4a5e3e0468c4e4f/docs/GDD/SYS-002_REFERENTIEL_V1.3.0/chapitres/09_acolytes_modele_et_combat.md#L355-L364) of +60% combo damage. D.9 cites normal attacks with variable threshold. D.10 describes an extra attack every three combos. | Establish whether the descriptions concern the same ability and version. Identify the event source and counter. Never combine both streams or infer a second ability. |
 | Chaton, Chat Noir, Chat Magicien | D.9 names Chaton as a threshold example. D.10 mentions control, counter damage and possible explosions across cats. | Resolve the variant, actual effect and trigger. No common threshold or explosion is established. |
@@ -42,6 +42,6 @@ At GENESIS verify opening assignments without pre-executing work. At recovery di
 
 ## Next evidence
 
-The [technical trace](AUDIT_CLF-016_IS-AUD-020_CACTUS_BABY_REVIEW.md#6-technical-trace) distinguishes confirmed hits from HP loss. Resolve the residual eligibility predicate, obtain the pinned ability and verify an original occurrence against its impact and durable continuation. Investigate Pieuvre separately. Other producer orders remain open.
+The [technical trace](AUDIT_CLF-016_IS-AUD-020_CACTUS_BABY_REVIEW.md#6-technical-trace) distinguishes confirmed hits from HP loss. Apply the approved IS-DEC-053 eligibility cases, obtain the pinned ability and verify an original occurrence against its impact and durable continuation. Investigate Pieuvre separately. Other producer orders remain open.
 
 IS-AUD-020 partially resolved · IS-AUD-019 open · CLF-016 pending_validation · implementation not_started · engine tests not_executed.

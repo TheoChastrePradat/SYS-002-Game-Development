@@ -1,8 +1,8 @@
 # SYS-002.D.13.7 — CLF-016
 ## Spécification des schémas de données — Recoverable Execution
 
-**Version du document :** draft 1.31\
-**Date :** 28 décembre 2026\
+**Version du document :** draft 1.32\
+**Date :** 29 décembre 2026\
 **Statut :** `draft_under_review`  
 **Structure contractuelle R01–R07 :** `approved`  
 **Schéma `CombatCheckpoint` :** `pending_coherence_review`  
@@ -878,3 +878,7 @@ Do not infer fields or values for timer cadence, threshold, reset/carry, skill p
 ## CACTUS_BABY — [IS-DEC-052](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-052_CACTUS_BABY_BONUS_COUNTING_AND_RESOLUTION_APPROVED.md)
 
 Distinguer le combat, l’instance déployée, son propriétaire, la configuration versionnée, l’attaque normale parente et sa première touche réussie éligible. Relier cette touche à l’impact et, au troisième crédit, à la composante dépendante. Conserver la progression, les parents déjà crédités encore pertinents, la consommation de trois unités au déclenchement et le résultat acquis. Un compteur à zéro ne prouve pas qu’un projectile ultérieur peut compter. Aucun champ physique ajouté. Voir la [traçabilité](AUDIT_CLF-016_IS-AUD-020_CACTUS_BABY_REVIEW.md#6-technical-trace).
+
+## CACTUS_BABY — éligibilité de la touche — [IS-DEC-053](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-053_CACTUS_BABY_HIT_ELIGIBILITY_APPROVED.md)
+
+Une touche confirmée autrement éligible compte malgré absorption intégrale par bouclier, immunité ordinaire aux dégâts ou perte effective de PV nulle. L’esquive, la cible invalide et l’impact bloqué par invulnérabilité absolue ne comptent pas. Les protections restent applicables à la composante dépendante. Conserver la preuve de la touche et de son éligibilité, sa liaison à l’impact et au parent et l’issue acquise conformément à IS-DEC-052. Une perte de PV nulle ne suffit pas à dériver ces faits. Aucun champ physique ajouté ; IS-AUD-019 reste ouvert.

@@ -2,7 +2,7 @@
 
 28 December 2026 · Reviewed parent `b5bc77cab2505f50482974e878b3e71679de3cb5` · Documentary review only
 
-[IS-DEC-052](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-052_CACTUS_BABY_BONUS_COUNTING_AND_RESOLUTION_APPROVED.md) settles the source, counting event, cardinality, dependent output and recovery. Sections 1–2 preserve the evidence before arbitration. Section 6 traces the approved rule at `13f14329cf0a774ad6c03193356564592645cef0`. No complete profile or recorded occurrence was identified.
+[IS-DEC-052](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-052_CACTUS_BABY_BONUS_COUNTING_AND_RESOLUTION_APPROVED.md) settles the source, counting event, cardinality, dependent output and recovery. Sections 1–2 preserve the evidence before arbitration. Section 6 traces the approved rule at `13f14329cf0a774ad6c03193356564592645cef0`. [IS-DEC-053](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-053_CACTUS_BABY_HIT_ELIGIBILITY_APPROVED.md) settles the stated confirmed-hit eligibility cases (29 December 2026). No complete profile or recorded occurrence was identified.
 
 ## 1. Evidence and limits
 
@@ -59,7 +59,7 @@ The owner explicitly validated and authorized the proposed dispositions A–E on
 
 The complete approved record is [IS-DEC-052](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-052_CACTUS_BABY_BONUS_COUNTING_AND_RESOLUTION_APPROVED.md).
 
-**Still open:** bonus magnitude and damage formula/type; eligibility details (including immunity, shields and zero effective HP damage); target selection; stacking/reapplication; concrete versioned profile and physical recovery adapters. No independent PAL_SKILL, EFFECT_TICK or timer is created by this decision. Other Cactus variants and Pieuvre de Pirate are excluded.
+**Still open:** bonus magnitude and damage formula/type; target selection; stacking/reapplication; concrete versioned profile and physical recovery adapters. No independent PAL_SKILL, EFFECT_TICK or timer is created by this decision. Other Cactus variants and Pieuvre de Pirate are excluded.
 
 [Prior inventory](AUDIT_CLF-016_IS-AUD-020_PAL_SKILL_TRACEABILITY.md) · IS-AUD-020 partially resolved · CLF-016 pending_validation · implementation not_started · engine tests not_executed.
 
@@ -76,16 +76,16 @@ The complete approved record is [IS-DEC-052](../decisions/DECISION_SYS-002.D.13.
 
 ### Eligibility boundary
 
-The [hit table](https://github.com/TheoChastrePradat/SYS-002-Game-Development/blob/13f14329cf0a774ad6c03193356564592645cef0/docs/GDD/SYS-002_REFERENTIEL_V1.3.0/annexes/SPECIFICATIONS_DETAILLEES_D13.1_A_D13.6.md#L2731-L2745) and [DMG contracts](https://github.com/TheoChastrePradat/SYS-002-Game-Development/blob/13f14329cf0a774ad6c03193356564592645cef0/docs/GDD/SYS-002_REFERENTIEL_V1.3.0/chapitres/13_shared_combat_engine_contrats_transversaux.md#L101-L122) separate hit confirmation from effective damage. The right column distinguishes necessary conditions from a proposed profile choice.
+The [hit table](https://github.com/TheoChastrePradat/SYS-002-Game-Development/blob/13f14329cf0a774ad6c03193356564592645cef0/docs/GDD/SYS-002_REFERENTIEL_V1.3.0/annexes/SPECIFICATIONS_DETAILLEES_D13.1_A_D13.6.md#L2731-L2745) and [DMG contracts](https://github.com/TheoChastrePradat/SYS-002-Game-Development/blob/13f14329cf0a774ad6c03193356564592645cef0/docs/GDD/SYS-002_REFERENTIEL_V1.3.0/chapitres/13_shared_combat_engine_contrats_transversaux.md#L101-L122) separate hit confirmation from effective damage. The right column records the approved eligibility under IS-DEC-053, limited to CACTUS_BABY.
 
 | Observation | Consequence for CACTUS_BABY |
 |---|---|
 | Evaded or invalidated impact | No confirmed hit. A later eligible hit of the same uncredited parent can still qualify. |
 | Absolute invulnerability blocking the hostile impact | No new hostile trigger from that blocked impact. No exception inferred. |
-| Confirmed hit fully absorbed, under ordinary damage immunity or otherwise causing zero HP loss | Confirmation survives. Recommend counting if otherwise eligible, subject to owner approval. This grants no immunity bypass. |
+| Confirmed hit fully absorbed, under ordinary damage immunity or otherwise causing zero HP loss | Confirmation survives. Counts if otherwise eligible under IS-DEC-053 A–C. This grants no immunity bypass. |
 | Already eligible third hit with lethal primary | Preserve the trigger. The dependent component deals zero effective HP damage. No replacement target or retry follows from that zero. |
 
-With two credits, suppose a parent's first confirmed projectile is fully absorbed and its second reaches HP. A confirmation rule selects the first impact. A positive-HP rule selects the second and needs a definition of whose damage qualifies. Including the bonus in its own admission test would be circular. Do not silently choose a predicate.
+With two credits, suppose a parent's first confirmed projectile is fully absorbed and its second reaches HP. IS-DEC-053 selects the first otherwise eligible confirmed impact. The historical positive-HP alternative would select the second and could make the bonus depend on its own result; it is excluded by this decision.
 
 ### Recovery exercise
 
@@ -104,4 +104,12 @@ Synthetic observations in one combat, with distinct deployed instances X and Y. 
 
 A standalone consistency check retained the credited parents, progress and resolved bonus list for each prefix of length 0 through 8. Re-presenting the last observation when present and continuing the suffix matched uninterrupted processing in 9/9 cases. Forgetting parent C after consumption would let projectile 3 advance the next cycle. These prefixes exercise logical idempotence only. They authorize no extra durable cut or storage layout and prove no physical recovery guarantee.
 
-**Disposition.** IS-AUD-020 remains partially resolved. IS-AUD-019 still needs a versioned binding and proof of original hit-to-impact correlation across recovery. Obtain the profile and a recorded occurrence before claiming execution. The remaining eligibility proposal is limited to this variant.
+**Disposition.** IS-AUD-020 remains partially resolved. IS-AUD-019 still needs a versioned binding and proof of original hit-to-impact correlation across recovery. Obtain the profile and a recorded occurrence before claiming execution. IS-DEC-053 closes the listed eligibility cases for this variant alone.
+
+## 7. IS-DEC-053 owner approval — integrated 29 December 2026
+
+[IS-DEC-053](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-053_CACTUS_BABY_HIT_ELIGIBILITY_APPROVED.md) A–E are approved. For CACTUS_BABY, an otherwise eligible confirmed hit counts even if fully absorbed by a shield, under ordinary damage immunity, or with zero effective HP damage. Evaded, invalidated and absolutely invulnerable blocked impacts do not count. No implicit protection bypass. Preserve IS-DEC-052 parent cardinality, same-impact dependent delivery, consumption and recovery. No further owner approval is required for these cases. No damage magnitude, profile, lifecycle or physical adapter is supplied by the decision.
+
+### Documentary consistency check
+
+Seven synthetic cases start at two credits: full shield absorption, ordinary immunity, zero HP loss, positive HP loss, evasion, invalid target and blocked absolute invulnerability. The first four count at the original confirmed hit; the remaining three wait for a later eligible projectile of that same uncredited parent. Restoring the illustrative state, re-presenting the original occurrence and processing a later eligible projectile leaves exactly one bonus at the correct impact in 7/7 cases. This checks only the approved logical predicate and idempotence; not engine execution, damage calibration or physical recovery.

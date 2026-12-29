@@ -1,8 +1,8 @@
 # SYS-002.D.13.7 — CLF-016
 ## Recoverable Execution, cohérence transactionnelle et abandon technique
 
-**Version du document :** draft 0.33\
-**Date :** 28 décembre 2026\
+**Version du document :** draft 0.34\
+**Date :** 29 décembre 2026\
 **Référentiel de travail :** SYS-002 GDD v1.3.0 + décisions complémentaires de staging  
 **Statut :** `draft_under_review` · structure R01–R07 approuvée  
 **Contrat global CLF-016 :** `pending_validation`  
@@ -853,3 +853,7 @@ Recovery preserves the complete original PAL_SKILL producer cohort and its pinne
 ## CACTUS_BABY — [IS-DEC-052](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-052_CACTUS_BABY_BONUS_COUNTING_AND_RESOLUTION_APPROVED.md)
 
 À la reprise, seul le premier succès éligible de chaque attaque normale de cette instance donne un crédit. Ni une attaque entièrement esquivée, ni les enfants combo, ni les projectiles suivants du parent crédité ne font progresser le compteur. Le troisième crédit déclenche la consommation de trois unités et la composante dépendante du même impact. Respecter l’atomicité existante et réutiliser le résultat acquis, sans rejouer les dégâts ni créer d’opération Scheduler. Si la preuve manque, appliquer le traitement de repli existant. Voir la [traçabilité](AUDIT_CLF-016_IS-AUD-020_CACTUS_BABY_REVIEW.md#6-technical-trace).
+
+## CACTUS_BABY — reprise de l’éligibilité de la touche — [IS-DEC-053](../decisions/DECISION_SYS-002.D.13.7_CLF-016_IS-DEC-053_CACTUS_BABY_HIT_ELIGIBILITY_APPROVED.md)
+
+Une touche confirmée autrement éligible compte même en cas d’absorption intégrale, d’immunité ordinaire ou de dégâts effectifs nuls aux PV. Aucun crédit pour une esquive, une cible invalide ou un impact bloqué par invulnérabilité absolue. Aucun contournement implicite des protections. À la reprise, préserver la disposition originale, le parent crédité, l’impact, la consommation et le résultat acquis. Ne pas redéduire l’éligibilité des PV, rejouer un bonus absorbé ou créer une nouvelle opération ou frontière transactionnelle. Le traitement de repli existant s’applique en l’absence de preuve.
