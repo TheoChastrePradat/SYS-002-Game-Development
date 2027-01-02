@@ -42,6 +42,6 @@ At GENESIS verify opening assignments without pre-executing work. At recovery di
 
 ## Next evidence
 
-The [technical trace](AUDIT_CLF-016_IS-AUD-020_CACTUS_BABY_REVIEW.md#6-technical-trace) distinguishes confirmed hits from HP loss. Apply the approved IS-DEC-053 eligibility cases, obtain the pinned ability and verify an original occurrence against its impact and durable continuation. Investigate Pieuvre separately. Other producer orders remain open.
+The [technical trace](AUDIT_CLF-016_IS-AUD-020_CACTUS_BABY_REVIEW.md#6-technical-trace) distinguishes confirmed hits from HP loss. Apply the approved IS-DEC-053 eligibility cases, obtain the pinned ability and verify an original occurrence against its impact and durable continuation. See the [Pieuvre evidence update](AUDIT_CLF-016_IS-AUD-020_PIRATE_OCTOPUS_REVIEW.md) for the three-combo tooltip and separate initial and Lv.10 values. Actor, eligibility and output route remain open. Other producer orders remain open.
 
 IS-AUD-020 partially resolved · IS-AUD-019 open · CLF-016 pending_validation · implementation not_started · engine tests not_executed.

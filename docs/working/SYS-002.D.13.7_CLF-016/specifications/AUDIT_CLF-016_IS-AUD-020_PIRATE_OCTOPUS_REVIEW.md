@@ -2,7 +2,18 @@
 
 29 December 2026 · Opened on working checkpoint 209a295e22d3bb26096f52250b408fb877753262 · Documentary audit only
 
-## Finding
+## Evidence update · 2 January 2027
+
+| Source | Deployment bonus | Periodic effect |
+|---|---|---|
+| Owner's initial description, corroborated by the [French LOM Theory entry](https://lomtheory.com/fr/database-items/pirate-octopus) | +60% combo damage | Every three combos, extra damage equal to 60% of current combo damage |
+| Owner's French in-game screenshot (1000016003.webp, Immortel, Lv.10, received 2 January) | +72% combo damage | Every three combos visible. Remaining line clipped. Amount unverified. |
+
+The owner reports level scaling. The observed difference is 12 percentage points for the deployment bonus. Keep the two rates separate by profile and level. Neither a shared curve nor linear interpolation follows from these observations. The separate 100% combo coefficient in the stat panel does not fill the missing tooltip line. The catalogue does not specify a level or build. Receipt date does not establish capture date, region or client version.
+
+The tooltip supports a periodic combo condition for this display. Do not mix in normal attacks from D.9.4, the legacy 200% value or the removal preview. D.10.1 agrees on cadence. Its wording alone cannot establish an independent attack. The actor whose combos qualify, success boundary, damage snapshot and execution route still need evidence. The [Pal index](https://lomtheory.com/fr/pals-database) and [skill index](https://lomtheory.com/fr/skills-database) are secondary references supplied by the owner. Catalogue membership does not determine PAL_SKILL admission.
+
+## Original finding · 29 December 2026
 
 The Pirate Octopus source-event discrepancy is real and remains unresolved. The reviewed material contains three materially different descriptions:
 
@@ -58,7 +69,7 @@ Therefore:
 - A genuinely separate attack would require explicit evidence of a separate action body, source, target policy, damage profile, emission cardinality, creation order and SCHED-006 disposition. The current evidence does not establish such an action.
 - A normal-attack counter must not be substituted for a combo counter, or vice versa, without a versioned ability definition.
 
-## Competing producer interpretations
+## Competing producer interpretations · 29 December baseline
 
 | Model | Trigger | Output | Status |
 |---|---|---|---|
@@ -103,12 +114,14 @@ These are proposed audit cases, not executed engine tests or approved gameplay r
 
 ## Evidence required to close the functional ambiguity
 
-The highest-value evidence is a current in-game Pirate Octopus details screenshot (or a versioned game data/profile export) showing the exact live effect text. If it contains a periodic effect, a short combat observation or trace must then establish whether the counter advances on successful combos, normal attacks, or another event, and whether the bonus is part of the combo damage or a separate attack.
+Obtain the unclipped Lv.10 effect, region, client build and capture date. For a short trace start at combat entry with Pirate Octopus deployed. Identify actors and order normal attacks, combos, impacts and extra damage through the third combo and the following attack. Include a normal attack without a combo so the two thresholds diverge. If all attacks combo, the sequence alone cannot distinguish the counters.
+
+Where available, compare source, ActionId, RootActionId and causal impact/component identities. A common root or two floating damage numbers alone cannot distinguish dependent damage from a separate action. Record missing evidence explicitly. Apply IS-DEC-051 and keep IS-DEC-052/053 exclusive to CACTUS_BABY.
 
 Until then, do not implement a Pirate Octopus counter, periodic PAL_SKILL, independent attack, damage formula or cooldown.
 
 ## Disposition
 
-IS-AUD-020 Pirate Octopus review opened. Documentary discrepancy established; producer remains unresolved. No new IS-DEC number is created or approved. No canonical GDD, prior decision, Scheduler rank, quota, physical schema or implementation is changed by this audit. No engine tests were executed.
+IS-AUD-020 Pirate Octopus review updated on 2 January 2027. Documentary discrepancy established; producer remains unresolved. No new IS-DEC number is created or approved. No canonical GDD, prior decision, Scheduler rank, quota, physical schema or implementation is changed by this audit. No engine tests were executed.
 
 IS-AUD-020 remains partially resolved · IS-AUD-019 open · CLF-016 pending_validation · implementation not_started · engine tests not_executed.
